@@ -49,18 +49,30 @@
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
+  // The alphabet route climbs through the forest canopy, then descends and climbs again.
+  const heightPattern = [350, 300, 250, 200, 150, 200, 250, 300];
   const letters = alphabet.map((char, index) => ({
     char,
-    x: 220 + index * 190,
-    y: [342, 378, 326, 360][index % 4]
+    x: 180 + index * 190,
+    y: heightPattern[index % heightPattern.length]
   }));
 
-  const platforms = [
-    { x: 0, y: GROUND, w: WORLD, h: 100 },
-    ...letters.filter((_, index) => index % 4 === 1).map(letter => ({
-      x: letter.x - 62, y: letter.y + 43, w: 124, h: 18
-    }))
-  ];
+  // Wide ground plus connected stepping platforms make every letter reachable.
+  const platforms = [{ x: 0, y: GROUND, w: WORLD, h: 100 }];
+  letters.forEach((letter, index) => {
+    const top = letter.y + 43;
+    platforms.push({ x: letter.x - 60, y: top, w: 120, h: 18 });
+    const next = letters[index + 1];
+    if (next) {
+      const nextTop = next.y + 43;
+      platforms.push({
+        x: letter.x + 95 - 46,
+        y: (top + nextTop) / 2,
+        w: 92,
+        h: 16
+      });
+    }
+  });
 
   const quizzes = [
     {
@@ -101,6 +113,7 @@
     mode: "playing",
     player: createPlayer(70, GROUND - 48),
     camera: 0,
+    cameraY: 0,
     held: { left: false, right: false },
     jumpQueued: false,
     collected: new Set(),
@@ -112,6 +125,7 @@
     frame: 0,
     lastTime: 0,
     checkpointX: 70,
+    checkpointY: GROUND - 48,
     answerLocked: false,
     activeLetter: null
   };
@@ -434,6 +448,8 @@
 
   function render() {
     drawBackground();
+    ctx.save();
+    ctx.translate(0, -state.cameraY);
     drawDecor();
     drawPlatforms();
     drawLetters();
@@ -442,6 +458,7 @@
     drawLearningMarkers();
     drawGate();
     drawLeo();
+    ctx.restore();
   }
 
   function update(delta) {
@@ -478,6 +495,8 @@
 
     if (player.y > H + 100) respawn();
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
+    const targetCameraY = Math.max(-210, Math.min(0, player.y + player.h / 2 - H * 0.58));
+    state.cameraY += (targetCameraY - state.cameraY) * 0.14;
 
     collectLetters();
     const playerCenter = player.x + player.w / 2;
@@ -568,7 +587,13 @@
     ui.letterFeedback.textContent = "Brawo! Litera " + letter.char + " trafia do księgi alfabetu!";
     playTone(880);
     state.collected.add(letter.char);
-    state.checkpointX = Math.max(70, state.player.x - 55);
+    state.checkpointX = Math.max(70, state.player.x);
+    const safePlatform = platforms
+      .filter(platform => platform.x < state.player.x + state.player.w &&
+        platform.x + platform.w > state.player.x &&
+        platform.y >= state.player.y + state.player.h - 10)
+      .sort((a, b) => a.y - b.y)[0];
+    state.checkpointY = safePlatform ? safePlatform.y - state.player.h : state.player.y;
     updateCounters();
     saveProgress();
     speakPolish("Brawo! " + letter.char + " jak " + letterLessons[letter.char][0], 0.72);
@@ -615,6 +640,7 @@
         words: [...state.collectedWords],
         quizzes: state.completed,
         checkpointX: state.checkpointX,
+        checkpointY: state.checkpointY,
         finished
       }));
     } catch (_) {
@@ -640,9 +666,12 @@
       const checkpoint = Number(saved.checkpointX);
       state.checkpointX = Number.isFinite(checkpoint)
         ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70;
+      const savedY = Number(saved.checkpointY);
+      state.checkpointY = Number.isFinite(savedY) ? Math.max(80, Math.min(GROUND - 48, savedY)) : GROUND - 48;
       if (state.checkpointX > 70) {
-        state.player = createPlayer(state.checkpointX, GROUND - 48);
+        state.player = createPlayer(state.checkpointX, state.checkpointY);
         state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
+        state.cameraY = Math.max(-210, Math.min(0, state.player.y + state.player.h / 2 - H * 0.58));
         ui.mission.textContent = "Witaj ponownie! Kontynuuj naukę alfabetu.";
       } else if (state.collected.size) {
         ui.mission.textContent = "Witaj ponownie! Poznane litery są zapisane.";
@@ -732,8 +761,9 @@
   }
 
   function respawn() {
-    state.player = createPlayer(state.checkpointX, GROUND - 48);
+    state.player = createPlayer(state.checkpointX, state.checkpointY ?? GROUND - 48);
     state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
+    state.cameraY = Math.max(-210, Math.min(0, state.player.y + state.player.h / 2 - H * 0.58));
     state.held.left = false;
     state.held.right = false;
     state.jumpQueued = false;
@@ -773,6 +803,8 @@
     state.activeQuiz = null;
     state.completed = 0;
     state.checkpointX = 70;
+    state.checkpointY = GROUND - 48;
+    state.cameraY = 0;
     state.answerLocked = false;
     state.activeLetter = null;
     ui.letterDialog.hidden = true;
