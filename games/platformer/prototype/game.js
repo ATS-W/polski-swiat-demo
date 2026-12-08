@@ -9,7 +9,7 @@
   const GROUND = 456;
   const OWL_X = 900;
   const CAT_X = 1690;
-  const STORAGE_KEY = "smokLeoForestProgress";
+  const STORAGE_KEY = "smokLeoForestProgressV3";
   const wordTokens = [
     { id: "auto", x: 180, y: GROUND - 48, icon: "🚗", label: "AUTO" },
     { id: "oko", x: 640, y: GROUND - 48, icon: "👁️", label: "OKO" },
@@ -20,7 +20,7 @@
 
   const ui = {
     collected: document.getElementById("collected"),
-    starCount: document.getElementById("star-count"),
+    wordCount: document.getElementById("word-count"),
     mission: document.getElementById("mission"),
     quiz: document.getElementById("quiz"),
     prompt: document.getElementById("quiz-prompt"),
@@ -101,7 +101,7 @@
     held: { left: false, right: false },
     jumpQueued: false,
     collected: new Set(),
-    collectedStars: new Set(),
+    collectedWords: new Set(),
     quizIndex: 0,
     activeQuiz: null,
     completed: 0,
@@ -294,10 +294,10 @@
     ctx.restore();
   }
 
-  function drawStars() {
+  function drawWordTokens() {
     // Word-picture tokens replace stars. A token is removed immediately on pickup.
     for (const token of wordTokens) {
-      if (state.collectedStars.has(token.id)) continue;
+      if (state.collectedWords.has(token.id)) continue;
       const x = token.x - state.camera;
       if (x < -55 || x > W + 55) continue;
       const pulse = 1 + Math.sin(state.frame * 0.1 + token.x) * 0.045;
@@ -429,7 +429,7 @@
     drawDecor();
     drawPlatforms();
     drawLetters();
-    drawStars();
+    drawWordTokens();
     drawOwl();
     drawCat();
     drawLearningMarkers();
@@ -473,7 +473,7 @@
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
 
     collectLetters();
-    collectStars();
+    collectWordTokens();
     const playerCenter = player.x + player.w / 2;
     const nearOwl = Math.abs(playerCenter - OWL_X) < 105;
     const nearCat = Math.abs(playerCenter - CAT_X) < 115;
@@ -510,16 +510,16 @@
     }
   }
 
-  function collectStars() {
+  function collectWordTokens() {
     const player = state.player;
     for (const token of wordTokens) {
-      if (state.collectedStars.has(token.id)) continue;
+      if (state.collectedWords.has(token.id)) continue;
       const overlapsX = player.x + player.w + 14 >= token.x - 30 &&
         player.x - 14 <= token.x + 30;
       const overlapsY = player.y + player.h + 14 >= token.y - 28 &&
         player.y - 14 <= token.y + 28;
       if (overlapsX && overlapsY) {
-        state.collectedStars.add(token.id);
+        state.collectedWords.add(token.id);
         updateCounters();
         saveProgress();
         playTone(1040);
@@ -530,7 +530,7 @@
 
   function updateCounters() {
     ui.collected.textContent = String(state.collected.size);
-    if (ui.starCount) ui.starCount.textContent = String(state.collectedStars.size);
+    if (ui.wordCount) ui.wordCount.textContent = String(state.collectedWords.size);
   }
 
   function saveProgress(finished = false) {
@@ -538,7 +538,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         version: 2,
         letters: [...state.collected],
-        stars: [...state.collectedStars],
+        words: [...state.collectedWords],
         quizzes: state.completed,
         checkpointX: state.checkpointX,
         finished
@@ -553,12 +553,12 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (!saved || typeof saved !== "object") return;
       const validLetters = new Set(letters.map(letter => letter.char));
-      const validStars = new Set(wordTokens.map(token => token.id));
+      const validWords = new Set(wordTokens.map(token => token.id));
       if (Array.isArray(saved.letters)) saved.letters.forEach(letter => {
         if (validLetters.has(letter)) state.collected.add(letter);
       });
-      if (Array.isArray(saved.stars)) saved.stars.forEach(star => {
-        if (validStars.has(star)) state.collectedStars.add(star);
+      if (Array.isArray(saved.words)) saved.words.forEach(star => {
+        if (validWords.has(star)) state.collectedWords.add(star);
       });
       state.completed = Math.max(0, Math.min(quizzes.length,
         Number.isInteger(saved.quizzes) ? saved.quizzes : 0));
@@ -570,7 +570,7 @@
         state.player = createPlayer(state.checkpointX, GROUND - 48);
         state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
         ui.mission.textContent = "Witaj ponownie! Kontynuuj swoją przygodę.";
-      } else if (state.collected.size || state.collectedStars.size) {
+      } else if (state.collected.size || state.collectedWords.size) {
         ui.mission.textContent = "Witaj ponownie! Twoje skarby są bezpieczne.";
       }
       updateCounters();
@@ -581,7 +581,8 @@
   }
 
   function checkQuizTrigger() {
-    if (state.mode !== "playing" || state.quizIndex >= quizzes.length) return;
+    // Kropka must be approached and spoken to; do not auto-open her quiz while passing by.
+    if (state.mode !== "playing" || state.quizIndex >= quizzes.length || state.quizIndex === 2) return;
     const quiz = quizzes[state.quizIndex];
     if (state.player.x >= quiz.at && state.collected.size >= quiz.need) {
       openQuiz();
@@ -675,7 +676,7 @@
     state.held.right = false;
     state.jumpQueued = false;
     state.collected.clear();
-    state.collectedStars.clear();
+    state.collectedWords.clear();
     state.quizIndex = 0;
     state.activeQuiz = null;
     state.completed = 0;
@@ -855,10 +856,24 @@
   });
 
   ui.speak.addEventListener("click", speak);
-  ui.talk.addEventListener("click", () => {
+  function handleTalk() {
+    if (state.mode !== "playing") return;
     const playerCenter = state.player.x + state.player.w / 2;
-    if (Math.abs(playerCenter - CAT_X) < 115) openCatDialog();
-    else if (Math.abs(playerCenter - OWL_X) < 105) openOwlDialog();
+    if (Math.abs(playerCenter - CAT_X) < 150) {
+      openCatDialog();
+      return;
+    }
+    if (Math.abs(playerCenter - OWL_X) < 130) openOwlDialog();
+  }
+  // Support mouse, touch and keyboard-generated clicks.
+  ui.talk.addEventListener("pointerup", handleTalk);
+  ui.talk.addEventListener("click", handleTalk);
+  // Tapping the playfield near an NPC is an additional touch-friendly interaction.
+  canvas.addEventListener("pointerup", () => {
+    if (state.mode !== "playing") return;
+    const playerCenter = state.player.x + state.player.w / 2;
+    if (Math.abs(playerCenter - CAT_X) < 150) openCatDialog();
+    else if (Math.abs(playerCenter - OWL_X) < 130) openOwlDialog();
   });
   ui.owlListen.addEventListener("click", speakOwl);
   ui.owlClose.addEventListener("click", closeOwlDialog);
