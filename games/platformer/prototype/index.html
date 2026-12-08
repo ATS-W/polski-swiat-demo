@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
   <title>Smok Leo — Leśna Kraina</title>
-  <link rel="stylesheet" href="./styles.css?v=20261208-5">
+  <link rel="stylesheet" href="./styles.css?v=20261208-6">
 </head>
 <body>
   <main class="game-shell">
     <header class="topbar">
       <a class="brand" href="../../.." aria-label="Polski Świat">🐉 <span>Polski Świat</span></a>
       <div class="level-name"><strong>Leśna Kraina</strong><small>Poziom 1 · Magiczne Litery</small></div>
-      <a class="lessons-link" href="./world.html">Świat</a><a class="lessons-link" href="./lessons.html">Lekcje A0</a>
+      <a class="lessons-link" href="./levels.html">Poziomy</a><a class="lessons-link" href="./lessons.html">Lekcje A0</a>
       <div class="collect-counter" aria-live="polite">🔤 <span id="collected">0</span>/4</div>
       <div class="collect-counter word-counter" aria-live="polite">🧩 SŁOWA <span id="word-count">0</span>/5</div>
     </header>
@@ -44,7 +44,8 @@
           <p>Leo odzyskał magiczne litery. Świetna praca!</p>
           <p class="score" id="score"></p>
           <p class="reward-sticker">🏅 Odznaka: Przyjaciel Magicznego Lasu</p>
-          <button id="restart" class="primary-button" type="button">Zagraj ponownie</button>
+          <button id="next-level" class="primary-button" type="button" hidden onclick="location.href='./level2.html'">Odkryj poziom 2 →</button>
+          <button id="restart" class="secondary-dialog-button" type="button">Zagraj ponownie</button>
         </div>
       </div>
     </section>
@@ -58,6 +59,6 @@
     </footer>
     <p class="access-note">Sterowanie: strzałki lub A/D, spacja — skok. Na ekranie dotykowym używaj przycisków.</p>
   </main>
-  <script src="./game.js?v=20261208-5" defer></script>
+  <script src="./game.js?v=20261208-6" defer></script>
 </body>
 </html>
