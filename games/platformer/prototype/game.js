@@ -688,22 +688,28 @@
     }
   }
 
-  function speak() {
-    if (!("speechSynthesis" in window) || !state.activeQuiz) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(state.activeQuiz.say);
+  function speakPolish(text, rate = 0.8) {
+    if (state.muted || !("speechSynthesis" in window) || !text) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices();
+    const polishVoice = voices.find(voice => /^pl-PL$/i.test(voice.lang)) ||
+      voices.find(voice => /^pl(-|$)/i.test(voice.lang));
     utterance.lang = "pl-PL";
-    utterance.rate = 0.82;
-    window.speechSynthesis.speak(utterance);
+    utterance.rate = rate;
+    utterance.pitch = 1.02;
+    if (polishVoice) utterance.voice = polishVoice;
+    synth.speak(utterance);
+  }
+
+  function speak() {
+    if (!state.activeQuiz) return;
+    speakPolish(state.activeQuiz.say, 0.82);
   }
 
   function speakOwl() {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance("Cześć! Jestem sowa Ola. Litery mają swoje nazwy i dźwięki. Posłuchaj uważnie i baw się dobrze!");
-    utterance.lang = "pl-PL";
-    utterance.rate = 0.8;
-    window.speechSynthesis.speak(utterance);
+    speakPolish("Cześć! Jestem sowa Ola. Litery mają swoje nazwy i dźwięki. Posłuchaj uważnie i baw się dobrze!", 0.8);
   }
 
   function openOwlDialog() {
@@ -793,6 +799,7 @@
   document.getElementById("restart").addEventListener("click", reset);
   document.getElementById("sound-toggle").addEventListener("click", event => {
     state.muted = !state.muted;
+    if (state.muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
     event.currentTarget.textContent = state.muted ? "🔇" : "🔊";
     event.currentTarget.setAttribute("aria-label",
       state.muted ? "Włącz dźwięk" : "Wyłącz dźwięk");
