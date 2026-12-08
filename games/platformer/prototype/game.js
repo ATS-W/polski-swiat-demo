@@ -533,7 +533,7 @@
     const [word, icon] = letterLessons[letter.char];
     ui.letterSymbol.textContent = letter.char;
     ui.letterExample.textContent = icon + "  " + word;
-    ui.letterPrompt.textContent = "Posłuchaj i wybierz literę, którą usłyszysz.";
+    ui.letterPrompt.textContent = "Posłuchaj, powiedz razem z Leo i znajdź taką samą literę.";
     ui.letterFeedback.textContent = "";
     ui.letterAnswers.replaceChildren();
     const index = alphabet.indexOf(letter.char);
@@ -558,7 +558,7 @@
     const letter = state.activeLetter;
     if (char !== letter.char) {
       button.classList.add("wrong");
-      ui.letterFeedback.textContent = "Spróbuj jeszcze raz. Leo powtórzy dźwięk!";
+      ui.letterFeedback.textContent = "Znajdź taką samą literę. Leo powtórzy dźwięk!";
       speakPolish(letter.char + ". " + letterLessons[letter.char][0], 0.72);
       playTone(190);
       return;
