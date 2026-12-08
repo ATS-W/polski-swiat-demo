@@ -671,6 +671,15 @@
     ui.score.textContent =
       "Zebrane litery: " + state.collected.size + "/4 · Zagadki: " +
       state.completed + "/4";
+    try {
+      const key = "smokLeoLevelProgressV1";
+      const progress = JSON.parse(localStorage.getItem(key) || "{}");
+      progress.level1Completed = true;
+      progress.unlockedLevel = Math.max(2, Number(progress.unlockedLevel) || 1);
+      localStorage.setItem(key, JSON.stringify(progress));
+    } catch (_) {}
+    const next = document.getElementById("next-level");
+    if (next) next.hidden = false;
     saveProgress(true);
   }
 
@@ -691,6 +700,8 @@
     updateCounters();
     ui.finish.hidden = true;
     ui.quiz.hidden = true;
+    const next = document.getElementById("next-level");
+    if (next) next.hidden = true;
     ui.mission.textContent = "Zbierz magiczne litery!";
     try {
       localStorage.removeItem(STORAGE_KEY);
