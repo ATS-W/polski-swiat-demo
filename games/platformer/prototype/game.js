@@ -289,27 +289,29 @@
   }
 
   function drawStars() {
-    for (const star of wordTokens) {
-      if (state.collectedStars.has(star.id)) continue;
-      const x = star.x - state.camera;
-      if (x < -30 || x > W + 30) continue;
-      const pulse = 1 + Math.sin(state.frame * 0.12 + star.x) * 0.1;
+    // Word-picture tokens replace stars. A token is removed immediately on pickup.
+    for (const token of wordTokens) {
+      if (state.collectedStars.has(token.id)) continue;
+      const x = token.x - state.camera;
+      if (x < -55 || x > W + 55) continue;
+      const pulse = 1 + Math.sin(state.frame * 0.1 + token.x) * 0.045;
       ctx.save();
-      ctx.translate(x, star.y);
+      ctx.translate(x, token.y);
       ctx.scale(pulse, pulse);
-      ctx.shadowColor = "#fff27b";
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = "#ffd84d";
-      ctx.beginPath();
-      for (let point = 0; point < 10; point++) {
-        const radius = point % 2 === 0 ? 15 : 7;
-        const angle = -Math.PI / 2 + point * Math.PI / 5;
-        const px = Math.cos(angle) * radius;
-        const py = Math.sin(angle) * radius;
-        if (point === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
+      ctx.shadowColor = "#fff5a8";
+      ctx.shadowBlur = 14;
+      rounded(-30, -28, 60, 56, 16, "#fff0a8");
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#d6a83c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-30, -28, 60, 56);
+      ctx.font = "29px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(token.icon, 0, -5);
+      ctx.font = "900 10px system-ui";
+      ctx.fillStyle = "#59451d";
+      ctx.fillText(token.label, 0, 19);
       ctx.restore();
     }
   }
@@ -504,18 +506,18 @@
 
   function collectStars() {
     const player = state.player;
-    for (const star of stars) {
-      if (state.collectedStars.has(star.id)) continue;
-      const overlapsX = player.x + player.w + 12 >= star.x - 18 &&
-        player.x - 12 <= star.x + 18;
-      const overlapsY = player.y + player.h + 12 >= star.y - 18 &&
-        player.y - 12 <= star.y + 18;
+    for (const token of wordTokens) {
+      if (state.collectedStars.has(token.id)) continue;
+      const overlapsX = player.x + player.w + 14 >= token.x - 30 &&
+        player.x - 14 <= token.x + 30;
+      const overlapsY = player.y + player.h + 14 >= token.y - 28 &&
+        player.y - 14 <= token.y + 28;
       if (overlapsX && overlapsY) {
-        state.collectedStars.add(star.id);
+        state.collectedStars.add(token.id);
         updateCounters();
         saveProgress();
         playTone(1040);
-        ui.mission.textContent = "Świetnie! Zebrano słowo: " + (wordTokens.find(token => token.id === star.id)?.label || "") + "!";
+        ui.mission.textContent = "Świetnie! Zebrano słowo: " + token.label + "!";
       }
     }
   }
@@ -770,7 +772,13 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     ui.catDialog.hidden = true;
     state.mode = "playing";
-    if (state.quizIndex === 2 && state.collected.size >= 4) {\n      openQuiz();\n    } else {\n      ui.mission.textContent = state.collected.size < 4\n        ? "Zbierz jeszcze magiczne litery A, O, M i K!"\n        : "Idź dalej — Kropka przygotowała dla Ciebie zagadkę!";\n    }
+    if (state.quizIndex === 2 && state.collected.size >= 4) {
+      openQuiz();
+    } else {
+      ui.mission.textContent = state.collected.size < 4
+        ? "Zbierz jeszcze magiczne litery A, O, M i K!"
+        : "Idź dalej — Kropka przygotowała dla Ciebie zagadkę!";
+    }
   }
 
   function interact() {
@@ -840,7 +848,11 @@
   });
 
   ui.speak.addEventListener("click", speak);
-  ui.talk.addEventListener("click", () => {\n    const playerCenter = state.player.x + state.player.w / 2;\n    if (Math.abs(playerCenter - CAT_X) < 115) openCatDialog();\n    else if (Math.abs(playerCenter - OWL_X) < 105) openOwlDialog();\n  });
+  ui.talk.addEventListener("click", () => {
+    const playerCenter = state.player.x + state.player.w / 2;
+    if (Math.abs(playerCenter - CAT_X) < 115) openCatDialog();
+    else if (Math.abs(playerCenter - OWL_X) < 105) openOwlDialog();
+  });
   ui.owlListen.addEventListener("click", speakOwl);
   ui.owlClose.addEventListener("click", closeOwlDialog);
   ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka to kot. Kot.", 0.8));
