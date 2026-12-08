@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
   <title>Smok Leo — Leśna Kraina</title>
-  <link rel="stylesheet" href="./styles.css?v=20261208-6">
+  <link rel="stylesheet" href="./styles.css?v=20261208-7">
 </head>
 <body>
   <main class="game-shell">
@@ -20,9 +20,18 @@
       <canvas id="game" width="960" height="540" aria-label="Smok Leo przemierza magiczny las"></canvas>
       <div class="hud">
         <div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Zbierz magiczne litery!</strong></div>
-        <button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button>
+        <div class="hud-actions"><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button><button id="fullscreen-toggle" class="icon-button fullscreen-button" type="button" aria-label="Otwórz pełny ekran">⛶</button></div>
       </div>
       <button id="talk-button" class="talk-button" type="button" hidden>💬 POROZMAWIAJ (E)</button>
+<div class="touch-layer" id="touch-layer" aria-label="Sterowanie dotykowe">
+        <div class="joystick-zone" id="joystick-zone" aria-label="Przesuwaj palec, aby sterować Leo">
+          <div class="joystick-base"><div class="joystick-thumb" id="joystick-thumb"></div></div>
+          <span class="touch-caption">RUCH</span>
+        </div>
+        <div class="jump-zone" id="jump-zone" aria-label="Dotknij lub przesuń palec w górę, aby skoczyć">
+          <span class="jump-orbit">↟</span><span class="touch-caption">SKOK · PRZESUŃ W GÓRĘ</span>
+        </div>
+      </div>
       <div id="owl-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="owl-title"><div class="quiz-card"><div class="quiz-spark">🦉</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="owl-title">Sowa Ola</h2><p id="owl-line" class="prompt">Witaj! Posłuchaj wskazówki.</p><button id="owl-listen" class="listen-button" type="button">🔊 Posłuchaj</button><button id="owl-close" class="primary-button" type="button">Dziękuję, Olu!</button></div></div>
       <div id="cat-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="cat-title"><div class="quiz-card"><div class="quiz-spark">🐱</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="cat-title">Kropka</h2><p id="cat-line" class="prompt">Miau! K jak kot!</p><button id="cat-listen" class="listen-button" type="button">🔊 Posłuchaj Kropki</button><button id="cat-quiz" class="primary-button" type="button">Zagrajmy! 🐾</button><button id="cat-close" class="secondary-dialog-button" type="button">Do zobaczenia</button></div></div>
       <div id="quiz" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="quiz-title">
@@ -49,16 +58,8 @@
         </div>
       </div>
     </section>
-    <footer class="controls">
-      <div class="touch-controls" aria-label="Sterowanie dotykowe">
-        <button class="control-button" data-control="left" aria-label="W lewo">◀</button>
-        <button class="control-button" data-control="right" aria-label="W prawo">▶</button>
-      </div>
-      <p>Poruszaj Leo, zbieraj litery <b>A · O · M · K</b> i obrazki ze słowami</p>
-      <button class="jump-button" data-control="jump" type="button">SKOK <span>⬆</span></button>
-    </footer>
-    <p class="access-note">Sterowanie: strzałki lub A/D, spacja — skok. Na ekranie dotykowym używaj przycisków.</p>
+    <footer class="controls"><p>Na komputerze: ← → lub A/D, spacja — skok. Na telefonie: lewy joystick i gest w górę.</p></footer>
   </main>
-  <script src="./game.js?v=20261208-6" defer></script>
+  <script src="./game.js?v=20261208-7" defer></script>
 </body>
 </html>
