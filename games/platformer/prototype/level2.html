@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153d38">
+  <title>Smok Leo — Dolina Samogłosek</title>
+  <link rel="stylesheet" href="./styles.css?v=20261208-6">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="../../.." aria-label="Polski Świat">🐉 <span>Polski Świat</span></a>
+      <div class="level-name"><strong>Dolina Samogłosek</strong><small>Poziom 2 · E · I · U · Y</small></div>
+      <a class="lessons-link" href="./levels.html">Poziomy</a><a class="lessons-link" href="./lessons.html">Lekcje A0</a>
+      <div class="collect-counter">🔤 <span id="collected">0</span>/4</div>
+      <div class="collect-counter word-counter">🧩 SŁOWA <span id="word-count">0</span>/4</div>
+    </header>
+    <section class="stage-wrap" aria-label="Gra platformowa — Dolina Samogłosek">
+      <canvas id="game" width="960" height="540" aria-label="Smok Leo odkrywa samogłoski"></canvas>
+      <div class="hud"><div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Zbierz litery E, I, U i Y!</strong></div><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button></div>
+      <div id="quiz" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+        <div class="quiz-card"><div class="quiz-spark">✨</div><p class="eyebrow">ZAGADKA LEO</p><h2 id="quiz-title">Posłuchaj i wybierz</h2><p id="quiz-prompt" class="prompt"></p><button id="speak" class="listen-button" type="button">🔊 Posłuchaj jeszcze raz</button><div id="answers" class="answers"></div><p id="feedback" class="feedback" aria-live="polite"></p></div>
+      </div>
+      <div id="finish" class="finish-panel" hidden role="dialog" aria-modal="true">
+        <div class="finish-card"><div class="finish-dragon">🐉✨</div><p class="eyebrow">NOWA KRAINA ODKRYTA!</p><h2>Wspaniała praca!</h2><p>Leo pomógł Ci poznać kolejne samogłoski.</p><p class="score" id="score"></p><p class="reward-sticker">🏅 Odznaka: Mistrz Samogłosek</p><button class="primary-button" id="levels-button" type="button">Wróć do mapy poziomów</button><button class="secondary-dialog-button" id="restart" type="button">Zagraj ponownie</button></div>
+      </div>
+      <div id="locked" class="finish-panel" hidden role="dialog" aria-modal="true"><div class="finish-card"><div class="finish-dragon">🔒</div><h2>Ta kraina jeszcze czeka!</h2><p>Najpierw ukończ Poziom 1 — Leśną Polanę.</p><a class="primary-button" href="./index.html" style="display:inline-block;text-decoration:none">Wróć do poziomu 1</a><p><a href="./levels.html">Mapa poziomów</a></p></div></div>
+    </section>
+    <footer class="controls"><div class="touch-controls" aria-label="Sterowanie dotykowe"><button class="control-button" data-control="left" aria-label="W lewo">◀</button><button class="control-button" data-control="right" aria-label="W prawo">▶</button></div><p>Pomóż Leo zebrać <b>E · I · U · Y</b> i odkryć nowe słowa.</p><button class="jump-button" data-control="jump" type="button">SKOK <span>⬆</span></button></footer>
+    <p class="access-note">Sterowanie: strzałki lub A/D, spacja — skok. Na ekranie dotykowym używaj przycisków.</p>
+  </main>
+  <script src="./level2.js?v=20261208-1" defer></script>
+</body>
+</html>
