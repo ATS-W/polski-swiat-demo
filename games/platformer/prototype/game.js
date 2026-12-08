@@ -27,7 +27,12 @@
     owlDialog: document.getElementById("owl-dialog"),
     owlLine: document.getElementById("owl-line"),
     owlListen: document.getElementById("owl-listen"),
-    owlClose: document.getElementById("owl-close")
+    owlClose: document.getElementById("owl-close"),
+    catDialog: document.getElementById("cat-dialog"),
+    catLine: document.getElementById("cat-line"),
+    catListen: document.getElementById("cat-listen"),
+    catQuiz: document.getElementById("cat-quiz"),
+    catClose: document.getElementById("cat-close")
   };
 
   const platforms = [
@@ -66,7 +71,7 @@
       marker: { x: 1280, icon: "👁️", label: "OKO" }
     },
     {
-      at: 1690, need: 4,
+      at: 1780, need: 4,
       prompt: "K jak kot. Znajdź kotka Kropkę!",
       say: "K jak kot",
       choices: [["🐱", "kot"], ["🐶", "pies"]],
@@ -378,25 +383,24 @@
   }
 
   function drawLearningMarkers() {
-    for (const [index, quiz] of quizzes.entries()) {
-      // Remove each word sign as soon as its quiz has been completed.
-      if (!quiz.marker || index < state.quizIndex) continue;
-      const x = quiz.marker.x - state.camera;
-      if (x < -55 || x > W + 55) continue;
-      // Keep the sign above the character/NPC layer so their icons never collide.
-      const y = GROUND - 130;
-      rounded(x - 31, y - 28, 62, 58, 14, "#fff5cf");
-      ctx.strokeStyle = "#b98a3d";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x - 31, y - 28, 62, 58);
-      ctx.font = "30px system-ui";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(quiz.marker.icon, x, y - 2);
-      ctx.font = "900 10px system-ui";
-      ctx.fillStyle = "#5b4827";
-      ctx.fillText(quiz.marker.label, x, y + 22);
-    }
+    // Show only the current objective. Completed and future signs stay hidden,
+    // so the world never looks cluttered with old or overlapping symbols.
+    const quiz = quizzes[state.quizIndex];
+    if (!quiz?.marker) return;
+    const x = quiz.marker.x - state.camera;
+    if (x < -55 || x > W + 55) return;
+    const y = GROUND - 130;
+    rounded(x - 31, y - 28, 62, 58, 14, "#fff5cf");
+    ctx.strokeStyle = "#b98a3d";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x - 31, y - 28, 62, 58);
+    ctx.font = "30px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(quiz.marker.icon, x, y - 2);
+    ctx.font = "900 10px system-ui";
+    ctx.fillStyle = "#5b4827";
+    ctx.fillText(quiz.marker.label, x, y + 22);
   }
 
   function drawGate() {
@@ -462,9 +466,13 @@
 
     collectLetters();
     collectStars();
-    const nearOwl = Math.abs((player.x + player.w / 2) - OWL_X) < 105;
-    ui.talk.hidden = !nearOwl;
-    checkQuizTrigger();
+    const playerCenter = player.x + player.w / 2;
+    const nearOwl = Math.abs(playerCenter - OWL_X) < 105;
+    const nearCat = Math.abs(playerCenter - CAT_X) < 115;
+    ui.talk.hidden = !(nearOwl || nearCat);
+    ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
+    // Kropka's conversation must be available before the K-question starts.
+    if (!nearCat) checkQuizTrigger();
 
     if (player.x > WORLD - 145 && state.collected.size === 4 &&
         state.quizIndex === quizzes.length) {
@@ -476,9 +484,13 @@
     const player = state.player;
     for (const letter of letters) {
       if (state.collected.has(letter.char)) continue;
-      const nearX = Math.abs(player.x + player.w / 2 - letter.x) < 34;
-      const nearY = Math.abs(player.y + player.h / 2 - letter.y) < 48;
-      if (nearX && nearY) {
+      const playerLeft = player.x - 12;
+      const playerRight = player.x + player.w + 12;
+      const playerTop = player.y - 12;
+      const playerBottom = player.y + player.h + 12;
+      const overlapsX = playerRight >= letter.x - 22 && playerLeft <= letter.x + 22;
+      const overlapsY = playerBottom >= letter.y - 22 && playerTop <= letter.y + 22;
+      if (overlapsX && overlapsY) {
         state.collected.add(letter.char);
         ui.collected.textContent = String(state.collected.size);
         playTone(660);
@@ -494,8 +506,11 @@
     const player = state.player;
     for (const star of stars) {
       if (state.collectedStars.has(star.id)) continue;
-      if (Math.abs(player.x + player.w / 2 - star.x) < 30 &&
-          Math.abs(player.y + player.h / 2 - star.y) < 45) {
+      const overlapsX = player.x + player.w + 12 >= star.x - 18 &&
+        player.x - 12 <= star.x + 18;
+      const overlapsY = player.y + player.h + 12 >= star.y - 18 &&
+        player.y - 12 <= star.y + 18;
+      if (overlapsX && overlapsY) {
         state.collectedStars.add(star.id);
         updateCounters();
         saveProgress();
@@ -731,9 +746,41 @@
     state.mode = "playing";
   }
 
+  function openCatDialog() {
+    if (state.mode !== "playing" || Math.abs((state.player.x + state.player.w / 2) - CAT_X) >= 115) return;
+    state.mode = "cat-dialog";
+    state.held.left = false;
+    state.held.right = false;
+    ui.talk.hidden = true;
+    ui.catLine.textContent = "Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo KOT.";
+    ui.catDialog.hidden = false;
+    speakPolish("Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo kot.", 0.8);
+    ui.catClose.focus();
+  }
+
+  function closeCatDialog() {
+    if (state.mode !== "cat-dialog") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    ui.catDialog.hidden = true;
+    state.mode = "playing";
+  }
+
+  function startCatQuiz() {
+    if (state.mode !== "cat-dialog") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    ui.catDialog.hidden = true;
+    state.mode = "playing";
+    if (state.quizIndex === 2) openQuiz();
+  }
+
   function interact() {
     if (state.mode !== "playing") return;
-    if (Math.abs((state.player.x + state.player.w / 2) - OWL_X) < 105) {
+    const playerCenter = state.player.x + state.player.w / 2;
+    if (Math.abs(playerCenter - CAT_X) < 115) {
+      openCatDialog();
+      return;
+    }
+    if (Math.abs(playerCenter - OWL_X) < 105) {
       openOwlDialog();
       return;
     }
@@ -796,6 +843,9 @@
   ui.talk.addEventListener("click", openOwlDialog);
   ui.owlListen.addEventListener("click", speakOwl);
   ui.owlClose.addEventListener("click", closeOwlDialog);
+  ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka to kot.", 0.8));
+  ui.catQuiz.addEventListener("click", startCatQuiz);
+  ui.catClose.addEventListener("click", closeCatDialog);
   document.getElementById("restart").addEventListener("click", reset);
   document.getElementById("sound-toggle").addEventListener("click", event => {
     state.muted = !state.muted;
