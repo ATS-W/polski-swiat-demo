@@ -5,11 +5,11 @@
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const WORLD = 2100;
+  const WORLD = 6500;
   const GROUND = 456;
-  const OWL_X = 900;
-  const CAT_X = 1690;
-  const STORAGE_KEY = "smokLeoForestProgressV3";
+  const OWL_X = 720;
+  const CAT_X = 5880;
+  const STORAGE_KEY = "smokLeoAlphabetProgressV4";
   const wordTokens = [
     { id: "auto", x: 1680, y: GROUND - 48, icon: "🚗", label: "AUTO" },
     { id: "oko", x: 1760, y: GROUND - 48, icon: "👁️", label: "OKO" },
@@ -41,22 +41,18 @@
     catClose: document.getElementById("cat-close")
   };
 
-  const platforms = [
-    { x: 0, y: GROUND, w: 500, h: 100 },
-    { x: 570, y: GROUND, w: 380, h: 100 },
-    { x: 1010, y: GROUND, w: 390, h: 100 },
-    { x: 1460, y: GROUND, w: 640, h: 100 },
-    { x: 250, y: 370, w: 145, h: 18 },
-    { x: 700, y: 365, w: 150, h: 18 },
-    { x: 1110, y: 365, w: 150, h: 18 },
-    { x: 1570, y: 360, w: 150, h: 18 }
-  ];
+  const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
+  const letters = alphabet.map((char, index) => ({
+    char,
+    x: 220 + index * 190,
+    y: [342, 378, 326, 360][index % 4]
+  }));
 
-  const letters = [
-    { x: 310, y: 330, char: "A" },
-    { x: 760, y: 325, char: "O" },
-    { x: 1170, y: 325, char: "M" },
-    { x: 1635, y: 320, char: "K" }
+  const platforms = [
+    { x: 0, y: GROUND, w: WORLD, h: 100 },
+    ...letters.filter((_, index) => index % 4 === 1).map(letter => ({
+      x: letter.x - 62, y: letter.y + 43, w: 124, h: 18
+    }))
   ];
 
   const quizzes = [
@@ -394,7 +390,7 @@
   function drawLearningMarkers() {
     // Word/objective signs belong to the vocabulary stage, never the alphabet stage.
     // Keep every word marker hidden until all four learning letters are collected.
-    if (state.collected.size < letters.length) return;
+    return;
     // Show only the current objective. Completed and future signs stay hidden,
     // so the world never looks cluttered with old or overlapping symbols.
     const quiz = quizzes[state.quizIndex];
@@ -433,7 +429,6 @@
     drawDecor();
     drawPlatforms();
     drawLetters();
-    drawWordTokens();
     drawOwl();
     drawCat();
     drawLearningMarkers();
@@ -477,7 +472,6 @@
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
 
     collectLetters();
-    collectWordTokens();
     const playerCenter = player.x + player.w / 2;
     const nearOwl = Math.abs(playerCenter - OWL_X) < 155;
     const nearCat = Math.abs(playerCenter - CAT_X) < 115;
@@ -507,9 +501,9 @@
         ui.collected.textContent = String(state.collected.size);
         playTone(660);
         saveProgress();
-        if (state.collected.size === 4) {
-          ui.mission.textContent = "Wróć do magicznej bramy!";
-        }
+        state.checkpointX = Math.max(70, player.x - 55);
+        ui.mission.textContent = "Zebrano literę " + letter.char + "!";
+        speakPolish("Litera " + letter.char, 0.72);
       }
     }
   }
@@ -536,7 +530,6 @@
 
   function updateCounters() {
     ui.collected.textContent = String(state.collected.size);
-    if (ui.wordCount) ui.wordCount.textContent = String(state.collectedWords.size);
   }
 
   function saveProgress(finished = false) {
@@ -572,11 +565,11 @@
       const checkpoint = Number(saved.checkpointX);
       state.checkpointX = Number.isFinite(checkpoint)
         ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70;
-      if (state.completed > 0) {
+      if (state.checkpointX > 70) {
         state.player = createPlayer(state.checkpointX, GROUND - 48);
         state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
-        ui.mission.textContent = "Witaj ponownie! Kontynuuj swoją przygodę.";
-      } else if (state.collected.size || state.collectedWords.size) {
+        ui.mission.textContent = "Witaj ponownie! Kontynuuj zbieranie liter.";
+      } else if (state.collected.size) {
         ui.mission.textContent = "Witaj ponownie! Twoje skarby są bezpieczne.";
       }
       updateCounters();
@@ -598,7 +591,7 @@
 
   function checkQuizTrigger() {
     // Kropka must be approached and spoken to; do not auto-open her quiz while passing by.
-    if (state.mode !== "playing" || state.quizIndex >= quizzes.length || state.quizIndex === 2) return;
+    return;
     const quiz = quizzes[state.quizIndex];
     if (state.player.x >= quiz.at && state.collected.size >= quiz.need) {
       openQuiz();
@@ -679,8 +672,7 @@
     state.held.right = false;
     ui.finish.hidden = false;
     ui.score.textContent =
-      "Zebrane litery: " + state.collected.size + "/4 · Zagadki: " +
-      state.completed + "/4";
+      "Zebrane litery: " + state.collected.size + "/" + letters.length;
     try {
       const key = "smokLeoLevelProgressV1";
       const progress = JSON.parse(localStorage.getItem(key) || "{}");
@@ -712,7 +704,7 @@
     ui.quiz.hidden = true;
     const next = document.getElementById("next-level");
     if (next) next.hidden = true;
-    ui.mission.textContent = "Zbierz magiczne litery!";
+    ui.mission.textContent = "Zbierz wszystkie 32 litery polskiego alfabetu!";
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (_) {
@@ -788,10 +780,10 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.catLine.textContent = "Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo KOT.";
-    ui.catQuiz.textContent = state.quizIndex === 2 ? "Zagrajmy! 🐾" : "Dalej! 🐾";
+    ui.catLine.textContent = "Miau! Mam na imię Kropka. Razem zbieramy wszystkie litery polskiego alfabetu!";
+    ui.catQuiz.textContent = "Dziękuję! 🐾";
     ui.catDialog.hidden = false;
-    speakPolish("Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo kot.", 0.8);
+    speakPolish("Miau! Mam na imię Kropka. Razem zbieramy wszystkie litery polskiego alfabetu!", 0.8);
     ui.catClose.focus();
   }
 
@@ -807,13 +799,7 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     ui.catDialog.hidden = true;
     state.mode = "playing";
-    if (state.quizIndex === 2 && state.collected.size >= 4) {
-      openQuiz();
-    } else {
-      ui.mission.textContent = state.collected.size < 4
-        ? "Zbierz jeszcze magiczne litery A, O, M i K!"
-        : "Idź dalej — Kropka przygotowała dla Ciebie zagadkę!";
-    }
+    ui.mission.textContent = "Powodzenia! Zbierz wszystkie litery alfabetu!";
   }
 
   function interact() {
@@ -972,7 +958,7 @@
   });
   ui.owlListen.addEventListener("click", speakOwl);
   ui.owlClose.addEventListener("click", closeOwlDialog);
-  ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka to kot. Kot.", 0.8));
+  ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka pomaga zbierać litery!", 0.8));
   ui.catQuiz.addEventListener("click", startCatQuiz);
   ui.catClose.addEventListener("click", closeCatDialog);
   document.getElementById("restart").addEventListener("click", reset);
