@@ -27,3 +27,6 @@ Demo deployment check: GitHub Pages workflow is active.
 
 
 Demo update: Kropka now has an interactive dialogue and collectible objects disappear immediately after collection.
+
+
+Demo update: word-picture pickups (AUTO, OKO, MAMA, KOT, DOM) now disappear when collected; Kropka's dialogue button opens her conversation and starts the quiz when its prerequisites are met.
