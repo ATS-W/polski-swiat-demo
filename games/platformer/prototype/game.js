@@ -38,7 +38,14 @@
     catLine: document.getElementById("cat-line"),
     catListen: document.getElementById("cat-listen"),
     catQuiz: document.getElementById("cat-quiz"),
-    catClose: document.getElementById("cat-close")
+    catClose: document.getElementById("cat-close"),
+    letterDialog: document.getElementById("letter-dialog"),
+    letterPrompt: document.getElementById("letter-prompt"),
+    letterSymbol: document.getElementById("letter-symbol"),
+    letterExample: document.getElementById("letter-example"),
+    letterListen: document.getElementById("letter-listen"),
+    letterAnswers: document.getElementById("letter-answers"),
+    letterFeedback: document.getElementById("letter-feedback")
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
@@ -105,7 +112,8 @@
     frame: 0,
     lastTime: 0,
     checkpointX: 70,
-    answerLocked: false
+    answerLocked: false,
+    activeLetter: null
   };
 
   function createPlayer(x, y) {
@@ -485,7 +493,19 @@
     }
   }
 
+  const letterLessons = {
+    "A": ["AUTO", "🚗"], "Ą": ["WĄŻ", "🐍"], "B": ["BUT", "👢"], "C": ["CYTRYNA", "🍋"],
+    "Ć": ["ĆMA", "🦋"], "D": ["DOM", "🏠"], "E": ["EKRAN", "🖥️"], "Ę": ["GĘŚ", "🪿"],
+    "F": ["FOKA", "🦭"], "G": ["GŁOWA", "🙂"], "H": ["HAMAK", "🛏️"], "I": ["IGŁA", "🪡"],
+    "J": ["JABŁKO", "🍎"], "K": ["KOT", "🐱"], "L": ["LALKA", "🪆"], "Ł": ["ŁÓDŹ", "🛶"],
+    "M": ["MAMA", "👩"], "N": ["NOS", "👃"], "Ń": ["KOŃ", "🐴"], "O": ["OKO", "👁️"],
+    "Ó": ["ÓSEMKA", "8️⃣"], "P": ["PIŁKA", "⚽"], "R": ["RYBA", "🐟"], "S": ["SOK", "🧃"],
+    "Ś": ["ŚLIMAK", "🐌"], "T": ["TATA", "👨"], "U": ["UL", "🐝"], "W": ["WODA", "💧"],
+    "Y": ["YETI", "🏔️"], "Z": ["ZEBRA", "🦓"], "Ź": ["ŹREBAK", "🐎"], "Ż": ["ŻABA", "🐸"]
+  };
+
   function collectLetters() {
+    if (state.mode !== "playing" || state.activeLetter) return;
     const player = state.player;
     for (const letter of letters) {
       if (state.collected.has(letter.char)) continue;
@@ -496,17 +516,71 @@
       const overlapsX = playerRight >= letter.x - 22 && playerLeft <= letter.x + 22;
       const overlapsY = playerBottom >= letter.y - 22 && playerTop <= letter.y + 22;
       if (overlapsX && overlapsY) {
-        state.collected.add(letter.char);
-        ui.collected.textContent = String(state.collected.size);
-        playTone(660);
-        state.checkpointX = Math.max(70, player.x - 55);
-        saveProgress();
-        ui.mission.textContent = state.collected.size === letters.length
-          ? "Wspaniale! Wszystkie litery zebrane — do magicznej bramy!"
-          : "Zebrano literę " + letter.char + "!";
-        speakPolish("Litera " + letter.char, 0.72);
+        openLetterTask(letter);
+        break;
       }
     }
+  }
+
+  function openLetterTask(letter) {
+    if (state.mode !== "playing" || state.collected.has(letter.char)) return;
+    state.mode = "letter-task";
+    state.activeLetter = letter;
+    state.held.left = false;
+    state.held.right = false;
+    state.player.vx = 0;
+    state.player.vy = 0;
+    const [word, icon] = letterLessons[letter.char];
+    ui.letterSymbol.textContent = letter.char;
+    ui.letterExample.textContent = icon + "  " + word;
+    ui.letterPrompt.textContent = "Posłuchaj i wybierz literę, którą usłyszysz.";
+    ui.letterFeedback.textContent = "";
+    ui.letterAnswers.replaceChildren();
+    const index = alphabet.indexOf(letter.char);
+    const options = [alphabet[(index + 7) % alphabet.length], letter.char, alphabet[(index + 1) % alphabet.length]];
+    // Vary the position of the correct answer so it is not always in the same place.
+    if (index % 2 === 0) options.reverse();
+    for (const char of options) {
+      const button = document.createElement("button");
+      button.className = "answer letter-answer";
+      button.type = "button";
+      button.textContent = char;
+      button.addEventListener("click", () => answerLetter(char, button));
+      ui.letterAnswers.appendChild(button);
+    }
+    ui.letterDialog.hidden = false;
+    ui.letterListen.onclick = () => speakPolish(letter.char + ". " + word, 0.72);
+    speakPolish(letter.char + ". " + word, 0.72);
+  }
+
+  function answerLetter(char, button) {
+    if (state.mode !== "letter-task" || !state.activeLetter) return;
+    const letter = state.activeLetter;
+    if (char !== letter.char) {
+      button.classList.add("wrong");
+      ui.letterFeedback.textContent = "Spróbuj jeszcze raz. Leo powtórzy dźwięk!";
+      speakPolish(letter.char + ". " + letterLessons[letter.char][0], 0.72);
+      playTone(190);
+      return;
+    }
+    for (const option of ui.letterAnswers.querySelectorAll("button")) option.disabled = true;
+    button.classList.add("correct");
+    ui.letterFeedback.textContent = "Brawo! Litera " + letter.char + " trafia do księgi alfabetu!";
+    playTone(880);
+    state.collected.add(letter.char);
+    state.checkpointX = Math.max(70, state.player.x - 55);
+    updateCounters();
+    saveProgress();
+    speakPolish("Brawo! " + letter.char + " jak " + letterLessons[letter.char][0], 0.72);
+    window.setTimeout(() => {
+      if (state.mode !== "letter-task") return;
+      ui.letterDialog.hidden = true;
+      state.activeLetter = null;
+      state.mode = "playing";
+      ui.mission.textContent = state.collected.size === letters.length
+        ? "Wspaniale! Księga alfabetu pełna — znajdź magiczną bramę!"
+        : "Poznana litera: " + letter.char + ". Ruszaj po następną!";
+    }, 850);
   }
 
   function collectWordTokens() {
@@ -569,9 +643,9 @@
       if (state.checkpointX > 70) {
         state.player = createPlayer(state.checkpointX, GROUND - 48);
         state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
-        ui.mission.textContent = "Witaj ponownie! Kontynuuj zbieranie liter.";
+        ui.mission.textContent = "Witaj ponownie! Kontynuuj naukę alfabetu.";
       } else if (state.collected.size) {
-        ui.mission.textContent = "Witaj ponownie! Twoje skarby są bezpieczne.";
+        ui.mission.textContent = "Witaj ponownie! Poznane litery są zapisane.";
       }
       updateCounters();
       if (saved.finished) {
@@ -700,12 +774,14 @@
     state.completed = 0;
     state.checkpointX = 70;
     state.answerLocked = false;
+    state.activeLetter = null;
+    ui.letterDialog.hidden = true;
     updateCounters();
     ui.finish.hidden = true;
     ui.quiz.hidden = true;
     const next = document.getElementById("next-level");
     if (next) next.hidden = true;
-    ui.mission.textContent = "Zbierz wszystkie 32 litery polskiego alfabetu!";
+    ui.mission.textContent = "Poznaj 32 litery polskiego alfabetu — jedna po drugiej!";
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (_) {
