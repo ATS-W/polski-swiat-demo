@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "content_version": "a0-sample-1",
+  "language": "pl-PL",
+  "items": [
+    {
+      "id": "greeting-czesc",
+      "pl": "Cześć",
+      "translation_ru": "Привет",
+      "topic": "greetings",
+      "level": "A0",
+      "part_of_speech": "interjection",
+      "gender": null,
+      "audio_id": "audio-word-czesc",
+      "image_id": "image-greeting-wave",
+      "example_pl": "Cześć, Leo!",
+      "tags": ["greeting", "listening", "speaking"]
+    },
+    {
+      "id": "family-mama",
+      "pl": "mama",
+      "translation_ru": "мама",
+      "topic": "family",
+      "level": "A0",
+      "part_of_speech": "noun",
+      "gender": "feminine",
+      "audio_id": "audio-word-mama",
+      "image_id": "image-family-mother",
+      "example_pl": "To jest moja mama.",
+      "tags": ["family", "vocabulary", "listening"]
+    },
+    {
+      "id": "animal-kot",
+      "pl": "kot",
+      "translation_ru": "кот",
+      "topic": "animals",
+      "level": "A0",
+      "part_of_speech": "noun",
+      "gender": "masculine",
+      "audio_id": "audio-word-kot",
+      "image_id": "image-animal-cat",
+      "example_pl": "To jest kot.",
+      "tags": ["animals", "vocabulary", "listening"]
+    },
+    {
+      "id": "animal-pies",
+      "pl": "pies",
+      "translation_ru": "собака",
+      "topic": "animals",
+      "level": "A0",
+      "part_of_speech": "noun",
+      "gender": "masculine",
+      "audio_id": "audio-word-pies",
+      "image_id": "image-animal-dog",
+      "example_pl": "To jest pies.",
+      "tags": ["animals", "vocabulary", "listening"]
+    },
+    {
+      "id": "food-jablko",
+      "pl": "jabłko",
+      "translation_ru": "яблоко",
+      "topic": "food",
+      "level": "A0",
+      "part_of_speech": "noun",
+      "gender": "neuter",
+      "audio_id": "audio-word-jablko",
+      "image_id": "image-food-apple",
+      "example_pl": "Lubię jabłko.",
+      "tags": ["food", "vocabulary", "listening", "diacritics"]
+    },
+    {
+      "id": "object-pilka",
+      "pl": "piłka",
+      "translation_ru": "мяч",
+      "topic": "toys",
+      "level": "A0",
+      "part_of_speech": "noun",
+      "gender": "feminine",
+      "audio_id": "audio-word-pilka",
+      "image_id": "image-toy-ball",
+      "example_pl": "Mam piłkę.",
+      "tags": ["toys", "vocabulary", "listening", "diacritics"]
+    },
+    {
+      "id": "color-zielony",
+      "pl": "zielony",
+      "translation_ru": "зелёный",
+      "topic": "colors",
+      "level": "A0",
+      "part_of_speech": "adjective",
+      "gender": null,
+      "audio_id": "audio-word-zielony",
+      "image_id": "image-color-green",
+      "example_pl": "Smok Leo jest zielony.",
+      "tags": ["colors", "adjectives", "listening"]
+    },
+    {
+      "id": "drink-woda",
+      "pl": "woda",
+      "translation_ru": "вода",
+      "topic": "food",
+      "level": "A0",
+      "part_of_speech": "noun",
+      "gender": "feminine",
+      "audio_id": "audio-word-woda",
+      "image_id": "image-drink-water",
+      "example_pl": "Piję wodę.",
+      "tags": ["food", "daily-life", "listening"]
+    }
+  ]
+}
