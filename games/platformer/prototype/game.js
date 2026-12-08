@@ -51,6 +51,7 @@
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
   // The alphabet route climbs through the forest canopy, then descends and climbs again.
   const heightPattern = [350, 300, 250, 200, 150, 200, 250, 300];
+  const canopyBands = [350, 250, 150];
   const letters = alphabet.map((char, index) => ({
     char,
     x: 180 + index * 190,
@@ -186,8 +187,16 @@
       const x = platform.x - state.camera;
       if (x + platform.w < 0 || x > W) continue;
       rounded(x, platform.y, platform.w, platform.h, 12,
-        platform.h > 20 ? "#7a563b" : "#9b7049");
-      rounded(x, platform.y, platform.w, 12, 7, "#54a85e");
+        platform.h > 20 ? "#7a563b" : "#8a603e");
+      rounded(x, platform.y, platform.w, 10, 7, "#54a85e");
+      if (platform.h <= 20) {
+        ctx.strokeStyle = "#d6b77a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 9, platform.y + 13);
+        ctx.lineTo(x + platform.w - 9, platform.y + 13);
+        ctx.stroke();
+      }
       ctx.fillStyle = "#b3dc76";
       for (let j = 12; j < platform.w - 10; j += 35) {
         ctx.fillRect(x + j, platform.y + 5, 16, 4);
@@ -367,6 +376,22 @@
   }
 
   function drawDecor() {
+    // Tall tree trunks and hanging vines make the upper forest feel explorable.
+    for (let i = 0; i < 12; i++) {
+      const x = wrap(i * 245 - state.camera * 0.62, W + 260) - 80;
+      ctx.fillStyle = i % 2 ? "#347b58" : "#3e875d";
+      ctx.fillRect(x, 105, 13, 360);
+      ctx.strokeStyle = "#8bc77c";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 6, 125);
+      ctx.bezierCurveTo(x - 18, 175, x + 28, 205, x + 5, 245);
+      ctx.stroke();
+      ctx.fillStyle = "#63aa70";
+      ctx.beginPath();
+      ctx.arc(x + 5, 105, 43, 0, Math.PI * 2);
+      ctx.fill();
+    }
     for (let i = 0; i < 13; i++) {
       const x = wrap(i * 177 - state.camera * 0.8, W + 180) - 60;
       ctx.fillStyle = "#e9a9c5";
@@ -495,7 +520,8 @@
 
     if (player.y > H + 100) respawn();
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
-    const targetCameraY = Math.max(-210, Math.min(0, player.y + player.h / 2 - H * 0.58));
+    // cameraY is a positive world-space offset: rising moves the scenery down on screen.
+    const targetCameraY = Math.max(0, Math.min(245, H * 0.58 - (player.y + player.h / 2)));
     state.cameraY += (targetCameraY - state.cameraY) * 0.14;
 
     collectLetters();
@@ -672,7 +698,7 @@
       if (state.checkpointX > 70) {
         state.player = createPlayer(state.checkpointX, state.checkpointY);
         state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
-        state.cameraY = Math.max(-210, Math.min(0, state.player.y + state.player.h / 2 - H * 0.58));
+        state.cameraY = Math.max(0, Math.min(245, H * 0.58 - (state.player.y + state.player.h / 2)));
         ui.mission.textContent = "Witaj ponownie! Kontynuuj naukę alfabetu.";
       } else if (state.collected.size) {
         ui.mission.textContent = "Witaj ponownie! Poznane litery są zapisane.";
@@ -764,7 +790,7 @@
   function respawn() {
     state.player = createPlayer(state.checkpointX, state.checkpointY ?? GROUND - 48);
     state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
-    state.cameraY = Math.max(-210, Math.min(0, state.player.y + state.player.h / 2 - H * 0.58));
+    state.cameraY = Math.max(0, Math.min(245, H * 0.58 - (state.player.y + state.player.h / 2)));
     state.held.left = false;
     state.held.right = false;
     state.jumpQueued = false;
