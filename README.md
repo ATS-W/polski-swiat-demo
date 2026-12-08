@@ -18,3 +18,6 @@ To demonstracja bez kont i bez synchronizacji z serwerem. Postępy pozostają lo
 
 ## Uwaga
 To webowa wersja demonstracyjna, a nie natywny plik APK. Na Androidzie można ją otworzyć w Chrome i dodać do ekranu głównego.
+
+## Publikacja
+Demo jest publikowane automatycznie przez GitHub Actions po zmianach w gałęzi `main`.
