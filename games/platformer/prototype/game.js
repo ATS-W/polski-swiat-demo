@@ -392,6 +392,9 @@
   }
 
   function drawLearningMarkers() {
+    // Word/objective signs belong to the vocabulary stage, never the alphabet stage.
+    // Keep every word marker hidden until all four learning letters are collected.
+    if (state.collected.size < letters.length) return;
     // Show only the current objective. Completed and future signs stay hidden,
     // so the world never looks cluttered with old or overlapping symbols.
     const quiz = quizzes[state.quizIndex];
