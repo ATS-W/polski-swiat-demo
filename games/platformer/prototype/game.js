@@ -499,9 +499,11 @@
         state.collected.add(letter.char);
         ui.collected.textContent = String(state.collected.size);
         playTone(660);
-        saveProgress();
         state.checkpointX = Math.max(70, player.x - 55);
-        ui.mission.textContent = "Zebrano literę " + letter.char + "!";
+        saveProgress();
+        ui.mission.textContent = state.collected.size === letters.length
+          ? "Wspaniale! Wszystkie litery zebrane — do magicznej bramy!"
+          : "Zebrano literę " + letter.char + "!";
         speakPolish("Litera " + letter.char, 0.72);
       }
     }
