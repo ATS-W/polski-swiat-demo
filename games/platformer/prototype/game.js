@@ -537,9 +537,9 @@
     ui.letterFeedback.textContent = "";
     ui.letterAnswers.replaceChildren();
     const index = alphabet.indexOf(letter.char);
-    const options = [alphabet[(index + 7) % alphabet.length], letter.char, alphabet[(index + 1) % alphabet.length]];
-    // Vary the position of the correct answer so it is not always in the same place.
-    if (index % 2 === 0) options.reverse();
+    const options = [letter.char, alphabet[(index + 7) % alphabet.length], alphabet[(index + 1) % alphabet.length]];
+    // Rotate the choices so the correct answer appears in different positions.
+    for (let i = 0; i < index % 3; i++) options.push(options.shift());
     for (const char of options) {
       const button = document.createElement("button");
       button.className = "answer letter-answer";
