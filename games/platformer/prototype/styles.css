@@ -25,3 +25,5 @@
 #owl-dialog .primary-button{margin-top:5px}
 
 .star-counter{color:#ffe28a}.reward-sticker{display:inline-block;margin:2px auto 12px;padding:9px 14px;border:2px solid #e8c45d;border-radius:999px;background:#fff2c7;color:#76551d!important;font-weight:900;box-shadow:0 3px 0 #d9b45c}
+
+.secondary-dialog-button{display:block;width:100%;margin-top:10px;border:0;background:#edf5ed;color:#285d46;border-radius:14px;padding:12px 16px;font:inherit;font-weight:750;min-height:46px}
