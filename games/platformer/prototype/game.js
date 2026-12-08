@@ -9,7 +9,7 @@
   const GROUND = 456;
   const OWL_X = 720;
   const CAT_X = 5880;
-  const STORAGE_KEY = "smokLeoAlphabetProgressV4";
+  const STORAGE_KEY = "smokLeoAlphabetProgressV5";
   const wordTokens = [
     { id: "auto", x: 1680, y: GROUND - 48, icon: "🚗", label: "AUTO" },
     { id: "oko", x: 1760, y: GROUND - 48, icon: "👁️", label: "OKO" },
