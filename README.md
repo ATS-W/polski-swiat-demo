@@ -21,3 +21,6 @@ To webowa wersja demonstracyjna, a nie natywny plik APK. Na Androidzie można j�
 
 ## Publikacja
 Demo jest publikowane automatycznie przez GitHub Actions po zmianach w gałęzi `main`.
+
+
+Demo deployment check: GitHub Pages workflow is active.
