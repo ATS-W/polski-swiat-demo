@@ -378,11 +378,13 @@
   }
 
   function drawLearningMarkers() {
-    for (const quiz of quizzes) {
-      if (!quiz.marker) continue;
+    for (const [index, quiz] of quizzes.entries()) {
+      // Remove each word sign as soon as its quiz has been completed.
+      if (!quiz.marker || index < state.quizIndex) continue;
       const x = quiz.marker.x - state.camera;
       if (x < -55 || x > W + 55) continue;
-      const y = GROUND - 74;
+      // Keep the sign above the character/NPC layer so their icons never collide.
+      const y = GROUND - 130;
       rounded(x - 31, y - 28, 62, 58, 14, "#fff5cf");
       ctx.strokeStyle = "#b98a3d";
       ctx.lineWidth = 3;
