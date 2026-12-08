@@ -580,7 +580,17 @@
         ui.mission.textContent = "Witaj ponownie! Twoje skarby są bezpieczne.";
       }
       updateCounters();
-      if (saved.finished) ui.mission.textContent = "Witaj ponownie! Możesz zagrać jeszcze raz.";
+      if (saved.finished) {
+        ui.mission.textContent = "Witaj ponownie! Możesz zagrać jeszcze raz.";
+        // Migrate players who completed level 1 before the level-map feature existed.
+        try {
+          const key = "smokLeoLevelProgressV1";
+          const progress = JSON.parse(localStorage.getItem(key) || "{}");
+          progress.level1Completed = true;
+          progress.unlockedLevel = Math.max(2, Number(progress.unlockedLevel) || 1);
+          localStorage.setItem(key, JSON.stringify(progress));
+        } catch (_) {}
+      }
     } catch (_) {
       // Ignore invalid or unavailable saved progress.
     }
