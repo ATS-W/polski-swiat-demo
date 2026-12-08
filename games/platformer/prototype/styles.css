@@ -54,3 +54,11 @@
 
 /* Keep HUD and dialogs above gesture hit areas. */
 .hud{z-index:5}.talk-button{z-index:7}.quiz-panel,.finish-panel{z-index:8}
+
+/* Letter-by-letter learning mission */
+.letter-card{max-width:480px}
+.letter-symbol{font-size:clamp(64px,12vw,104px);line-height:1;font-weight:1000;color:#176b4c;text-shadow:0 4px 0 #b9e8c9;margin:4px auto}
+.letter-example{font-size:24px;font-weight:950;color:#6b5422;margin:5px}
+.letter-answer{font-size:clamp(26px,5vw,36px);min-height:62px}
+.letter-answer:disabled{opacity:1}
+@media(max-width:600px){.letter-card{padding:14px}.letter-example{font-size:20px}.letter-answer{min-height:54px}}
