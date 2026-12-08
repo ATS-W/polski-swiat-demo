@@ -1,0 +1,448 @@
+{
+  "schema_version": "1.0.0",
+  "language": "pl-PL",
+  "playback": {
+    "current_provider": "recorded_audio_first",
+    "recorded_audio_base": "games/platformer/assets/audio/pl-PL/",
+    "fallback_provider": "browser_speech_synthesis",
+    "fallback_voice": "system Polish voice if available",
+    "rate": 0.78,
+    "behavior": "Play an approved recording when the corresponding clip exists; otherwise use pl-PL speech synthesis. If a recording fails to load, fall back to synthesis."
+  },
+  "letters": [
+    {
+      "letter": "A",
+      "letter_name": "a",
+      "isolated_vowel_sound": "a",
+      "example_syllables": [
+        "A"
+      ]
+    },
+    {
+      "letter": "E",
+      "letter_name": "e",
+      "isolated_vowel_sound": "e",
+      "example_syllables": [
+        "E"
+      ]
+    },
+    {
+      "letter": "I",
+      "letter_name": "i",
+      "isolated_vowel_sound": "i",
+      "example_syllables": [
+        "I"
+      ]
+    },
+    {
+      "letter": "O",
+      "letter_name": "o",
+      "isolated_vowel_sound": "o",
+      "example_syllables": [
+        "O"
+      ]
+    },
+    {
+      "letter": "U",
+      "letter_name": "u",
+      "isolated_vowel_sound": "u",
+      "example_syllables": [
+        "U"
+      ]
+    },
+    {
+      "letter": "Y",
+      "letter_name": "y",
+      "isolated_vowel_sound": "y",
+      "example_syllables": [
+        "Y"
+      ]
+    },
+    {
+      "letter": "M",
+      "letter_name": "em",
+      "sound_demonstration": "ma",
+      "example_syllables": [
+        "MA",
+        "MO",
+        "MU"
+      ]
+    },
+    {
+      "letter": "T",
+      "letter_name": "te",
+      "sound_demonstration": "ta",
+      "example_syllables": [
+        "TA",
+        "TO",
+        "TU"
+      ]
+    },
+    {
+      "letter": "K",
+      "letter_name": "ka",
+      "sound_demonstration": "ka",
+      "example_syllables": [
+        "KA",
+        "KO",
+        "KU"
+      ]
+    },
+    {
+      "letter": "S",
+      "letter_name": "es",
+      "sound_demonstration": "sa",
+      "example_syllables": [
+        "SA",
+        "SO",
+        "SU"
+      ]
+    },
+    {
+      "letter": "L",
+      "letter_name": "el",
+      "sound_demonstration": "la",
+      "example_syllables": [
+        "LA",
+        "LO",
+        "LU"
+      ]
+    }
+  ],
+  "syllables": [
+    "MA",
+    "TO",
+    "TA",
+    "KA",
+    "SA",
+    "LA",
+    "MO",
+    "MU",
+    "KO",
+    "KU",
+    "SO",
+    "SU",
+    "LO",
+    "LU"
+  ],
+  "recording_plan": {
+    "format": "MP3",
+    "sample_rate_hz": 48000,
+    "channels": 1,
+    "loudness": "consistent perceived loudness; no clipping",
+    "filename_pattern": "games/platformer/assets/audio/pl-PL/{letters/names|letters/sounds|syllables|words}/{id}.mp3",
+    "direction": "One clean, natural Polish pronunciation per clip. Letter names and sound demonstrations are separate clips. No music or sound effects.",
+    "production_status": "No recordings are included yet. All clip entries remain planned until a reviewed native-speaker recording is added."
+  },
+  "assets_status": "tts_fallback",
+  "clips": [
+    {
+      "clip_id": "letters/names/a",
+      "kind": "letter_name",
+      "text": "a",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/a.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/a",
+      "kind": "letter_sound",
+      "text": "a",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/a.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/e",
+      "kind": "letter_name",
+      "text": "e",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/e.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/e",
+      "kind": "letter_sound",
+      "text": "e",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/e.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/i",
+      "kind": "letter_name",
+      "text": "i",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/i.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/i",
+      "kind": "letter_sound",
+      "text": "i",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/i.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/o",
+      "kind": "letter_name",
+      "text": "o",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/o.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/o",
+      "kind": "letter_sound",
+      "text": "o",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/o.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/u",
+      "kind": "letter_name",
+      "text": "u",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/u.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/u",
+      "kind": "letter_sound",
+      "text": "u",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/u.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/y",
+      "kind": "letter_name",
+      "text": "y",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/y.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/y",
+      "kind": "letter_sound",
+      "text": "y",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/y.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/m",
+      "kind": "letter_name",
+      "text": "em",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/m.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/m",
+      "kind": "letter_sound",
+      "text": "ma",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/m.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/t",
+      "kind": "letter_name",
+      "text": "te",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/t.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/t",
+      "kind": "letter_sound",
+      "text": "ta",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/t.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/k",
+      "kind": "letter_name",
+      "text": "ka",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/k.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/k",
+      "kind": "letter_sound",
+      "text": "ka",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/k.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/s",
+      "kind": "letter_name",
+      "text": "es",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/s.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/s",
+      "kind": "letter_sound",
+      "text": "sa",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/s.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/names/l",
+      "kind": "letter_name",
+      "text": "el",
+      "file": "games/platformer/assets/audio/pl-PL/letters/names/l.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "letters/sounds/l",
+      "kind": "letter_sound",
+      "text": "la",
+      "file": "games/platformer/assets/audio/pl-PL/letters/sounds/l.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/ma",
+      "kind": "syllable",
+      "text": "MA",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/ma.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/to",
+      "kind": "syllable",
+      "text": "TO",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/to.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/ta",
+      "kind": "syllable",
+      "text": "TA",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/ta.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/ka",
+      "kind": "syllable",
+      "text": "KA",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/ka.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/sa",
+      "kind": "syllable",
+      "text": "SA",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/sa.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/la",
+      "kind": "syllable",
+      "text": "LA",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/la.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/mo",
+      "kind": "syllable",
+      "text": "MO",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/mo.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/mu",
+      "kind": "syllable",
+      "text": "MU",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/mu.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/ko",
+      "kind": "syllable",
+      "text": "KO",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/ko.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/ku",
+      "kind": "syllable",
+      "text": "KU",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/ku.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/so",
+      "kind": "syllable",
+      "text": "SO",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/so.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/su",
+      "kind": "syllable",
+      "text": "SU",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/su.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/lo",
+      "kind": "syllable",
+      "text": "LO",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/lo.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "syllables/lu",
+      "kind": "syllable",
+      "text": "LU",
+      "file": "games/platformer/assets/audio/pl-PL/syllables/lu.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/mama",
+      "kind": "word",
+      "text": "mama",
+      "file": "games/platformer/assets/audio/pl-PL/words/mama.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/tata",
+      "kind": "word",
+      "text": "tata",
+      "file": "games/platformer/assets/audio/pl-PL/words/tata.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/las",
+      "kind": "word",
+      "text": "las",
+      "file": "games/platformer/assets/audio/pl-PL/words/las.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/sok",
+      "kind": "word",
+      "text": "sok",
+      "file": "games/platformer/assets/audio/pl-PL/words/sok.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/aparat",
+      "kind": "word",
+      "text": "aparat",
+      "file": "games/platformer/assets/audio/pl-PL/words/aparat.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/oko",
+      "kind": "word",
+      "text": "oko",
+      "file": "games/platformer/assets/audio/pl-PL/words/oko.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/y-dym",
+      "kind": "word",
+      "text": "y dym",
+      "file": "games/platformer/assets/audio/pl-PL/words/y-dym.mp3",
+      "status": "planned"
+    },
+    {
+      "clip_id": "words/u-ul",
+      "kind": "word",
+      "text": "u ul",
+      "file": "games/platformer/assets/audio/pl-PL/words/u-ul.mp3",
+      "status": "planned"
+    }
+  ]
+}
