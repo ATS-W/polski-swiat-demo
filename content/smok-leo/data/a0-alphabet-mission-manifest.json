@@ -1,0 +1,978 @@
+{
+  "schema_version": "1.0.0",
+  "content_version": "1.0.0",
+  "package_id": "smok-leo-a0-alphabet",
+  "language": "pl",
+  "level": "A0",
+  "status": "content_draft",
+  "source_documents": [
+    "content/smok-leo/lessons/lesson-01-samogloski.md",
+    "content/smok-leo/lessons/lesson-02-pierwsze-spolgloski.md",
+    "content/smok-leo/lessons/lesson-03-magiczne-sylaby.md",
+    "content/smok-leo/games/game-bank-alphabet.md",
+    "content/smok-leo/architecture/content-data-contract.md",
+    "content/smok-leo/architecture/game-progression-and-rewards.md"
+  ],
+  "chapters": [
+    {
+      "chapter_id": "ch00-welcome",
+      "title_pl": "Witaj w krainie Leo",
+      "order": 0,
+      "source_lesson": null,
+      "unlock_rule": {
+        "type": "always_unlocked"
+      },
+      "missions": [
+        "m00-meet-leo",
+        "m00-touch-and-listen"
+      ]
+    },
+    {
+      "chapter_id": "ch01-vowels",
+      "title_pl": "Magiczne samogłoski",
+      "order": 1,
+      "source_lesson": "content/smok-leo/lessons/lesson-01-samogloski.md",
+      "unlock_rule": {
+        "type": "chapter_completed",
+        "chapter_id": "ch00-welcome"
+      },
+      "missions": [
+        "m01-see-vowels",
+        "m01-hear-vowels",
+        "m01-match-vowels"
+      ]
+    },
+    {
+      "chapter_id": "ch02-consonants",
+      "title_pl": "Pierwsze spółgłoski",
+      "order": 2,
+      "source_lesson": "content/smok-leo/lessons/lesson-02-pierwsze-spolgloski.md",
+      "unlock_rule": {
+        "type": "chapter_completed",
+        "chapter_id": "ch01-vowels"
+      },
+      "missions": [
+        "m02-first-sounds",
+        "m02-letter-and-picture"
+      ]
+    },
+    {
+      "chapter_id": "ch03-syllables",
+      "title_pl": "Magiczne sylaby",
+      "order": 3,
+      "source_lesson": "content/smok-leo/lessons/lesson-03-magiczne-sylaby.md",
+      "unlock_rule": {
+        "type": "chapter_completed",
+        "chapter_id": "ch02-consonants"
+      },
+      "missions": [
+        "m03-hear-syllable",
+        "m03-build-syllable",
+        "m03-build-mama"
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "mission_id": "m00-meet-leo",
+      "chapter_id": "ch00-welcome",
+      "order": 0,
+      "title_pl": "Poznaj Leosia",
+      "instruction_pl": "Cześć! Wybierz obrazek, który pokazuje Leosia.",
+      "estimated_minutes": 2,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-welcome"
+      },
+      "tasks": [
+        {
+          "task_id": "t00-find-leo",
+          "type": "picture_word_match",
+          "level": "A0",
+          "instruction_pl": "Wskaż Leosia.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-leo",
+          "option_ids": [
+            "opt-leo",
+            "opt-book"
+          ],
+          "feedback_correct_pl": "Tak! To ja, Leo!",
+          "feedback_retry_pl": "Poszukaj zielonego smoka. Spróbuj jeszcze raz!",
+          "skill_tags": [
+            "touch-tutorial",
+            "picture-recognition"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m00-touch-and-listen",
+      "chapter_id": "ch00-welcome",
+      "order": 1,
+      "title_pl": "Posłuchaj i wybierz",
+      "instruction_pl": "Posłuchaj polecenia i dotknij właściwej karty.",
+      "estimated_minutes": 2,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-listener"
+      },
+      "tasks": [
+        {
+          "task_id": "t00-listen-choice",
+          "type": "listen_choose_image",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj i wybierz.",
+          "prompt_audio_id": "audio-instruction-listen-choose",
+          "answer_id": "opt-star",
+          "option_ids": [
+            "opt-star",
+            "opt-leaf"
+          ],
+          "feedback_correct_pl": "Świetnie! Umiemy słuchać i wybierać!",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz. Możesz spróbować ponownie.",
+          "skill_tags": [
+            "listening",
+            "touch-choice"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m01-see-vowels",
+      "chapter_id": "ch01-vowels",
+      "order": 0,
+      "title_pl": "Sześć świecących liter",
+      "instruction_pl": "Poznaj litery A, E, I, O, U, Y.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-vowels-seen"
+      },
+      "tasks": [
+        {
+          "task_id": "t01-see-a",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj nazwy litery i wskaż A.",
+          "prompt_audio_id": "audio-letter-name-a",
+          "answer_id": "opt-letter-a",
+          "option_ids": [
+            "opt-letter-a",
+            "opt-vowel-distractor-1"
+          ],
+          "feedback_correct_pl": "Tak! To litera A.",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz i wybierz ponownie.",
+          "skill_tags": [
+            "letter-recognition",
+            "letter-name-listening"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-see-e",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj nazwy litery i wskaż E.",
+          "prompt_audio_id": "audio-letter-name-e",
+          "answer_id": "opt-letter-e",
+          "option_ids": [
+            "opt-letter-e",
+            "opt-vowel-distractor-2"
+          ],
+          "feedback_correct_pl": "Tak! To litera E.",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz i wybierz ponownie.",
+          "skill_tags": [
+            "letter-recognition",
+            "letter-name-listening"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-see-i",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj nazwy litery i wskaż I.",
+          "prompt_audio_id": "audio-letter-name-i",
+          "answer_id": "opt-letter-i",
+          "option_ids": [
+            "opt-letter-i",
+            "opt-vowel-distractor-3"
+          ],
+          "feedback_correct_pl": "Tak! To litera I.",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz i wybierz ponownie.",
+          "skill_tags": [
+            "letter-recognition",
+            "letter-name-listening"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-see-o",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj nazwy litery i wskaż O.",
+          "prompt_audio_id": "audio-letter-name-o",
+          "answer_id": "opt-letter-o",
+          "option_ids": [
+            "opt-letter-o",
+            "opt-vowel-distractor-4"
+          ],
+          "feedback_correct_pl": "Tak! To litera O.",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz i wybierz ponownie.",
+          "skill_tags": [
+            "letter-recognition",
+            "letter-name-listening"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-see-u",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj nazwy litery i wskaż U.",
+          "prompt_audio_id": "audio-letter-name-u",
+          "answer_id": "opt-letter-u",
+          "option_ids": [
+            "opt-letter-u",
+            "opt-vowel-distractor-5"
+          ],
+          "feedback_correct_pl": "Tak! To litera U.",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz i wybierz ponownie.",
+          "skill_tags": [
+            "letter-recognition",
+            "letter-name-listening"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-see-y",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj nazwy litery i wskaż Y.",
+          "prompt_audio_id": "audio-letter-name-y",
+          "answer_id": "opt-letter-y",
+          "option_ids": [
+            "opt-letter-y",
+            "opt-vowel-distractor-6"
+          ],
+          "feedback_correct_pl": "Tak! To litera Y.",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz i wybierz ponownie.",
+          "skill_tags": [
+            "letter-recognition",
+            "letter-name-listening"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m01-hear-vowels",
+      "chapter_id": "ch01-vowels",
+      "order": 1,
+      "title_pl": "Echo samogłosek",
+      "instruction_pl": "Posłuchaj nazwy litery i znajdź jej znak.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-vowel-echo"
+      },
+      "tasks": [
+        {
+          "task_id": "t01-echo-a",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Gdzie jest A?",
+          "prompt_audio_id": "audio-letter-name-a",
+          "answer_id": "opt-a",
+          "option_ids": [
+            "opt-a",
+            "opt-o"
+          ],
+          "feedback_correct_pl": "Brawo! A!",
+          "feedback_retry_pl": "Spróbuj ponownie. Posłuchaj: A.",
+          "skill_tags": [
+            "letter-sound"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-echo-e",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Gdzie jest E?",
+          "prompt_audio_id": "audio-letter-name-e",
+          "answer_id": "opt-e",
+          "option_ids": [
+            "opt-e",
+            "opt-i"
+          ],
+          "feedback_correct_pl": "Brawo! E!",
+          "feedback_retry_pl": "Spróbuj ponownie. Posłuchaj: E.",
+          "skill_tags": [
+            "letter-sound"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-echo-u",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Gdzie jest U?",
+          "prompt_audio_id": "audio-letter-name-u",
+          "answer_id": "opt-u",
+          "option_ids": [
+            "opt-u",
+            "opt-y"
+          ],
+          "feedback_correct_pl": "Brawo! U!",
+          "feedback_retry_pl": "Spróbuj ponownie. Posłuchaj: U.",
+          "skill_tags": [
+            "letter-sound"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m01-match-vowels",
+      "chapter_id": "ch01-vowels",
+      "order": 2,
+      "title_pl": "Połącz literę z obrazkiem",
+      "instruction_pl": "Połącz poznane litery z obrazkami.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-vowel-match"
+      },
+      "tasks": [
+        {
+          "task_id": "t01-match-a-aparat",
+          "type": "picture_word_match",
+          "level": "A0",
+          "instruction_pl": "Połącz A z aparatem.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-aparat",
+          "option_ids": [
+            "opt-aparat",
+            "opt-oko"
+          ],
+          "feedback_correct_pl": "A jak aparat!",
+          "feedback_retry_pl": "Spójrz na obrazki i spróbuj ponownie.",
+          "skill_tags": [
+            "letter-word-association"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-match-o-oko",
+          "type": "picture_word_match",
+          "level": "A0",
+          "instruction_pl": "Połącz O z okiem.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-oko",
+          "option_ids": [
+            "opt-oko",
+            "opt-aparat"
+          ],
+          "feedback_correct_pl": "O jak oko!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz.",
+          "skill_tags": [
+            "letter-word-association"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t01-match-y-dym",
+          "type": "picture_word_match",
+          "level": "A0",
+          "instruction_pl": "Znajdź Y w słowie dym.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-y-dym",
+          "option_ids": [
+            "opt-y-dym",
+            "opt-u-ul"
+          ],
+          "feedback_correct_pl": "Tak! Y jest na końcu słowa dym.",
+          "feedback_retry_pl": "Posłuchaj słowa jeszcze raz.",
+          "skill_tags": [
+            "letter-in-word"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m02-first-sounds",
+      "chapter_id": "ch02-consonants",
+      "order": 0,
+      "title_pl": "Pierwsze dźwięki",
+      "instruction_pl": "Posłuchaj słowa i wybierz jego pierwszą literę.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-first-consonants"
+      },
+      "tasks": [
+        {
+          "task_id": "t02-sound-kot",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj: kot. Wybierz pierwszą literę.",
+          "prompt_audio_id": "audio-word-kot",
+          "answer_id": "opt-k",
+          "option_ids": [
+            "opt-k",
+            "opt-m",
+            "opt-t"
+          ],
+          "feedback_correct_pl": "K jak kot!",
+          "feedback_retry_pl": "Posłuchaj słowa kot jeszcze raz.",
+          "skill_tags": [
+            "initial-sound"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t02-sound-mama",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj: mama. Wybierz pierwszą literę.",
+          "prompt_audio_id": "audio-word-mama",
+          "answer_id": "opt-m",
+          "option_ids": [
+            "opt-m",
+            "opt-s",
+            "opt-l"
+          ],
+          "feedback_correct_pl": "M jak mama!",
+          "feedback_retry_pl": "Spróbuj ponownie. Posłuchaj: mama.",
+          "skill_tags": [
+            "initial-sound"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t02-sound-sok",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj: sok. Wybierz pierwszą literę.",
+          "prompt_audio_id": "audio-word-sok",
+          "answer_id": "opt-s",
+          "option_ids": [
+            "opt-s",
+            "opt-k",
+            "opt-t"
+          ],
+          "feedback_correct_pl": "S jak sok!",
+          "feedback_retry_pl": "Spróbuj ponownie. Posłuchaj: sok.",
+          "skill_tags": [
+            "initial-sound"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m02-letter-and-picture",
+      "chapter_id": "ch02-consonants",
+      "order": 1,
+      "title_pl": "Litera i obrazek",
+      "instruction_pl": "Połącz literę z właściwym obrazkiem.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-consonant-pairs"
+      },
+      "tasks": [
+        {
+          "task_id": "t02-pair-t-tata",
+          "type": "picture_word_match",
+          "level": "A0",
+          "instruction_pl": "Połącz T z tatą.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-tata",
+          "option_ids": [
+            "opt-tata",
+            "opt-las"
+          ],
+          "feedback_correct_pl": "T jak tata!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz.",
+          "skill_tags": [
+            "letter-word-association"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t02-pair-l-las",
+          "type": "picture_word_match",
+          "level": "A0",
+          "instruction_pl": "Połącz L z lasem.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-las",
+          "option_ids": [
+            "opt-las",
+            "opt-sok"
+          ],
+          "feedback_correct_pl": "L jak las!",
+          "feedback_retry_pl": "Przyjrzyj się obrazkom i spróbuj ponownie.",
+          "skill_tags": [
+            "letter-word-association"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-hear-syllable",
+      "chapter_id": "ch03-syllables",
+      "order": 0,
+      "title_pl": "Posłuchaj sylaby",
+      "instruction_pl": "Posłuchaj sylaby i wybierz właściwą kartę.",
+      "estimated_minutes": 2,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-syllable-listener"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-hear-ma",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj: MA.",
+          "prompt_audio_id": "audio-syllable-ma",
+          "answer_id": "opt-syllable-ma",
+          "option_ids": [
+            "opt-syllable-ma",
+            "opt-syllable-to"
+          ],
+          "feedback_correct_pl": "Tak! MA!",
+          "feedback_retry_pl": "Posłuchaj sylaby jeszcze raz.",
+          "skill_tags": [
+            "syllable-recognition"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t03-hear-to",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj: TO.",
+          "prompt_audio_id": "audio-syllable-to",
+          "answer_id": "opt-syllable-to",
+          "option_ids": [
+            "opt-syllable-to",
+            "opt-syllable-ma"
+          ],
+          "feedback_correct_pl": "Świetnie! TO!",
+          "feedback_retry_pl": "Posłuchaj sylaby jeszcze raz.",
+          "skill_tags": [
+            "syllable-recognition"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-build-syllable",
+      "chapter_id": "ch03-syllables",
+      "order": 1,
+      "title_pl": "Zbuduj sylabę",
+      "instruction_pl": "Przeciągnij dwa kafelki na właściwe miejsca.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-syllable-builder"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-build-ma",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż M + A.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-ma",
+          "option_ids": [
+            "opt-syllable-ma",
+            "opt-syllable-distractor"
+          ],
+          "feedback_correct_pl": "Udało się! M + A = MA!",
+          "feedback_retry_pl": "Zacznijmy razem. Najpierw M, potem A.",
+          "skill_tags": [
+            "tile-drag",
+            "syllable-building"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-m",
+            "opt-letter-a"
+          ]
+        },
+        {
+          "task_id": "t03-build-to",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż T + O.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-to",
+          "option_ids": [
+            "opt-syllable-to",
+            "opt-syllable-distractor"
+          ],
+          "feedback_correct_pl": "Udało się! T + O = TO!",
+          "feedback_retry_pl": "Zacznijmy razem. Najpierw T, potem O.",
+          "skill_tags": [
+            "tile-drag",
+            "syllable-building"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-t",
+            "opt-letter-o"
+          ]
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-build-mama",
+      "chapter_id": "ch03-syllables",
+      "order": 2,
+      "title_pl": "Zbuduj pierwsze słowo",
+      "instruction_pl": "Połącz dwie sylaby MA i MA.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-first-word"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-build-mama",
+          "type": "word_build_tiles",
+          "level": "A0",
+          "instruction_pl": "Ułóż MA + MA.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-word-mama",
+          "option_ids": [
+            "opt-word-mama",
+            "opt-word-distractor"
+          ],
+          "feedback_correct_pl": "Brawo! Powstało słowo MAMA!",
+          "feedback_retry_pl": "Połącz dwie sylaby MA.",
+          "skill_tags": [
+            "word-building",
+            "syllable-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-syllable-ma",
+            "opt-syllable-ma"
+          ]
+        }
+      ]
+    }
+  ],
+  "shared_feedback": {
+    "pause_allowed": true,
+    "replay_audio_allowed": true,
+    "retry_unlimited": true,
+    "time_limit": false,
+    "writing_required": false,
+    "incorrect_answer_penalty": false
+  },
+  "implementation_notes": [
+    "All media assets are planned; no audio or illustration files are included in this manifest.",
+    "Validate every option_id and answer_id against a shared option registry before runtime integration.",
+    "For tile-building tasks, the runtime must interpret option_ids as ordered tiles rather than a multiple-choice list.",
+    "Chapter completion and sparkle thresholds are configured by the progression system, not hard-coded in UI."
+  ],
+  "option_catalog": [
+    {
+      "option_id": "opt-leo",
+      "label_pl": "Smok Leo",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-book",
+      "label_pl": "Księga",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-star",
+      "label_pl": "Gwiazdka",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-leaf",
+      "label_pl": "Liść",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-a",
+      "label_pl": "A",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-vowel-distractor-1",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-e",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-vowel-distractor-2",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-i",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-vowel-distractor-3",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-o",
+      "label_pl": "O",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-vowel-distractor-4",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-u",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-vowel-distractor-5",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-y",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-vowel-distractor-6",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-a",
+      "label_pl": "A",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-o",
+      "label_pl": "O",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-e",
+      "label_pl": "E",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-i",
+      "label_pl": "I",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-u",
+      "label_pl": "U",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-y",
+      "label_pl": "Y",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-aparat",
+      "label_pl": "aparat",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-oko",
+      "label_pl": "oko",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-y-dym",
+      "label_pl": "dym — litera Y",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-u-ul",
+      "label_pl": "ul",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-k",
+      "label_pl": "K",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-m",
+      "label_pl": "M",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-t",
+      "label_pl": "T",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-s",
+      "label_pl": "S",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-l",
+      "label_pl": "L",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-tata",
+      "label_pl": "tata",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-las",
+      "label_pl": "las",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-sok",
+      "label_pl": "sok",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-syllable-ma",
+      "label_pl": "MA",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-syllable-to",
+      "label_pl": "TO",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-syllable-distractor",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-m",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-letter-t",
+      "label_pl": null,
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-word-mama",
+      "label_pl": "MAMA",
+      "status": "planned"
+    },
+    {
+      "option_id": "opt-word-distractor",
+      "label_pl": null,
+      "status": "planned"
+    }
+  ]
+}
