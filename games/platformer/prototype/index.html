@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153d38">
+  <title>Smok Leo — Leśna Kraina</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="../../.." aria-label="Polski Świat">🐉 <span>Polski Świat</span></a>
+      <div class="level-name"><strong>Leśna Kraina</strong><small>Poziom 1 · Magiczne Litery</small></div>
+      <a class="lessons-link" href="./world.html">Świat</a><a class="lessons-link" href="./lessons.html">Lekcje A0</a>
+      <div class="collect-counter" aria-live="polite">🔤 <span id="collected">0</span>/4</div>
+      <div class="collect-counter star-counter" aria-live="polite">⭐ <span id="star-count">0</span>/5</div>
+    </header>
+    <section class="stage-wrap" aria-label="Gra platformowa">
+      <canvas id="game" width="960" height="540" aria-label="Smok Leo przemierza magiczny las"></canvas>
+      <div class="hud">
+        <div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Zbierz magiczne litery!</strong></div>
+        <button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button>
+      </div>
+      <button id="talk-button" class="talk-button" type="button" hidden>💬 POROZMAWIAJ (E)</button>
+      <div id="owl-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="owl-title"><div class="quiz-card"><div class="quiz-spark">🦉</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="owl-title">Sowa Ola</h2><p id="owl-line" class="prompt">Witaj! Posłuchaj wskazówki.</p><button id="owl-listen" class="listen-button" type="button">🔊 Posłuchaj</button><button id="owl-close" class="primary-button" type="button">Dziękuję, Olu!</button></div></div>
+      <div id="quiz" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+        <div class="quiz-card">
+          <div class="quiz-spark">✨</div>
+          <p class="eyebrow">ZAGADKA LEO</p>
+          <h2 id="quiz-title">Posłuchaj i wybierz</h2>
+          <p id="quiz-prompt" class="prompt"></p>
+          <button id="speak" class="listen-button" type="button">🔊 Posłuchaj jeszcze raz</button>
+          <div id="answers" class="answers"></div>
+          <p id="feedback" class="feedback" aria-live="polite"></p>
+        </div>
+      </div>
+      <div id="finish" class="finish-panel" hidden role="dialog" aria-modal="true">
+        <div class="finish-card">
+          <div class="finish-dragon">🐉</div>
+          <p class="eyebrow">WSPANIAŁA PRZYGODA!</p>
+          <h2>Udało się!</h2>
+          <p>Leo odzyskał magiczne litery. Świetna praca!</p>
+          <p class="score" id="score"></p>
+          <p class="reward-sticker">🏅 Odznaka: Przyjaciel Magicznego Lasu</p>
+          <button id="restart" class="primary-button" type="button">Zagraj ponownie</button>
+        </div>
+      </div>
+    </section>
+    <footer class="controls">
+      <div class="touch-controls" aria-label="Sterowanie dotykowe">
+        <button class="control-button" data-control="left" aria-label="W lewo">◀</button>
+        <button class="control-button" data-control="right" aria-label="W prawo">▶</button>
+      </div>
+      <p>Poruszaj Leo i zbieraj litery <b>A · O · M · K</b></p>
+      <button class="jump-button" data-control="jump" type="button">SKOK <span>⬆</span></button>
+    </footer>
+    <p class="access-note">Sterowanie: strzałki lub A/D, spacja — skok. Na ekranie dotykowym używaj przycisków.</p>
+  </main>
+  <script src="./game.js" defer></script>
+</body>
+</html>
