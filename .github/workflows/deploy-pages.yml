@@ -25,7 +25,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Validate game JavaScript
-        run: node --check games/platformer/prototype/game.js
+        run: |
+          node --check games/platformer/prototype/game.js
+          node --check games/platformer/prototype/level2.js
+          node --check games/platformer/prototype/levels.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
