@@ -24,3 +24,6 @@ Demo jest publikowane automatycznie przez GitHub Actions po zmianach w gałęzi 
 
 
 Demo deployment check: GitHub Pages workflow is active.
+
+
+Demo update: Kropka now has an interactive dialogue and collectible objects disappear immediately after collection.
