@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "content_version": "a0-listening-sample-1",
+  "tasks": [
+    {
+      "task_id": "listen-animal-kot-001",
+      "type": "listen_choose_image",
+      "level": "A0",
+      "instruction_pl": "Posłuchaj i wybierz obrazek.",
+      "prompt_audio_id": "audio-word-kot",
+      "answer_id": "image-animal-cat",
+      "option_ids": [
+        "image-animal-cat",
+        "image-animal-dog"
+      ],
+      "feedback_correct_pl": "Świetnie! To jest kot.",
+      "feedback_retry_pl": "Posłuchaj jeszcze raz. Kot.",
+      "skill_tags": ["listening", "vocabulary", "animals"]
+    },
+    {
+      "task_id": "listen-family-mama-001",
+      "type": "listen_choose_image",
+      "level": "A0",
+      "instruction_pl": "Kogo słyszysz?",
+      "prompt_audio_id": "audio-word-mama",
+      "answer_id": "image-family-mother",
+      "option_ids": [
+        "image-family-mother",
+        "image-animal-cat"
+      ],
+      "feedback_correct_pl": "Tak! To jest mama.",
+      "feedback_retry_pl": "Spróbuj jeszcze raz. Mama.",
+      "skill_tags": ["listening", "vocabulary", "family"]
+    },
+    {
+      "task_id": "listen-food-apple-001",
+      "type": "listen_choose_image",
+      "level": "A0",
+      "instruction_pl": "Posłuchaj i wybierz.",
+      "prompt_audio_id": "audio-word-jablko",
+      "answer_id": "image-food-apple",
+      "option_ids": [
+        "image-food-apple",
+        "image-toy-ball"
+      ],
+      "feedback_correct_pl": "Brawo! To jest jabłko.",
+      "feedback_retry_pl": "Jeszcze raz. Jabłko.",
+      "skill_tags": ["listening", "vocabulary", "food", "diacritics"]
+    }
+  ]
+}
