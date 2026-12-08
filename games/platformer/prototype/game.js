@@ -480,8 +480,7 @@
     // Kropka's conversation must be available before the K-question starts.
     if (!nearCat) checkQuizTrigger();
 
-    if (player.x > WORLD - 145 && state.collected.size === 4 &&
-        state.quizIndex === quizzes.length) {
+    if (player.x > WORLD - 145 && state.collected.size === letters.length) {
       finish();
     }
   }
