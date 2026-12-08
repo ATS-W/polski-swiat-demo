@@ -102,3 +102,24 @@
   .letter-answer,.answer{min-height:36px;padding:4px 8px;font-size:18px}
   .feedback{min-height:14px;font-size:11px;margin:2px 0 0}
 }
+
+
+/* Compact alphabet prompt card: keep the letter lesson unobtrusive. */
+.letter-card{
+  width:min(340px,88vw);
+  max-width:88vw;
+  padding:clamp(8px,1.8vmin,14px);
+  gap:clamp(5px,1.2vmin,9px);
+}
+.letter-symbol{font-size:clamp(42px,7vmin,62px);margin:0 auto}
+.letter-example{font-size:clamp(15px,2.8vmin,19px);margin:2px}
+.letter-card .prompt{font-size:clamp(11px,2.2vmin,14px);margin:3px}
+.letter-card .listen-button{min-height:36px;padding:6px 12px}
+.letter-card .letter-answer{font-size:clamp(18px,3.8vmin,25px);min-height:42px;padding:6px 10px}
+@media (orientation:landscape) and (max-height:520px){
+  .letter-card{width:min(390px,82vw);max-height:calc(100dvh - 10px);padding:6px 12px;gap:4px}
+  .letter-symbol{font-size:clamp(32px,6vh,44px)}
+  .letter-example{font-size:14px}
+  .letter-card .prompt{font-size:11px}
+  .letter-card .letter-answer{min-height:32px;font-size:17px;padding:3px 8px}
+}
