@@ -1,0 +1,802 @@
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const WORLD = 1900;
+  const GROUND = 456;
+  const OWL_X = 900;
+  const CAT_X = 1690;
+  const STORAGE_KEY = "smokLeoForestProgress";
+  const stars = [180, 640, 1080, 1490, 1840].map((x, i) => ({ id: "star-" + (i + 1), x, y: GROUND - 43 }));
+
+  const ui = {
+    collected: document.getElementById("collected"),
+    starCount: document.getElementById("star-count"),
+    mission: document.getElementById("mission"),
+    quiz: document.getElementById("quiz"),
+    prompt: document.getElementById("quiz-prompt"),
+    answers: document.getElementById("answers"),
+    feedback: document.getElementById("feedback"),
+    speak: document.getElementById("speak"),
+    finish: document.getElementById("finish"),
+    score: document.getElementById("score"),
+    talk: document.getElementById("talk-button"),
+    owlDialog: document.getElementById("owl-dialog"),
+    owlLine: document.getElementById("owl-line"),
+    owlListen: document.getElementById("owl-listen"),
+    owlClose: document.getElementById("owl-close")
+  };
+
+  const platforms = [
+    { x: 0, y: GROUND, w: 500, h: 100 },
+    { x: 570, y: GROUND, w: 380, h: 100 },
+    { x: 1010, y: GROUND, w: 390, h: 100 },
+    { x: 1460, y: GROUND, w: 440, h: 100 },
+    { x: 250, y: 370, w: 145, h: 18 },
+    { x: 700, y: 365, w: 150, h: 18 },
+    { x: 1110, y: 365, w: 150, h: 18 },
+    { x: 1570, y: 360, w: 150, h: 18 }
+  ];
+
+  const letters = [
+    { x: 310, y: 330, char: "A" },
+    { x: 760, y: 325, char: "O" },
+    { x: 1170, y: 325, char: "M" },
+    { x: 1635, y: 320, char: "K" }
+  ];
+
+  const quizzes = [
+    {
+      at: 420, need: 1,
+      prompt: "Znajdź obrazek: A jak auto.",
+      say: "A jak auto",
+      choices: [["🚗", "auto"], ["🚲", "rower"]],
+      answer: "auto",
+      marker: { x: 420, icon: "🚗", label: "AUTO" }
+    },
+    {
+      at: 1280, need: 3,
+      prompt: "Co to jest? O jak oko.",
+      say: "O jak oko",
+      choices: [["👁️", "oko"], ["👂", "ucho"]],
+      answer: "oko",
+      marker: { x: 1280, icon: "👁️", label: "OKO" }
+    },
+    {
+      at: 1690, need: 4,
+      prompt: "K jak kot. Znajdź kotka Kropkę!",
+      say: "K jak kot",
+      choices: [["🐱", "kot"], ["🐶", "pies"]],
+      answer: "kot",
+      marker: { x: 1690, icon: "🐱", label: "KOT" }
+    },
+    {
+      at: 1780, need: 4,
+      prompt: "D jak dom. Znajdź właściwy obrazek.",
+      say: "D jak dom",
+      choices: [["🏠", "dom"], ["🐟", "ryba"]],
+      answer: "dom",
+      marker: { x: 1780, icon: "🏠", label: "DOM" }
+    }
+  ];
+
+  const state = {
+    mode: "playing",
+    player: createPlayer(70, GROUND - 48),
+    camera: 0,
+    held: { left: false, right: false },
+    jumpQueued: false,
+    collected: new Set(),
+    collectedStars: new Set(),
+    quizIndex: 0,
+    activeQuiz: null,
+    completed: 0,
+    muted: false,
+    frame: 0,
+    lastTime: 0,
+    checkpointX: 70,
+    answerLocked: false
+  };
+
+  function createPlayer(x, y) {
+    return { x, y, vx: 0, vy: 0, w: 42, h: 48, onGround: false, face: 1 };
+  }
+
+  function rounded(x, y, w, h, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+  }
+
+  function cloud(x, y, scale) {
+    ctx.fillStyle = "#ffffff99";
+    ctx.beginPath();
+    ctx.arc(x, y, 24 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 25 * scale, y - 9 * scale, 30 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 54 * scale, y, 22 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBackground() {
+    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+    gradient.addColorStop(0, "#8ed9c1");
+    gradient.addColorStop(1, "#e1f3a6");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+    cloud(130 - state.camera * 0.12, 82, 1);
+    cloud(600 - state.camera * 0.08, 115, 0.7);
+
+    ctx.fillStyle = "#75b98a";
+    for (let i = 0; i < 9; i++) {
+      const x = wrap(i * 270 - state.camera * 0.24, W + 300) - 80;
+      ctx.beginPath();
+      ctx.arc(x, 350, 120, Math.PI, 0);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 16; i++) {
+      const x = wrap(i * 150 - state.camera * 0.42, W + 150) - 50;
+      ctx.fillStyle = i % 2 ? "#438e68" : "#559d70";
+      ctx.fillRect(x, 275, 16, 180);
+      ctx.beginPath();
+      ctx.arc(x + 8, 260, 55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function wrap(value, range) {
+    return ((value % range) + range) % range;
+  }
+
+  function drawPlatforms() {
+    for (const platform of platforms) {
+      const x = platform.x - state.camera;
+      if (x + platform.w < 0 || x > W) continue;
+      rounded(x, platform.y, platform.w, platform.h, 12,
+        platform.h > 20 ? "#7a563b" : "#9b7049");
+      rounded(x, platform.y, platform.w, 12, 7, "#54a85e");
+      ctx.fillStyle = "#b3dc76";
+      for (let j = 12; j < platform.w - 10; j += 35) {
+        ctx.fillRect(x + j, platform.y + 5, 16, 4);
+      }
+    }
+  }
+
+  function drawLeo() {
+    const player = state.player;
+    const moving = player.onGround && Math.abs(player.vx) > 0;
+    const airborne = !player.onGround;
+    const run = moving ? Math.sin(state.frame * 0.32) : 0;
+    const bob = moving ? Math.abs(Math.sin(state.frame * 0.32)) * -2 :
+      (airborne ? -2 : Math.sin(state.frame * 0.08) * 1.2);
+    const wingBeat = Math.sin(state.frame * (moving ? 0.42 : 0.16));
+    const blink = state.frame % 190 > 184;
+    ctx.save();
+    ctx.translate(player.x - state.camera + player.w / 2, player.y + player.h / 2);
+    if (player.face < 0) ctx.scale(-1, 1);
+    ctx.translate(0, bob);
+
+    // Tail swishes behind Leo as he moves.
+    ctx.fillStyle = "#32986c";
+    ctx.beginPath();
+    ctx.moveTo(-12, 9);
+    ctx.quadraticCurveTo(-31, 3 + Math.sin(state.frame * 0.13) * 5, -42, 13 + Math.sin(state.frame * 0.13) * 7);
+    ctx.quadraticCurveTo(-31, 25, -13, 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f4c75f";
+    ctx.beginPath();
+    ctx.moveTo(-39, 13 + Math.sin(state.frame * 0.13) * 7);
+    ctx.lineTo(-45, 8 + Math.sin(state.frame * 0.13) * 7);
+    ctx.lineTo(-40, 19 + Math.sin(state.frame * 0.13) * 7);
+    ctx.fill();
+
+    // Small wings flap faster while running or jumping.
+    ctx.save();
+    ctx.translate(-7, -5);
+    ctx.rotate(wingBeat * (airborne ? 0.48 : 0.24));
+    ctx.fillStyle = "#f3a64f";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-27, -35, -29, -7);
+    ctx.quadraticCurveTo(-22, 8, 0, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#d47d37";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-3, 3); ctx.lineTo(-23, -13);
+    ctx.moveTo(-4, 5); ctx.lineTo(-13, -20);
+    ctx.stroke();
+    ctx.restore();
+
+    // Body and belly.
+    ctx.fillStyle = "#35a875";
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 21, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5b76d";
+    ctx.beginPath();
+    ctx.ellipse(6, 13, 12, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Animated feet give a clear walking cycle.
+    const footLift = moving ? Math.max(0, run) * 4 : (airborne ? -3 : 0);
+    rounded(-15, 20 - footLift, 13, 9, 4, "#267d5b");
+    rounded(5, 20 - Math.max(0, -run) * 4, 13, 9, 4, "#267d5b");
+
+    // Head, rounded horns and muzzle.
+    ctx.fillStyle = "#35a875";
+    ctx.beginPath();
+    ctx.arc(4, -17, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f4e7bd";
+    ctx.beginPath();
+    ctx.moveTo(-8, -30); ctx.lineTo(-13, -43); ctx.lineTo(0, -34);
+    ctx.moveTo(12, -32); ctx.lineTo(18, -43); ctx.lineTo(21, -27);
+    ctx.fill();
+    ctx.fillStyle = "#71c98f";
+    ctx.beginPath();
+    ctx.ellipse(16, -11, 11, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes blink briefly; pupils follow the direction of travel.
+    if (blink) {
+      ctx.strokeStyle = "#173a32";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(5, -20); ctx.lineTo(13, -20);
+      ctx.moveTo(19, -19); ctx.lineTo(25, -19);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(9, -21, 6, 0, Math.PI * 2);
+      ctx.arc(22, -20, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#173a32";
+      ctx.beginPath();
+      ctx.arc(11 + (player.face > 0 ? 1 : -1), -20, 2.7, 0, Math.PI * 2);
+      ctx.arc(23 + (player.face > 0 ? 1 : -1), -19, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#267a59";
+    ctx.beginPath();
+    ctx.arc(27, -12, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blue scarf with a little flutter.
+    rounded(-12, -2, 24, 7, 3, "#2367bd");
+    ctx.fillStyle = "#f7f3e8";
+    ctx.fillRect(4, -1, 5, 5);
+    ctx.fillStyle = "#df4545";
+    ctx.fillRect(4, 1, 5, 3);
+    ctx.fillStyle = "#2367bd";
+    ctx.beginPath();
+    ctx.moveTo(-10, 2);
+    ctx.lineTo(-22 - Math.sin(state.frame * 0.2) * 3, 8);
+    ctx.lineTo(-10, 10);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStars() {
+    for (const star of stars) {
+      if (state.collectedStars.has(star.id)) continue;
+      const x = star.x - state.camera;
+      if (x < -30 || x > W + 30) continue;
+      const pulse = 1 + Math.sin(state.frame * 0.12 + star.x) * 0.1;
+      ctx.save();
+      ctx.translate(x, star.y);
+      ctx.scale(pulse, pulse);
+      ctx.shadowColor = "#fff27b";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ffd84d";
+      ctx.beginPath();
+      for (let point = 0; point < 10; point++) {
+        const radius = point % 2 === 0 ? 15 : 7;
+        const angle = -Math.PI / 2 + point * Math.PI / 5;
+        const px = Math.cos(angle) * radius;
+        const py = Math.sin(angle) * radius;
+        if (point === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawLetters() {
+    for (const letter of letters) {
+      if (state.collected.has(letter.char)) continue;
+      const x = letter.x - state.camera;
+      if (x < -30 || x > W + 30) continue;
+      const pulse = 1 + Math.sin(state.frame * 0.09) * 0.08;
+      ctx.save();
+      ctx.translate(x, letter.y);
+      ctx.scale(pulse, pulse);
+      ctx.shadowColor = "#fff27b";
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = "#ffe477";
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#78511d";
+      ctx.font = "900 26px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(letter.char, 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function drawDecor() {
+    for (let i = 0; i < 13; i++) {
+      const x = wrap(i * 177 - state.camera * 0.8, W + 180) - 60;
+      ctx.fillStyle = "#e9a9c5";
+      ctx.beginPath();
+      ctx.arc(x, GROUND - 7, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f9d56d";
+      ctx.beginPath();
+      ctx.arc(x, GROUND - 7, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawOwl() {
+    const x = OWL_X - state.camera;
+    if (x < -55 || x > W + 55) return;
+    ctx.save();
+    ctx.font = "54px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🦉", x, GROUND - 43 + Math.sin(state.frame * 0.07) * 3);
+    ctx.font = "bold 13px system-ui";
+    ctx.fillStyle = "#173a32";
+    ctx.fillText("OLA", x, GROUND - 7);
+    ctx.restore();
+  }
+
+
+  function drawCat() {
+    const x = CAT_X - state.camera;
+    if (x < -55 || x > W + 55) return;
+    ctx.save();
+    ctx.font = "52px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🐱", x, GROUND - 42 + Math.sin(state.frame * 0.09 + 1) * 2.5);
+    ctx.font = "bold 13px system-ui";
+    ctx.fillStyle = "#173a32";
+    ctx.fillText("KROPKA", x, GROUND - 7);
+    ctx.restore();
+  }
+
+  function drawLearningMarkers() {
+    for (const quiz of quizzes) {
+      if (!quiz.marker) continue;
+      const x = quiz.marker.x - state.camera;
+      if (x < -55 || x > W + 55) continue;
+      const y = GROUND - 74;
+      rounded(x - 31, y - 28, 62, 58, 14, "#fff5cf");
+      ctx.strokeStyle = "#b98a3d";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x - 31, y - 28, 62, 58);
+      ctx.font = "30px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(quiz.marker.icon, x, y - 2);
+      ctx.font = "900 10px system-ui";
+      ctx.fillStyle = "#5b4827";
+      ctx.fillText(quiz.marker.label, x, y + 22);
+    }
+  }
+
+  function drawGate() {
+    const x = WORLD - 95 - state.camera;
+    if (x < -50 || x > W + 50) return;
+    ctx.fillStyle = "#d9a64e";
+    ctx.fillRect(x, GROUND - 112, 58, 112);
+    ctx.fillStyle = "#5c9272";
+    ctx.fillRect(x + 9, GROUND - 100, 40, 100);
+    ctx.fillStyle = "#fff3a4";
+    ctx.beginPath();
+    ctx.arc(x + 29, GROUND - 54, 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function render() {
+    drawBackground();
+    drawDecor();
+    drawPlatforms();
+    drawLetters();
+    drawStars();
+    drawOwl();
+    drawCat();
+    drawLearningMarkers();
+    drawGate();
+    drawLeo();
+  }
+
+  function update(delta) {
+    if (state.mode !== "playing") return;
+    state.frame++;
+    const player = state.player;
+    const target = (state.held.right ? 1 : 0) - (state.held.left ? 1 : 0);
+    player.vx = target * 3.1;
+    if (target) player.face = target;
+
+    player.x = Math.max(0, Math.min(WORLD - player.w, player.x + player.vx * delta));
+    const previousBottom = player.y + player.h;
+    player.vy = Math.min(player.vy + 0.48 * delta, 10);
+    player.y += player.vy * delta;
+    player.onGround = false;
+
+    for (const platform of platforms) {
+      const overlapsX = player.x + player.w > platform.x &&
+        player.x < platform.x + platform.w;
+      const crossedTop = previousBottom <= platform.y + 4 &&
+        player.y + player.h >= platform.y;
+      if (overlapsX && crossedTop && player.vy >= 0) {
+        player.y = platform.y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+      }
+    }
+
+    if (state.jumpQueued && player.onGround) {
+      player.vy = -10.4;
+      player.onGround = false;
+    }
+    state.jumpQueued = false;
+
+    if (player.y > H + 100) respawn();
+    state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
+
+    collectLetters();
+    collectStars();
+    const nearOwl = Math.abs((player.x + player.w / 2) - OWL_X) < 105;
+    ui.talk.hidden = !nearOwl;
+    checkQuizTrigger();
+
+    if (player.x > WORLD - 145 && state.collected.size === 4 &&
+        state.quizIndex === quizzes.length) {
+      finish();
+    }
+  }
+
+  function collectLetters() {
+    const player = state.player;
+    for (const letter of letters) {
+      if (state.collected.has(letter.char)) continue;
+      const nearX = Math.abs(player.x + player.w / 2 - letter.x) < 34;
+      const nearY = Math.abs(player.y + player.h / 2 - letter.y) < 48;
+      if (nearX && nearY) {
+        state.collected.add(letter.char);
+        ui.collected.textContent = String(state.collected.size);
+        playTone(660);
+        saveProgress();
+        if (state.collected.size === 4) {
+          ui.mission.textContent = "Wróć do magicznej bramy!";
+        }
+      }
+    }
+  }
+
+  function collectStars() {
+    const player = state.player;
+    for (const star of stars) {
+      if (state.collectedStars.has(star.id)) continue;
+      if (Math.abs(player.x + player.w / 2 - star.x) < 30 &&
+          Math.abs(player.y + player.h / 2 - star.y) < 45) {
+        state.collectedStars.add(star.id);
+        updateCounters();
+        saveProgress();
+        playTone(1040);
+        ui.mission.textContent = "Świetnie! Zebrana magiczna gwiazdka!";
+      }
+    }
+  }
+
+  function updateCounters() {
+    ui.collected.textContent = String(state.collected.size);
+    if (ui.starCount) ui.starCount.textContent = String(state.collectedStars.size);
+  }
+
+  function saveProgress(finished = false) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 2,
+        letters: [...state.collected],
+        stars: [...state.collectedStars],
+        quizzes: state.completed,
+        checkpointX: state.checkpointX,
+        finished
+      }));
+    } catch (_) {
+      // The game remains playable when storage is unavailable.
+    }
+  }
+
+  function restoreProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved || typeof saved !== "object") return;
+      const validLetters = new Set(letters.map(letter => letter.char));
+      const validStars = new Set(stars.map(star => star.id));
+      if (Array.isArray(saved.letters)) saved.letters.forEach(letter => {
+        if (validLetters.has(letter)) state.collected.add(letter);
+      });
+      if (Array.isArray(saved.stars)) saved.stars.forEach(star => {
+        if (validStars.has(star)) state.collectedStars.add(star);
+      });
+      state.completed = Math.max(0, Math.min(quizzes.length,
+        Number.isInteger(saved.quizzes) ? saved.quizzes : 0));
+      state.quizIndex = state.completed;
+      const checkpoint = Number(saved.checkpointX);
+      state.checkpointX = Number.isFinite(checkpoint)
+        ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70;
+      if (state.completed > 0) {
+        state.player = createPlayer(state.checkpointX, GROUND - 48);
+        state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
+        ui.mission.textContent = "Witaj ponownie! Kontynuuj swoją przygodę.";
+      } else if (state.collected.size || state.collectedStars.size) {
+        ui.mission.textContent = "Witaj ponownie! Twoje skarby są bezpieczne.";
+      }
+      updateCounters();
+      if (saved.finished) ui.mission.textContent = "Witaj ponownie! Możesz zagrać jeszcze raz.";
+    } catch (_) {
+      // Ignore invalid or unavailable saved progress.
+    }
+  }
+
+  function checkQuizTrigger() {
+    if (state.mode !== "playing" || state.quizIndex >= quizzes.length) return;
+    const quiz = quizzes[state.quizIndex];
+    if (state.player.x >= quiz.at && state.collected.size >= quiz.need) {
+      openQuiz();
+    }
+  }
+
+  function openQuiz() {
+    const quiz = quizzes[state.quizIndex];
+    if (!quiz || state.mode !== "playing") return;
+    state.mode = "quiz";
+    state.activeQuiz = quiz;
+    state.answerLocked = false;
+    state.held.left = false;
+    state.held.right = false;
+    ui.prompt.textContent = quiz.prompt;
+    ui.answers.replaceChildren();
+    ui.feedback.textContent = "";
+    ui.quiz.hidden = false;
+
+    for (const [emoji, word] of quiz.choices) {
+      const button = document.createElement("button");
+      button.className = "answer";
+      button.type = "button";
+      button.textContent = emoji + "  " + word;
+      button.addEventListener("click", () => answer(word, button));
+      ui.answers.appendChild(button);
+    }
+    const first = ui.answers.querySelector("button");
+    if (first) first.focus();
+    speak();
+  }
+
+  function answer(word, button) {
+    if (state.mode !== "quiz" || state.answerLocked) return;
+    if (word !== state.activeQuiz.answer) {
+      button.classList.add("wrong");
+      ui.feedback.textContent = "Spróbuj jeszcze raz! Dasz radę.";
+      playTone(190);
+      return;
+    }
+
+    state.answerLocked = true;
+    for (const option of ui.answers.querySelectorAll("button")) {
+      option.disabled = true;
+    }
+    button.classList.add("correct");
+    ui.feedback.textContent = "Brawo! Świetnie!";
+    playTone(880);
+    state.completed++;
+
+    window.setTimeout(() => {
+      if (state.mode !== "quiz") return;
+      state.quizIndex++;
+      state.checkpointX = Math.max(70, state.player.x - 55);
+      saveProgress();
+      state.mode = "playing";
+      state.activeQuiz = null;
+      ui.quiz.hidden = true;
+      ui.mission.textContent = state.quizIndex < quizzes.length
+        ? "Idź dalej i znajdź kolejną wskazówkę!"
+        : "Wszystkie zagadki rozwiązane! Do magicznej bramy!";
+    }, 650);
+  }
+
+  function respawn() {
+    state.player = createPlayer(state.checkpointX, GROUND - 48);
+    state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
+    state.held.left = false;
+    state.held.right = false;
+    state.jumpQueued = false;
+    ui.mission.textContent = "Spróbuj ponownie — Leo czeka!";
+  }
+
+  function finish() {
+    if (state.mode === "finished") return;
+    state.mode = "finished";
+    state.held.left = false;
+    state.held.right = false;
+    ui.finish.hidden = false;
+    ui.score.textContent =
+      "Zebrane litery: " + state.collected.size + "/4 · Zagadki: " +
+      state.completed + "/4";
+    saveProgress(true);
+  }
+
+  function reset() {
+    state.mode = "playing";
+    state.player = createPlayer(70, GROUND - 48);
+    state.camera = 0;
+    state.held.left = false;
+    state.held.right = false;
+    state.jumpQueued = false;
+    state.collected.clear();
+    state.collectedStars.clear();
+    state.quizIndex = 0;
+    state.activeQuiz = null;
+    state.completed = 0;
+    state.checkpointX = 70;
+    state.answerLocked = false;
+    updateCounters();
+    ui.finish.hidden = true;
+    ui.quiz.hidden = true;
+    ui.mission.textContent = "Zbierz magiczne litery!";
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {
+      // Ignore unavailable storage.
+    }
+  }
+
+  function playTone(frequency) {
+    if (state.muted) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!window.audioCtx) window.audioCtx = new AudioContextClass();
+      const oscillator = window.audioCtx.createOscillator();
+      const gain = window.audioCtx.createGain();
+      oscillator.frequency.value = frequency;
+      oscillator.connect(gain);
+      gain.connect(window.audioCtx.destination);
+      gain.gain.setValueAtTime(0.08, window.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, window.audioCtx.currentTime + 0.18);
+      oscillator.start();
+      oscillator.stop(window.audioCtx.currentTime + 0.18);
+    } catch (_) {
+      // Sound is optional; gameplay must not depend on it.
+    }
+  }
+
+  function speak() {
+    if (!("speechSynthesis" in window) || !state.activeQuiz) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(state.activeQuiz.say);
+    utterance.lang = "pl-PL";
+    utterance.rate = 0.82;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function speakOwl() {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance("Cześć! Jestem sowa Ola. Litery mają swoje nazwy i dźwięki. Posłuchaj uważnie i baw się dobrze!");
+    utterance.lang = "pl-PL";
+    utterance.rate = 0.8;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function openOwlDialog() {
+    if (state.mode !== "playing" || Math.abs((state.player.x + state.player.w / 2) - OWL_X) >= 105) return;
+    state.mode = "dialog";
+    state.held.left = false;
+    state.held.right = false;
+    ui.talk.hidden = true;
+    ui.owlLine.textContent = "Cześć! Jestem sowa Ola. Litery mają swoje nazwy i dźwięki. Posłuchaj uważnie i baw się dobrze!";
+    ui.owlDialog.hidden = false;
+    speakOwl();
+    ui.owlClose.focus();
+  }
+
+  function closeOwlDialog() {
+    if (state.mode !== "dialog") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    ui.owlDialog.hidden = true;
+    state.mode = "playing";
+  }
+
+  function interact() {
+    if (state.mode !== "playing") return;
+    if (Math.abs((state.player.x + state.player.w / 2) - OWL_X) < 105) {
+      openOwlDialog();
+      return;
+    }
+    checkQuizTrigger();
+  }
+
+  function loop(timestamp) {
+    const delta = state.lastTime
+      ? Math.min((timestamp - state.lastTime) / 16.667, 2.5)
+      : 1;
+    state.lastTime = timestamp;
+    update(delta);
+    render();
+    window.requestAnimationFrame(loop);
+  }
+
+  document.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
+    if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
+      event.preventDefault();
+    }
+    if (key === "arrowleft" || key === "a") state.held.left = true;
+    if (key === "arrowright" || key === "d") state.held.right = true;
+    if (key === " " || key === "arrowup" || key === "w") {
+      state.jumpQueued = true;
+    }
+    if (key === "enter" || key === "e") interact();
+  });
+
+  document.addEventListener("keyup", event => {
+    const key = event.key.toLowerCase();
+    if (key === "arrowleft" || key === "a") state.held.left = false;
+    if (key === "arrowright" || key === "d") state.held.right = false;
+  });
+
+  window.addEventListener("blur", () => {
+    state.held.left = false;
+    state.held.right = false;
+  });
+
+  document.querySelectorAll("[data-control]").forEach(button => {
+    const control = button.dataset.control;
+    const down = event => {
+      event.preventDefault();
+      if (state.mode !== "playing") return;
+      if (control === "jump") state.jumpQueued = true;
+      else state.held[control] = true;
+    };
+    const up = event => {
+      event.preventDefault();
+      if (control !== "jump") state.held[control] = false;
+    };
+    button.addEventListener("pointerdown", down);
+    button.addEventListener("pointerup", up);
+    button.addEventListener("pointercancel", up);
+    button.addEventListener("pointerleave", up);
+  });
+
+  ui.speak.addEventListener("click", speak);
+  ui.talk.addEventListener("click", openOwlDialog);
+  ui.owlListen.addEventListener("click", speakOwl);
+  ui.owlClose.addEventListener("click", closeOwlDialog);
+  document.getElementById("restart").addEventListener("click", reset);
+  document.getElementById("sound-toggle").addEventListener("click", event => {
+    state.muted = !state.muted;
+    event.currentTarget.textContent = state.muted ? "🔇" : "🔊";
+    event.currentTarget.setAttribute("aria-label",
+      state.muted ? "Włącz dźwięk" : "Wyłącz dźwięk");
+  });
+
+  restoreProgress();
+
+  window.requestAnimationFrame(loop);
+})();
