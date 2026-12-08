@@ -10,7 +10,7 @@
   const OWL_X = 900;
   const CAT_X = 1690;
   const STORAGE_KEY = "smokLeoForestProgress";
-  const stars = [180, 640, 1080, 1490, 1840].map((x, i) => ({ id: "star-" + (i + 1), x, y: GROUND - 43 }));
+  const wordTokens = [\n    { id: "auto", x: 180, y: GROUND - 48, icon: "🚗", label: "AUTO" },\n    { id: "oko", x: 640, y: GROUND - 48, icon: "👁️", label: "OKO" },\n    { id: "mama", x: 1080, y: GROUND - 48, icon: "👩", label: "MAMA" },\n    { id: "kot", x: 1490, y: GROUND - 48, icon: "🐱", label: "KOT" },\n    { id: "dom", x: 1840, y: GROUND - 48, icon: "🏠", label: "DOM" }\n  ];
 
   const ui = {
     collected: document.getElementById("collected"),
@@ -289,7 +289,7 @@
   }
 
   function drawStars() {
-    for (const star of stars) {
+    for (const star of wordTokens) {
       if (state.collectedStars.has(star.id)) continue;
       const x = star.x - state.camera;
       if (x < -30 || x > W + 30) continue;
@@ -515,7 +515,7 @@
         updateCounters();
         saveProgress();
         playTone(1040);
-        ui.mission.textContent = "Świetnie! Zebrana magiczna gwiazdka!";
+        ui.mission.textContent = "Świetnie! Zebrano słowo: " + (wordTokens.find(token => token.id === star.id)?.label || "") + "!";
       }
     }
   }
@@ -545,7 +545,7 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (!saved || typeof saved !== "object") return;
       const validLetters = new Set(letters.map(letter => letter.char));
-      const validStars = new Set(stars.map(star => star.id));
+      const validStars = new Set(wordTokens.map(token => token.id));
       if (Array.isArray(saved.letters)) saved.letters.forEach(letter => {
         if (validLetters.has(letter)) state.collected.add(letter);
       });
@@ -752,7 +752,7 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.catLine.textContent = "Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo KOT.";
+    ui.catLine.textContent = "Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo KOT.";\n    ui.catQuiz.textContent = state.quizIndex === 2 ? "Zagrajmy! 🐾" : "Dalej! 🐾";
     ui.catDialog.hidden = false;
     speakPolish("Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo kot.", 0.8);
     ui.catClose.focus();
@@ -770,7 +770,7 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     ui.catDialog.hidden = true;
     state.mode = "playing";
-    if (state.quizIndex === 2) openQuiz();
+    if (state.quizIndex === 2 && state.collected.size >= 4) {\n      openQuiz();\n    } else {\n      ui.mission.textContent = state.collected.size < 4\n        ? "Zbierz jeszcze magiczne litery A, O, M i K!"\n        : "Idź dalej — Kropka przygotowała dla Ciebie zagadkę!";\n    }
   }
 
   function interact() {
@@ -840,10 +840,10 @@
   });
 
   ui.speak.addEventListener("click", speak);
-  ui.talk.addEventListener("click", openOwlDialog);
+  ui.talk.addEventListener("click", () => {\n    const playerCenter = state.player.x + state.player.w / 2;\n    if (Math.abs(playerCenter - CAT_X) < 115) openCatDialog();\n    else if (Math.abs(playerCenter - OWL_X) < 105) openOwlDialog();\n  });
   ui.owlListen.addEventListener("click", speakOwl);
   ui.owlClose.addEventListener("click", closeOwlDialog);
-  ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka to kot.", 0.8));
+  ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka to kot. Kot.", 0.8));
   ui.catQuiz.addEventListener("click", startCatQuiz);
   ui.catClose.addEventListener("click", closeCatDialog);
   document.getElementById("restart").addEventListener("click", reset);
