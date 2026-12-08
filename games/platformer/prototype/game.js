@@ -557,8 +557,8 @@
       if (Array.isArray(saved.letters)) saved.letters.forEach(letter => {
         if (validLetters.has(letter)) state.collected.add(letter);
       });
-      if (Array.isArray(saved.words)) saved.words.forEach(star => {
-        if (validWords.has(star)) state.collectedWords.add(star);
+      if (Array.isArray(saved.words)) saved.words.forEach(word => {
+        if (validWords.has(word)) state.collectedWords.add(word);
       });
       state.completed = Math.max(0, Math.min(quizzes.length,
         Number.isInteger(saved.quizzes) ? saved.quizzes : 0));
