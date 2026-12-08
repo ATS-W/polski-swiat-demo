@@ -500,8 +500,9 @@
 
     collectLetters();
     const playerCenter = player.x + player.w / 2;
-    const nearOwl = Math.abs(playerCenter - OWL_X) < 155;
-    const nearCat = Math.abs(playerCenter - CAT_X) < 115;
+    const nearGround = Math.abs(player.y + player.h - GROUND) < 115;
+    const nearOwl = nearGround && Math.abs(playerCenter - OWL_X) < 155;
+    const nearCat = nearGround && Math.abs(playerCenter - CAT_X) < 115;
     ui.talk.hidden = !(nearOwl || nearCat);
     ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
     // Kropka's conversation must be available before the K-question starts.
