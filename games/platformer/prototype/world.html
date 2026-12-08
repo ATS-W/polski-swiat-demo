@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153d38">
+  <title>Smok Leo — Świat przygód</title>
+  <link rel="stylesheet" href="./world.css">
+  <script src="./world.js" defer></script>
+</head>
+<body>
+  <main class="world-shell">
+    <header class="topbar">
+      <a class="brand" href="./index.html">🐉 Polski Świat</a>
+      <span class="level-pill">ŚWIAT PRZYGÓD LEO</span>
+      <a class="lessons-link" href="./lessons.html">Lekcje A0</a>
+    </header>
+    <section class="welcome">
+      <p class="eyebrow">WIELKA WYPRAWA</p>
+      <h1>Dokąd dziś polecimy?</h1>
+      <p>Wybierz krainę, odwiedź magiczne miejsca i odkrywaj zadania.</p>
+    </section>
+    <section id="world-route" class="world-route" aria-label="Krainy"></section>
+    <section id="world-scene" class="world-scene" hidden aria-live="polite">
+      <div class="scene-top">
+        <button id="back-worlds" class="back-button" type="button">← Wszystkie krainy</button>
+        <span id="scene-progress" class="scene-progress"></span>
+      </div>
+      <div class="landscape">
+        <div class="sun">☀️</div><div class="cloud cloud-one">☁️</div><div class="cloud cloud-two">☁️</div>
+        <div class="mountains">⛰️　🌲　🌳　🌲　⛰️</div>
+        <div id="leo" class="leo" role="img" aria-label="Smok Leo">🐉</div>
+        <div class="ground"></div>
+      </div>
+      <div class="scene-caption">
+        <div><p class="eyebrow">LEO ODKRYWA KRAINĘ</p><h2 id="scene-title"></h2><p id="scene-description"></p></div>
+        <div class="travel-controls">
+          <button id="leo-left" type="button" aria-label="Przesuń Leo w lewo">◀</button>
+          <button id="leo-right" type="button" aria-label="Przesuń Leo w prawo">▶</button>
+        </div>
+      </div>
+      <p id="leo-message" class="leo-message">Cześć! Rozejrzyjmy się razem!</p>
+      <div class="discoveries">
+        <button class="discovery" data-discovery="sign" type="button"><span>🪧</span><strong>Tablica misji</strong><small>Sprawdź zadania</small></button>
+        <button class="discovery" data-discovery="magic" type="button"><span id="magic-object">✨</span><strong>Magiczny obiekt</strong><small>Poznaj sekret krainy</small></button>
+        <button class="discovery chest" data-discovery="chest" type="button"><span id="chest-icon">🎁</span><strong>Skrzynia nagród</strong><small id="chest-status">Czeka na odkrycie</small></button>
+      </div>
+      <section id="mission-gate" class="mission-gate" hidden>
+        <h3>Wyprawy w tej krainie</h3>
+        <p>Wybierz misję. Leo będzie Ci kibicować!</p>
+        <div id="scene-missions" class="scene-missions"></div>
+        <a class="primary-link" href="./lessons.html">Otwórz mapę lekcji A0 →</a>
+      </section>
+    </section>
+    <footer>Nie ma pośpiechu. Odkrywaj świat we własnym tempie.</footer>
+  </main>
+</body>
+</html>
