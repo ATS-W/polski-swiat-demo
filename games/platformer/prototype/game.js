@@ -10,7 +10,13 @@
   const OWL_X = 900;
   const CAT_X = 1690;
   const STORAGE_KEY = "smokLeoForestProgress";
-  const wordTokens = [\n    { id: "auto", x: 180, y: GROUND - 48, icon: "🚗", label: "AUTO" },\n    { id: "oko", x: 640, y: GROUND - 48, icon: "👁️", label: "OKO" },\n    { id: "mama", x: 1080, y: GROUND - 48, icon: "👩", label: "MAMA" },\n    { id: "kot", x: 1490, y: GROUND - 48, icon: "🐱", label: "KOT" },\n    { id: "dom", x: 1840, y: GROUND - 48, icon: "🏠", label: "DOM" }\n  ];
+  const wordTokens = [
+    { id: "auto", x: 180, y: GROUND - 48, icon: "🚗", label: "AUTO" },
+    { id: "oko", x: 640, y: GROUND - 48, icon: "👁️", label: "OKO" },
+    { id: "mama", x: 1080, y: GROUND - 48, icon: "👩", label: "MAMA" },
+    { id: "kot", x: 1490, y: GROUND - 48, icon: "🐱", label: "KOT" },
+    { id: "dom", x: 1840, y: GROUND - 48, icon: "🏠", label: "DOM" }
+  ];
 
   const ui = {
     collected: document.getElementById("collected"),
