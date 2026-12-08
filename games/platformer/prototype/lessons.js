@@ -46,7 +46,9 @@
   let polishVoice = null;
   function choosePolishVoice() {
     if (!("speechSynthesis" in window)) return;
-    polishVoice = window.speechSynthesis.getVoices().find(v => /^pl(-|$)/i.test(v.lang)) || null;
+    const voices = window.speechSynthesis.getVoices();
+    polishVoice = voices.find(v => /^pl-PL$/i.test(v.lang)) ||
+      voices.find(v => /^pl(-|$)/i.test(v.lang)) || null;
   }
   const AUDIO_BASE = "../../../games/platformer/assets/audio/pl-PL/";
   const AUDIO_MANIFEST_URL = "../../../content/smok-leo/data/pronunciation-audio-manifest.json";
@@ -57,12 +59,15 @@
       ui.feedback.textContent = "Odtwarzanie głosu nie jest dostępne w tej przeglądarce.";
       return;
     }
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    // Refresh the voice list: Android Chrome may load Polish voices after the page opens.
+    if (!polishVoice) choosePolishVoice();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "pl-PL"; utterance.rate = rate; utterance.pitch = 1.02;
     if (polishVoice) utterance.voice = polishVoice;
     utterance.onerror = () => { ui.feedback.textContent = "Nie udało się odtworzyć dźwięku. Spróbuj ponownie."; };
-    window.speechSynthesis.speak(utterance);
+    synth.speak(utterance);
   }
   function stopAudio() {
     if (activeAudio) {
