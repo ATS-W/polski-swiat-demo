@@ -2,7 +2,7 @@
 "use strict";
 const KEY="smokLeoLevelProgressV1",root=document.getElementById("level-list");
 let p={};try{p=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(_){}
-const alphabet=(()=>{try{const a=JSON.parse(localStorage.getItem("smokLeoAlphabetProgressV4")||"null");return Array.isArray(a?.letters)?a.letters.length:0}catch(_){return 0}})();
+const alphabet=(()=>{try{const a=JSON.parse(localStorage.getItem("smokLeoAlphabetProgressV5")||"null");return Array.isArray(a?.letters)?a.letters.length:0}catch(_){return 0}})();
 const complete=!!p.level1Completed || alphabet===32;
 if(complete&&!p.level1Completed){p.level1Completed=true;p.unlockedLevel=Math.max(2,Number(p.unlockedLevel)||1);try{localStorage.setItem(KEY,JSON.stringify(p))}catch(_){}}
 const levels=[
