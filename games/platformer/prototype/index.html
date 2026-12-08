@@ -4,22 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
-  <title>Smok Leo — Leśna Kraina</title>
-  <link rel="stylesheet" href="./styles.css?v=20261208-7">
+  <title>Smok Leo — Wielka Wyprawa Alfabetu</title>
+  <link rel="stylesheet" href="./styles.css?v=20261208-8">
 </head>
 <body>
   <main class="game-shell">
     <header class="topbar">
       <a class="brand" href="../../.." aria-label="Polski Świat">🐉 <span>Polski Świat</span></a>
-      <div class="level-name"><strong>Leśna Kraina</strong><small>Poziom 1 · Magiczne Litery</small></div>
+      <div class="level-name"><strong>Wielka Wyprawa Alfabetu</strong><small>Poziom 1 · Polski alfabet</small></div>
       <a class="lessons-link" href="./levels.html">Poziomy</a><a class="lessons-link" href="./lessons.html">Lekcje A0</a>
-      <div class="collect-counter" aria-live="polite">🔤 <span id="collected">0</span>/4</div>
-      <div class="collect-counter word-counter" aria-live="polite">🧩 SŁOWA <span id="word-count">0</span>/5</div>
+      <div class="collect-counter" aria-live="polite">🔤 <span id="collected">0</span>/32</div>
     </header>
     <section class="stage-wrap" aria-label="Gra platformowa">
       <canvas id="game" width="960" height="540" aria-label="Smok Leo przemierza magiczny las"></canvas>
       <div class="hud">
-        <div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Zbierz magiczne litery!</strong></div>
+        <div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Zbierz wszystkie 32 litery polskiego alfabetu!</strong></div>
         <div class="hud-actions"><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button><button id="fullscreen-toggle" class="icon-button fullscreen-button" type="button" aria-label="Otwórz pełny ekran">⛶</button></div>
       </div>
       <button id="talk-button" class="talk-button" type="button" hidden>💬 POROZMAWIAJ (E)</button>
@@ -33,7 +32,7 @@
         </div>
       </div>
       <div id="owl-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="owl-title"><div class="quiz-card"><div class="quiz-spark">🦉</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="owl-title">Sowa Ola</h2><p id="owl-line" class="prompt">Witaj! Posłuchaj wskazówki.</p><button id="owl-listen" class="listen-button" type="button">🔊 Posłuchaj</button><button id="owl-close" class="primary-button" type="button">Dziękuję, Olu!</button></div></div>
-      <div id="cat-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="cat-title"><div class="quiz-card"><div class="quiz-spark">🐱</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="cat-title">Kropka</h2><p id="cat-line" class="prompt">Miau! K jak kot!</p><button id="cat-listen" class="listen-button" type="button">🔊 Posłuchaj Kropki</button><button id="cat-quiz" class="primary-button" type="button">Zagrajmy! 🐾</button><button id="cat-close" class="secondary-dialog-button" type="button">Do zobaczenia</button></div></div>
+      <div id="cat-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="cat-title"><div class="quiz-card"><div class="quiz-spark">🐱</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="cat-title">Kropka</h2><p id="cat-line" class="prompt">Miau! Razem zbieramy litery alfabetu!</p><button id="cat-listen" class="listen-button" type="button">🔊 Posłuchaj Kropki</button><button id="cat-quiz" class="primary-button" type="button">Dziękuję! 🐾</button><button id="cat-close" class="secondary-dialog-button" type="button">Do zobaczenia</button></div></div>
       <div id="quiz" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="quiz-title">
         <div class="quiz-card">
           <div class="quiz-spark">✨</div>
@@ -50,7 +49,7 @@
           <div class="finish-dragon">🐉</div>
           <p class="eyebrow">WSPANIAŁA PRZYGODA!</p>
           <h2>Udało się!</h2>
-          <p>Leo odzyskał magiczne litery. Świetna praca!</p>
+          <p>Leo zebrał wszystkie 32 litery polskiego alfabetu. Świetna praca!</p>
           <p class="score" id="score"></p>
           <p class="reward-sticker">🏅 Odznaka: Przyjaciel Magicznego Lasu</p>
           <button id="next-level" class="primary-button" type="button" hidden onclick="location.href='./level2.html'">Odkryj poziom 2 →</button>
@@ -60,6 +59,6 @@
     </section>
     <footer class="controls"><p>Na komputerze: ← → lub A/D, spacja — skok. Na telefonie: lewy joystick i gest w górę.</p></footer>
   </main>
-  <script src="./game.js?v=20261208-7" defer></script>
+  <script src="./game.js?v=20261208-8" defer></script>
 </body>
 </html>
