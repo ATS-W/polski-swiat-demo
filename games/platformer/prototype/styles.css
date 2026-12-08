@@ -37,7 +37,7 @@
 .joystick-base{width:100%;height:100%;border-radius:50%;border:2px solid #e6ffe0a6;background:radial-gradient(circle,#d4ffe02b 0 45%,#d4ffe015 46% 100%);box-shadow:inset 0 0 22px #082a2844,0 5px 22px #061d1a33;display:grid;place-items:center}
 .joystick-thumb{width:43%;height:43%;border-radius:50%;background:linear-gradient(145deg,#c8f5d9e8,#3c9c77e8);border:2px solid #f1fff0;box-shadow:0 4px 14px #061d1a66;transform:translate(0,0);will-change:transform}
 .touch-caption{position:absolute;bottom:-17px;color:#f5fff0d9;font-size:9px;font-weight:950;letter-spacing:1.2px;text-shadow:0 2px 4px #08251e}
-.jump-zone{position:absolute;right:0;top:24%;bottom:0;width:42%;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px clamp(28px,6vh,60px)}
+.jump-zone{position:absolute;right:0;top:48%;bottom:0;width:38%;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px clamp(28px,6vh,60px)}
 .jump-orbit{width:clamp(64px,11vw,100px);height:clamp(64px,11vw,100px);border:2px solid #efffe0a8;border-radius:50%;background:#c9f5d82b;color:#fff;font-size:48px;display:grid;place-items:center;text-shadow:0 3px 12px #174b3c;box-shadow:0 5px 20px #061d1a33}
 .jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
 @media (pointer:coarse){.touch-layer{display:block}.controls{display:none!important}}
@@ -51,3 +51,6 @@
 .game-shell:fullscreen .mission{padding:7px 10px}
 .game-shell:fullscreen .mission strong{font-size:12px}
 @media(max-width:600px){.game-shell:fullscreen .topbar{display:flex;justify-content:space-between;gap:5px}.game-shell:fullscreen .brand span{display:none}.game-shell:fullscreen .level-name{text-align:center}.game-shell:fullscreen .lessons-link{display:none}.game-shell:fullscreen .collect-counter{font-size:14px;min-width:auto}.game-shell:fullscreen .joystick-zone{width:clamp(108px,19vw,145px);height:clamp(108px,19vw,145px)}}
+
+/* Keep HUD and dialogs above gesture hit areas. */
+.hud{z-index:5}.talk-button{z-index:7}.quiz-panel,.finish-panel{z-index:8}
