@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "content_version": "a0-assets-sample-1",
+  "assets": [
+    {
+      "id": "audio-word-kot",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "kot",
+      "notes": "Czyste nagranie lektorskie, naturalne tempo."
+    },
+    {
+      "id": "audio-word-mama",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "mama",
+      "notes": "Czyste nagranie lektorskie, naturalne tempo."
+    },
+    {
+      "id": "audio-word-jablko",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "jabłko",
+      "notes": "Wyraźna wymowa polskiego ł."
+    },
+    {
+      "id": "image-animal-cat",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "Kot",
+      "notes": "Jedna czytelna ilustracja kota, neutralne tło."
+    },
+    {
+      "id": "image-animal-dog",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "Pies",
+      "notes": "Jedna czytelna ilustracja psa, neutralne tło."
+    },
+    {
+      "id": "image-family-mother",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "Mama",
+      "notes": "Przyjazna, neutralna ilustracja postaci dorosłej."
+    },
+    {
+      "id": "image-food-apple",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "Jabłko",
+      "notes": "Jedno czerwone jabłko, bez dodatkowych obiektów."
+    },
+    {
+      "id": "image-toy-ball",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "Piłka",
+      "notes": "Jedna piłka, łatwa do rozpoznania."
+    },
+    {
+      "id": "audio-word-czesc",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "Cześć",
+      "notes": "Nagranie lektorskie w naturalnym tempie."
+    },
+    {
+      "id": "image-greeting-wave",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "Cześć",
+      "notes": "Pojedyncza, jednoznaczna ilustracja."
+    },
+    {
+      "id": "audio-word-pies",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "pies",
+      "notes": "Nagranie lektorskie w naturalnym tempie."
+    },
+    {
+      "id": "audio-word-pilka",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "piłka",
+      "notes": "Nagranie lektorskie w naturalnym tempie."
+    },
+    {
+      "id": "audio-word-zielony",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "zielony",
+      "notes": "Nagranie lektorskie w naturalnym tempie."
+    },
+    {
+      "id": "image-color-green",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "zielony",
+      "notes": "Pojedyncza, jednoznaczna ilustracja."
+    },
+    {
+      "id": "audio-word-woda",
+      "kind": "audio",
+      "uri": null,
+      "status": "planned",
+      "locale": "pl-PL",
+      "transcript": "woda",
+      "notes": "Nagranie lektorskie w naturalnym tempie."
+    },
+    {
+      "id": "image-drink-water",
+      "kind": "image",
+      "uri": null,
+      "status": "planned",
+      "alt_pl": "woda",
+      "notes": "Pojedyncza, jednoznaczna ilustracja."
+    }
+  ]
+}
