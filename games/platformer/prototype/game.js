@@ -760,7 +760,8 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.catLine.textContent = "Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo KOT.";\n    ui.catQuiz.textContent = state.quizIndex === 2 ? "Zagrajmy! 🐾" : "Dalej! 🐾";
+    ui.catLine.textContent = "Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo KOT.";
+    ui.catQuiz.textContent = state.quizIndex === 2 ? "Zagrajmy! 🐾" : "Dalej! 🐾";
     ui.catDialog.hidden = false;
     speakPolish("Miau! Mam na imię Kropka. K jak kot! Posłuchaj, jak brzmi słowo kot.", 0.8);
     ui.catClose.focus();
