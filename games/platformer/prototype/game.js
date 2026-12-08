@@ -5,17 +5,17 @@
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const WORLD = 1900;
+  const WORLD = 2100;
   const GROUND = 456;
   const OWL_X = 900;
   const CAT_X = 1690;
   const STORAGE_KEY = "smokLeoForestProgressV3";
   const wordTokens = [
-    { id: "auto", x: 180, y: GROUND - 48, icon: "🚗", label: "AUTO" },
-    { id: "oko", x: 640, y: GROUND - 48, icon: "👁️", label: "OKO" },
-    { id: "mama", x: 1080, y: GROUND - 48, icon: "👩", label: "MAMA" },
-    { id: "kot", x: 1490, y: GROUND - 48, icon: "🐱", label: "KOT" },
-    { id: "dom", x: 1840, y: GROUND - 48, icon: "🏠", label: "DOM" }
+    { id: "auto", x: 1680, y: GROUND - 48, icon: "🚗", label: "AUTO" },
+    { id: "oko", x: 1760, y: GROUND - 48, icon: "👁️", label: "OKO" },
+    { id: "mama", x: 1840, y: GROUND - 48, icon: "👩", label: "MAMA" },
+    { id: "kot", x: 1920, y: GROUND - 48, icon: "🐱", label: "KOT" },
+    { id: "dom", x: 2000, y: GROUND - 48, icon: "🏠", label: "DOM" }
   ];
 
   const ui = {
@@ -45,7 +45,7 @@
     { x: 0, y: GROUND, w: 500, h: 100 },
     { x: 570, y: GROUND, w: 380, h: 100 },
     { x: 1010, y: GROUND, w: 390, h: 100 },
-    { x: 1460, y: GROUND, w: 440, h: 100 },
+    { x: 1460, y: GROUND, w: 640, h: 100 },
     { x: 250, y: 370, w: 145, h: 18 },
     { x: 700, y: 365, w: 150, h: 18 },
     { x: 1110, y: 365, w: 150, h: 18 },
@@ -295,7 +295,8 @@
   }
 
   function drawWordTokens() {
-    // Word-picture tokens replace stars. A token is removed immediately on pickup.
+    // Words unlock only after the child has collected every learning letter.
+    if (state.collected.size < letters.length) return;
     for (const token of wordTokens) {
       if (state.collectedWords.has(token.id)) continue;
       const x = token.x - state.camera;
@@ -475,7 +476,7 @@
     collectLetters();
     collectWordTokens();
     const playerCenter = player.x + player.w / 2;
-    const nearOwl = Math.abs(playerCenter - OWL_X) < 105;
+    const nearOwl = Math.abs(playerCenter - OWL_X) < 155;
     const nearCat = Math.abs(playerCenter - CAT_X) < 115;
     ui.talk.hidden = !(nearOwl || nearCat);
     ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
@@ -511,6 +512,8 @@
   }
 
   function collectWordTokens() {
+    // Keep vocabulary hidden until the alphabet stage is complete.
+    if (state.collected.size < letters.length) return;
     const player = state.player;
     for (const token of wordTokens) {
       if (state.collectedWords.has(token.id)) continue;
@@ -737,7 +740,7 @@
   }
 
   function openOwlDialog() {
-    if (state.mode !== "playing" || Math.abs((state.player.x + state.player.w / 2) - OWL_X) >= 105) return;
+    if (state.mode !== "playing" || Math.abs((state.player.x + state.player.w / 2) - OWL_X) >= 155) return;
     state.mode = "dialog";
     state.held.left = false;
     state.held.right = false;
@@ -796,7 +799,7 @@
       openCatDialog();
       return;
     }
-    if (Math.abs(playerCenter - OWL_X) < 105) {
+    if (Math.abs(playerCenter - OWL_X) < 155) {
       openOwlDialog();
       return;
     }
@@ -859,21 +862,20 @@
   function handleTalk() {
     if (state.mode !== "playing") return;
     const playerCenter = state.player.x + state.player.w / 2;
-    if (Math.abs(playerCenter - CAT_X) < 150) {
+    if (Math.abs(playerCenter - CAT_X) < 155) {
       openCatDialog();
       return;
     }
-    if (Math.abs(playerCenter - OWL_X) < 130) openOwlDialog();
+    if (Math.abs(playerCenter - OWL_X) < 155) openOwlDialog();
   }
   // Support mouse, touch and keyboard-generated clicks.
-  ui.talk.addEventListener("pointerup", handleTalk);
   ui.talk.addEventListener("click", handleTalk);
   // Tapping the playfield near an NPC is an additional touch-friendly interaction.
   canvas.addEventListener("pointerup", () => {
     if (state.mode !== "playing") return;
     const playerCenter = state.player.x + state.player.w / 2;
     if (Math.abs(playerCenter - CAT_X) < 150) openCatDialog();
-    else if (Math.abs(playerCenter - OWL_X) < 130) openOwlDialog();
+    else if (Math.abs(playerCenter - OWL_X) < 155) openOwlDialog();
   });
   ui.owlListen.addEventListener("click", speakOwl);
   ui.owlClose.addEventListener("click", closeOwlDialog);
