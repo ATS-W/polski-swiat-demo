@@ -864,23 +864,92 @@
     state.held.right = false;
   });
 
-  document.querySelectorAll("[data-control]").forEach(button => {
-    const control = button.dataset.control;
-    const down = event => {
+  // Analog virtual joystick on the left; tap or swipe upward on the right to jump.
+  const joystickZone = document.getElementById("joystick-zone");
+  const joystickThumb = document.getElementById("joystick-thumb");
+  const jumpZone = document.getElementById("jump-zone");
+  let joystickPointer = null;
+  let jumpPointers = new Map();
+  function releaseJoystick() {
+    joystickPointer = null;
+    state.held.left = false;
+    state.held.right = false;
+    if (joystickThumb) joystickThumb.style.transform = "translate(0, 0)";
+  }
+  if (joystickZone && joystickThumb) {
+    joystickZone.addEventListener("pointerdown", event => {
+      if (state.mode !== "playing" || joystickPointer !== null) return;
       event.preventDefault();
+      joystickPointer = event.pointerId;
+      joystickZone.setPointerCapture(event.pointerId);
+      moveJoystick(event);
+    });
+    joystickZone.addEventListener("pointermove", event => {
+      if (event.pointerId === joystickPointer) moveJoystick(event);
+    });
+    const endJoystick = event => {
+      if (event.pointerId === joystickPointer) releaseJoystick();
+    };
+    joystickZone.addEventListener("pointerup", endJoystick);
+    joystickZone.addEventListener("pointercancel", endJoystick);
+    function moveJoystick(event) {
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = event.clientX - cx;
+      const dy = event.clientY - cy;
+      const radius = Math.min(rect.width, rect.height) * 0.34;
+      const distance = Math.hypot(dx, dy) || 1;
+      const scale = Math.min(1, radius / distance);
+      const x = dx * scale;
+      const y = dy * scale;
+      joystickThumb.style.transform = "translate(" + x + "px, " + y + "px)";
+      state.held.left = x < -radius * 0.18;
+      state.held.right = x > radius * 0.18;
+    }
+  }
+  if (jumpZone) {
+    jumpZone.addEventListener("pointerdown", event => {
       if (state.mode !== "playing") return;
-      if (control === "jump") state.jumpQueued = true;
-      else state.held[control] = true;
-    };
-    const up = event => {
       event.preventDefault();
-      if (control !== "jump") state.held[control] = false;
+      jumpPointers.set(event.pointerId, { y: event.clientY, time: performance.now() });
+      jumpZone.setPointerCapture(event.pointerId);
+    });
+    const endJump = event => {
+      const start = jumpPointers.get(event.pointerId);
+      if (!start) return;
+      jumpPointers.delete(event.pointerId);
+      if (state.mode === "playing" && start.y - event.clientY > -18) state.jumpQueued = true;
     };
-    button.addEventListener("pointerdown", down);
-    button.addEventListener("pointerup", up);
-    button.addEventListener("pointercancel", up);
-    button.addEventListener("pointerleave", up);
-  });
+    jumpZone.addEventListener("pointerup", endJump);
+    jumpZone.addEventListener("pointercancel", event => jumpPointers.delete(event.pointerId));
+  }
+  window.addEventListener("blur", releaseJoystick);
+
+  const fullscreenButton = document.getElementById("fullscreen-toggle");
+  const gameShell = document.querySelector(".game-shell");
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await gameShell.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          try { await screen.orientation.lock("landscape"); } catch (_) {}
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (_) {
+      if (ui.mission) ui.mission.textContent = "Pełny ekran nie jest dostępny w tej przeglądarce.";
+    }
+  }
+  if (fullscreenButton) {
+    fullscreenButton.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenButton.textContent = document.fullscreenElement ? "⤢" : "⛶";
+      fullscreenButton.setAttribute("aria-label",
+        document.fullscreenElement ? "Zamknij pełny ekran" : "Otwórz pełny ekran");
+    });
+  }
 
   ui.speak.addEventListener("click", speak);
   function handleTalk() {
