@@ -151,17 +151,17 @@
   }
   const WORLD_META = {
     "ch00-welcome": {icon:"🏡",name:"Polana Powitalna",tagline:"Poznaj Leosia i naucz się odkrywać świat.",relic:"Piórko Przyjaźni"},
-    "ch01-vowels": {icon:"✨",name:"Dolina Samogłosek",tagline:"Odkryj sześć magicznych samogłosek.",relic:"Kryształ Głosu"},
-    "ch02-consonants": {icon:"🌳",name:"Leśne Echo",tagline:"Poznaj pierwsze spółgłoski i ich dźwięki.",relic:"Liść Echa"},
-    "ch03-syllables": {icon:"🏰",name:"Zamek Sylab",tagline:"Łącz litery, buduj sylaby i pierwsze słowa.",relic:"Złota Księga"}
+    "ch01-vowels": {icon:"✨",name:"Ścieżka Samogłosek",tagline:"Odkryj sześć magicznych samogłosek.",relic:"Kryształ Głosu"},
+    "ch02-consonants": {icon:"🦉",name:"Drzewa Spółgłosek",tagline:"Poznaj pierwsze spółgłoski i ich dźwięki.",relic:"Liść Echa"},
+    "ch03-syllables": {icon:"📚",name:"Biblioteka pod Korzeniami",tagline:"Łącz litery, buduj sylaby i pierwsze słowa.",relic:"Złota Księga"}
   };
   function renderMap() {
     ui.chapters.replaceChildren();
     const sorted=manifest.chapters.slice().sort((a,b)=>a.order-b.order);
     const route=el("div","adventure-route");
     route.append(el("p","route-kicker","MAPA PRZYGODY LEO"));
-    route.append(el("h2","route-title","Wyrusz na magiczną wyprawę!"));
-    route.append(el("p","route-copy","Każdy ukończony rozdział odkrywa kolejną krainę. Zbieraj iskierki i poznawaj polskie litery."));
+    route.append(el("h2","route-title","Wielki Las Alfabetu"));
+    route.append(el("p","route-copy","Jedna wielka przygoda Leosia. Odkrywaj kolejne miejsca lasu, słuchaj polskich głosek i buduj pierwsze słowa."));
     ui.chapters.append(route);
     sorted.forEach((chapter,index)=>{
       const meta=WORLD_META[chapter.chapter_id]||{icon:"🗺️",name:"Nowa kraina",tagline:"Czeka tu nowa przygoda.",relic:"Magiczny przedmiot"};
@@ -172,7 +172,7 @@
       const head=el("div","world-head");
       head.append(el("span","world-icon",meta.icon));
       const labels=el("div","world-labels");
-      labels.append(el("span","world-step","KRAINA "+(index+1)));
+      labels.append(el("span","world-step","ETAP "+(index+1)+" · WIELKI LAS"));
       labels.append(el("h2","",meta.name));
       labels.append(el("p","world-tagline",meta.tagline));
       head.append(labels);
@@ -227,8 +227,11 @@
     }
     const ids=task.option_ids||[];
     ids.forEach(id=>{
-      const button=el("button","option-button",optionLabel(id));
+      const button=el("button","option-button");
       button.type="button";
+      const item=catalog.get(id);
+      if(item?.visual_pl) button.append(el("span","option-visual",item.visual_pl));
+      button.append(el("span","option-label",optionLabel(id)));
       button.addEventListener("click",()=>checkChoice(task,id,button));
       const wrap=el("div","option-wrap"); wrap.append(button); addOptionAudio(wrap,id,optionLabel(id));
       ui.options.append(wrap);
@@ -281,7 +284,23 @@
     [...ui.slots.querySelectorAll("button")].forEach(b=>b.disabled=true);
     acceptTask(task.feedback_correct_pl);
   }
-  function speakTask(task) { speakPolish(task.prompt_audio_id || task.instruction_pl,0.82); }
+  function speakTask(task) {
+    const id=task.prompt_audio_id||"";
+    const aliases={
+      "audio-instruction-listen-choose":{clip:null,text:"Posłuchaj i wybierz."}
+    };
+    if(aliases[id]) { playAudio(aliases[id].clip,aliases[id].text,0.82); return; }
+    let clipId=id, fallback=task.instruction_pl;
+    let match=id.match(/^audio-letter-name-([a-z])$/);
+    if(match) clipId="letters/names/"+match[1];
+    match=id.match(/^audio-word-([a-z-]+)$/);
+    if(match) clipId="words/"+match[1];
+    match=id.match(/^audio-syllable-([a-z]+)$/);
+    if(match) clipId="syllables/"+match[1];
+    const clip=audioClips.get(clipId);
+    if(clip?.text) fallback=clip.text;
+    playAudio(clipId,fallback,0.82);
+  }
   function finishMission() {
     if(!progress.completedMissions.includes(activeMission.mission_id)) {
       progress.completedMissions.push(activeMission.mission_id);
