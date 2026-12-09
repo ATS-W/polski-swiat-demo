@@ -35,12 +35,15 @@ jobs:
           mkdir -p games/platformer/vertical
           cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
           rm -rf vertical-source
-      - name: Validate game JavaScript
+      - name: Validate game JavaScript and vertical quest assets
         run: |
           node --check games/platformer/prototype/game.js
           node --check games/platformer/prototype/level2.js
           node --check games/platformer/prototype/levels.js
           node --check games/platformer/vertical/game.js
+          test -s games/platformer/vertical/index.html
+          grep -q 'id="match-dialog"' games/platformer/vertical/index.html
+          grep -q 'const matchingChallenges' games/platformer/vertical/game.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload demo site
