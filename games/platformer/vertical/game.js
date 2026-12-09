@@ -1618,7 +1618,7 @@
     const currentTier = getCurrentTier();
     const collectedTiers = letters.filter(letter => state.collected.has(letter.char)).map(letter => letter.tier);
     const highestUnlocked = Math.max(currentTier, ...collectedTiers, 0);
-    ui.mapProgress.textContent = "Poznane litery: " + state.collected.size + "/32 · Odkryта wyspa: " + (highestUnlocked + 1) + "/32";
+    ui.mapProgress.textContent = "Poznane litery: " + state.collected.size + "/32 · Odkryta wyspa: " + (highestUnlocked + 1) + "/32";
     ui.mapZones.replaceChildren();
     for (let zone = 0; zone < 4; zone++) {
       const section = document.createElement("section");
