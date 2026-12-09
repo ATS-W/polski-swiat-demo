@@ -74,6 +74,10 @@ const path = require("node:path");
     assert.equal(state.defeatedEnemies, 1, "two real hits must remove a guardian");
     assert.match(await page.locator("#mission").textContent(), /Leśny Glutek rozpłynął się/,
       "the second hit must remove Leśny Glutek with its own feedback");
+    assert.ok(state.sparkleCount >= 20, "defeating Glutek must create a burst of green sparkles");
+    assert.equal(state.leafTokens, 1, "defeating Glutek must award one leaf of courage");
+    assert.match(await page.locator("#mission").textContent(), /Liść odwagi \+1/,
+      "the reward must be announced in Polish");
 
     assert.equal(await page.evaluate(() => window.__smokLeoTestTouchEnemy(1)), true);
     state = await page.evaluate(() => window.__smokLeoDebug());
