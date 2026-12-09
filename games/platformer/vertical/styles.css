@@ -206,3 +206,22 @@
 .game-shell:fullscreen .mode-select{padding:clamp(8px,2vmin,20px)}
 .game-shell:fullscreen .mode-card{width:min(420px,92vw);max-height:90dvh}
 @media(orientation:landscape) and (max-height:520px){.mode-card{width:min(560px,92vw);padding:8px 14px}.mode-dragon{font-size:24px}.mode-card h2{font-size:18px}.mode-card>p:not(.eyebrow){margin-bottom:5px}.mode-choice{display:inline-grid;width:48%;vertical-align:top;padding:8px;margin:4px 1%}.mode-choice>span{font-size:22px}.mode-choice strong{font-size:13px}.mode-choice small{font-size:10px}}
+
+/* Living forest effects are drawn in-game; keep the HUD clear on touch screens. */
+.album-button{font-size:19px;min-width:42px}
+.album-card{width:min(760px,96%);max-height:calc(100dvh - 20px);padding:clamp(10px,2vmin,18px)}
+.album-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;width:100%;margin:8px 0}
+.album-entry{min-width:0;min-height:76px;border:2px solid #c5dfca;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px;color:#24563f}
+.album-entry strong{font-size:clamp(18px,3.8vmin,25px);line-height:1}
+.album-entry span{font-size:clamp(17px,3.2vmin,23px)}
+.album-entry small{font-size:clamp(6px,1.15vmin,8px);font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album-entry.known{background:#e2f6e5;border-color:#65b783}
+.album-entry.unknown{background:#edf0ed;color:#9aa69e;border-color:#d8e0d9}
+.album-entry:disabled{opacity:.82;cursor:default}
+.album-detail{min-height:24px;margin:4px 0 9px;color:#315d4a;font-size:13px;font-weight:800}
+@media(max-width:600px){.album-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.album-entry{min-height:60px}.album-card{width:98%;padding:9px}.album-detail{font-size:11px}}
+@media(orientation:landscape) and (max-height:520px){.album-card{width:min(780px,96vw);padding:5px 12px}.album-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:3px 0}.album-entry{min-height:42px;padding:2px}.album-entry strong{font-size:17px}.album-entry span{font-size:15px}.album-entry small{font-size:6px}.album-card .quiz-spark{font-size:18px}.album-card h2{font-size:16px}.album-detail{margin:2px 0;font-size:10px}}
+@media(max-width:600px){.hud{inset:7px 7px auto;gap:5px}.mission{max-width:min(62%,340px);padding:7px 9px}.mission strong{font-size:11px;line-height:1.25}.hud-actions{gap:4px}.hud-actions .icon-button{min-width:36px;padding:7px;border-radius:10px}.talk-button{max-width:90%;font-size:10px;padding:9px 12px}}
+@media(orientation:portrait) and (max-width:700px){.stage-wrap{aspect-ratio:4/5;max-height:72dvh}canvas{object-fit:contain;background:#9bd8a9}.touch-layer{inset:0}.joystick-zone{left:8px;bottom:10px;width:clamp(94px,26vw,124px);height:clamp(94px,26vw,124px)}.jump-zone{right:0;top:44%;bottom:0;width:35%;padding-bottom:14px}.jump-orbit{width:clamp(64px,18vw,82px);height:clamp(64px,18vw,82px)}.rainbow-button{right:12px;bottom:clamp(92px,16vh,138px);width:62px;height:62px}}
+@media(orientation:landscape) and (max-height:520px){.stage-wrap{aspect-ratio:16/9}.hud{inset:5px 7px auto}.mission{padding:5px 8px}.mission span{font-size:8px}.mission strong{font-size:10px}.hud-actions .icon-button{padding:6px;min-width:34px}}
+.game-shell:fullscreen .album-card{width:min(780px,96vw)}
