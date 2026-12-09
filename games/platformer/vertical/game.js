@@ -1,0 +1,1524 @@
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const WORLD = 960;
+  const GROUND = 456;
+  const OWL_X = 250;
+  const CAT_X = 400;
+  const STORAGE_KEY = "smokLeoVerticalClimbProgressV2";
+  const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
+  const TOP_TIER_Y = -1750;
+  const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
+  const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
+  const MAX_CAMERA_Y = 2100;
+  const wordTokens = [
+    { id: "mama", x: 205, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
+    { id: "tata", x: 295, y: GATE_PLATFORM_Y - 28, icon: "👨", label: "TATA" },
+    { id: "las", x: 385, y: GATE_PLATFORM_Y - 28, icon: "🌲", label: "LAS" },
+    { id: "sok", x: 475, y: GATE_PLATFORM_Y - 28, icon: "🧃", label: "SOK" }
+  ];
+
+  const ui = {
+    collected: document.getElementById("collected"),
+    wordCount: document.getElementById("word-count"),
+    mission: document.getElementById("mission"),
+    quiz: document.getElementById("quiz"),
+    prompt: document.getElementById("quiz-prompt"),
+    answers: document.getElementById("answers"),
+    feedback: document.getElementById("feedback"),
+    speak: document.getElementById("speak"),
+    finish: document.getElementById("finish"),
+    score: document.getElementById("score"),
+    talk: document.getElementById("talk-button"),
+    owlDialog: document.getElementById("owl-dialog"),
+    owlLine: document.getElementById("owl-line"),
+    owlListen: document.getElementById("owl-listen"),
+    owlClose: document.getElementById("owl-close"),
+    catDialog: document.getElementById("cat-dialog"),
+    catLine: document.getElementById("cat-line"),
+    catListen: document.getElementById("cat-listen"),
+    catQuiz: document.getElementById("cat-quiz"),
+    catClose: document.getElementById("cat-close"),
+    letterDialog: document.getElementById("letter-dialog"),
+    letterPrompt: document.getElementById("letter-prompt"),
+    letterSymbol: document.getElementById("letter-symbol"),
+    letterExample: document.getElementById("letter-example"),
+    letterListen: document.getElementById("letter-listen"),
+    letterAnswers: document.getElementById("letter-answers"),
+    letterFeedback: document.getElementById("letter-feedback"),
+    matchDialog: document.getElementById("match-dialog"),
+    matchTitle: document.getElementById("match-title"),
+    matchPrompt: document.getElementById("match-prompt"),
+    matchCards: document.getElementById("match-cards"),
+    matchFeedback: document.getElementById("match-feedback"),
+    matchClose: document.getElementById("match-close")
+  };
+
+  const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
+  // Eleven broad islands are stacked from the forest floor to the summit.
+  // Their small alternating horizontal offsets keep the route climbable on a phone.
+  const heightPattern = Array.from({ length: 11 }, (_, index) => 250 - index * 200);
+  const islandX = index => index % 2 === 0 ? 140 : 300;
+  const islandWidth = 520;
+  // Three letters float at staggered heights above each island; the final island has two.
+  const letterJumpOffsets = [68, 90, 82];
+  const letters = alphabet.map((char, index) => {
+    const tier = Math.floor(index / 3);
+    return {
+      char,
+      x: islandX(tier) + 85 + (index % 3) * 175,
+      y: heightPattern[tier] - letterJumpOffsets[index % 3]
+    };
+  });
+
+  // The forest floor is the starting clearing. All progression after the owl is upward.
+  const platforms = [{ x: 0, y: GROUND, w: WORLD, h: 100 }];
+  const canopyIslands = heightPattern.map((y, index) => ({
+    x: islandX(index), y: y + 43, w: islandWidth, h: 26, island: true
+  }));
+  platforms.push(...canopyIslands);
+
+  // Hazards remain on selected islands; each can be avoided with a well-timed jump.
+  const thornPatches = [1, 2, 4, 5, 7, 8, 10].map((tier, index) => ({
+    x: islandX(tier) + (index % 2 ? 390 : 35),
+    y: heightPattern[tier] + 43,
+    w: 62
+  }));
+
+  // Three letter-search stations are placed at increasing heights.
+  const forestSwitches = [
+    { id: "sun", tier: 2, label: "WYSPA LITER", color: "#f6cf62" },
+    { id: "leaf", tier: 5, label: "LEŚNA WYSPA", color: "#82d68c" },
+    { id: "moon", tier: 8, label: "WYSPA ZNAKÓW", color: "#a9a2f5" }
+  ].map(item => ({
+    ...item,
+    x: islandX(item.tier) + islandWidth / 2,
+    platformY: heightPattern[item.tier] + 43
+  }));
+
+  const quizzes = [
+    {
+      at: 420, need: 1,
+      prompt: "Znajdź obrazek: A jak auto.",
+      say: "A jak auto",
+      choices: [["🚗", "auto"], ["🚲", "rower"]],
+      answer: "auto",
+      marker: { x: 420, icon: "🚗", label: "AUTO" }
+    },
+    {
+      at: 1280, need: 3,
+      prompt: "Co to jest? O jak oko.",
+      say: "O jak oko",
+      choices: [["👁️", "oko"], ["👂", "ucho"]],
+      answer: "oko",
+      marker: { x: 1280, icon: "👁️", label: "OKO" }
+    },
+    {
+      at: 1780, need: 4,
+      prompt: "K jak kot. Znajdź kotka Kropkę!",
+      say: "K jak kot",
+      choices: [["🐱", "kot"], ["🐶", "pies"]],
+      answer: "kot",
+      marker: { x: 1690, icon: "🐱", label: "KOT" }
+    },
+    {
+      at: 1780, need: 4,
+      prompt: "D jak dom. Znajdź właściwy obrazek.",
+      say: "D jak dom",
+      choices: [["🏠", "dom"], ["🐟", "ryba"]],
+      answer: "dom",
+      marker: { x: 1780, icon: "🏠", label: "DOM" }
+    }
+  ];
+
+  const state = {
+    mode: "playing",
+    player: createPlayer(70, GROUND - 48),
+    camera: 0,
+    cameraY: 0,
+    held: { left: false, right: false, jump: false },
+    jumpQueued: false,
+    collected: new Set(),
+    collectedWords: new Set(),
+    quizIndex: 0,
+    activeQuiz: null,
+    completed: 0,
+    muted: false,
+    frame: 0,
+    lastTime: 0,
+    checkpointX: 70,
+    checkpointY: GROUND - 48,
+    answerLocked: false,
+    activeLetter: null,
+    owlMet: false,
+    activatedSwitches: new Set(),
+    activeSwitch: null,
+    matchSelected: [],
+    matchCount: 0,
+    matchLocked: false,
+    rainbowPlatforms: [],
+    rainbowQueued: false,
+    rainbowCooldown: 0,
+    lastRainbowLanding: 0
+  };
+
+  function createPlayer(x, y) {
+    return { x, y, vx: 0, vy: 0, w: 42, h: 48, onGround: true, face: 1, jumpsRemaining: 2 };
+  }
+
+  function rounded(x, y, w, h, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+  }
+
+  function cloud(x, y, scale) {
+    ctx.fillStyle = "#ffffff99";
+    ctx.beginPath();
+    ctx.arc(x, y, 24 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 25 * scale, y - 9 * scale, 30 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 54 * scale, y, 22 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBackground() {
+    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+    gradient.addColorStop(0, "#8ed9c1");
+    gradient.addColorStop(1, "#e1f3a6");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+    cloud(130 - state.camera * 0.12, 82, 1);
+    cloud(600 - state.camera * 0.08, 115, 0.7);
+
+    ctx.fillStyle = "#75b98a";
+    for (let i = 0; i < 9; i++) {
+      const x = wrap(i * 270 - state.camera * 0.24, W + 300) - 80;
+      ctx.beginPath();
+      ctx.arc(x, 350, 120, Math.PI, 0);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 16; i++) {
+      const x = wrap(i * 150 - state.camera * 0.42, W + 150) - 50;
+      ctx.fillStyle = i % 2 ? "#438e68" : "#559d70";
+      ctx.fillRect(x, 275, 16, 180);
+      ctx.beginPath();
+      ctx.arc(x + 8, 260, 55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function wrap(value, range) {
+    return ((value % range) + range) % range;
+  }
+
+  function getSolidPlatforms() {
+    return platforms.concat(state.rainbowPlatforms);
+  }
+
+  function drawPlatforms() {
+    const activePlatforms = platforms;
+    for (const platform of activePlatforms) {
+      const x = platform.x - state.camera;
+      if (x + platform.w < 0 || x > W) continue;
+      if (platform.island) {
+        ctx.fillStyle = "#79563d";
+        ctx.beginPath();
+        ctx.moveTo(x + 24, platform.y + 12);
+        ctx.lineTo(x + 48, platform.y + platform.h + 30);
+        ctx.lineTo(x + platform.w - 48, platform.y + platform.h + 30);
+        ctx.lineTo(x + platform.w - 24, platform.y + 12);
+        ctx.closePath();
+        ctx.fill();
+        rounded(x, platform.y, platform.w, 18, 12, "#54a85e");
+        rounded(x + 8, platform.y + 7, platform.w - 16, 8, 6, "#83c96d");
+      } else {
+        rounded(x, platform.y, platform.w, platform.h, 12,
+          platform.h > 20 ? "#7a563b" : "#8a603e");
+        rounded(x, platform.y, platform.w, 10, 7, "#54a85e");
+      }
+      if (platform.h <= 20) {
+        ctx.strokeStyle = "#d6b77a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 9, platform.y + 13);
+        ctx.lineTo(x + platform.w - 9, platform.y + 13);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#b3dc76";
+      for (let j = 12; j < platform.w - 10; j += 35) {
+        ctx.fillRect(x + j, platform.y + 5, 16, 4);
+      }
+    }
+  }
+
+  function drawLeo() {
+    const player = state.player;
+    const moving = player.onGround && Math.abs(player.vx) > 0;
+    const airborne = !player.onGround;
+    const run = moving ? Math.sin(state.frame * 0.32) : 0;
+    const bob = moving ? Math.abs(Math.sin(state.frame * 0.32)) * -2 :
+      (airborne ? -2 : Math.sin(state.frame * 0.08) * 1.2);
+    const wingBeat = Math.sin(state.frame * (moving ? 0.42 : 0.16));
+    const blink = state.frame % 190 > 184;
+    ctx.save();
+    ctx.translate(player.x - state.camera + player.w / 2, player.y + player.h / 2);
+    if (player.face < 0) ctx.scale(-1, 1);
+    ctx.translate(0, bob);
+
+    // Tail swishes behind Leo as he moves.
+    ctx.fillStyle = "#32986c";
+    ctx.beginPath();
+    ctx.moveTo(-12, 9);
+    ctx.quadraticCurveTo(-31, 3 + Math.sin(state.frame * 0.13) * 5, -42, 13 + Math.sin(state.frame * 0.13) * 7);
+    ctx.quadraticCurveTo(-31, 25, -13, 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f4c75f";
+    ctx.beginPath();
+    ctx.moveTo(-39, 13 + Math.sin(state.frame * 0.13) * 7);
+    ctx.lineTo(-45, 8 + Math.sin(state.frame * 0.13) * 7);
+    ctx.lineTo(-40, 19 + Math.sin(state.frame * 0.13) * 7);
+    ctx.fill();
+
+    // Small wings flap faster while running or jumping.
+    ctx.save();
+    ctx.translate(-7, -5);
+    ctx.rotate(wingBeat * (airborne ? 0.48 : 0.24));
+    ctx.fillStyle = "#f3a64f";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-27, -35, -29, -7);
+    ctx.quadraticCurveTo(-22, 8, 0, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#d47d37";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-3, 3); ctx.lineTo(-23, -13);
+    ctx.moveTo(-4, 5); ctx.lineTo(-13, -20);
+    ctx.stroke();
+    ctx.restore();
+
+    // Body and belly.
+    ctx.fillStyle = "#35a875";
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 21, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5b76d";
+    ctx.beginPath();
+    ctx.ellipse(6, 13, 12, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Animated feet give a clear walking cycle.
+    const footLift = moving ? Math.max(0, run) * 4 : (airborne ? -3 : 0);
+    rounded(-15, 20 - footLift, 13, 9, 4, "#267d5b");
+    rounded(5, 20 - Math.max(0, -run) * 4, 13, 9, 4, "#267d5b");
+
+    // Head, rounded horns and muzzle.
+    ctx.fillStyle = "#35a875";
+    ctx.beginPath();
+    ctx.arc(4, -17, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f4e7bd";
+    ctx.beginPath();
+    ctx.moveTo(-8, -30); ctx.lineTo(-13, -43); ctx.lineTo(0, -34);
+    ctx.moveTo(12, -32); ctx.lineTo(18, -43); ctx.lineTo(21, -27);
+    ctx.fill();
+    ctx.fillStyle = "#71c98f";
+    ctx.beginPath();
+    ctx.ellipse(16, -11, 11, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes blink briefly; pupils follow the direction of travel.
+    if (blink) {
+      ctx.strokeStyle = "#173a32";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(5, -20); ctx.lineTo(13, -20);
+      ctx.moveTo(19, -19); ctx.lineTo(25, -19);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(9, -21, 6, 0, Math.PI * 2);
+      ctx.arc(22, -20, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#173a32";
+      ctx.beginPath();
+      ctx.arc(11 + (player.face > 0 ? 1 : -1), -20, 2.7, 0, Math.PI * 2);
+      ctx.arc(23 + (player.face > 0 ? 1 : -1), -19, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#267a59";
+    ctx.beginPath();
+    ctx.arc(27, -12, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blue scarf with a little flutter.
+    rounded(-12, -2, 24, 7, 3, "#2367bd");
+    ctx.fillStyle = "#f7f3e8";
+    ctx.fillRect(4, -1, 5, 5);
+    ctx.fillStyle = "#df4545";
+    ctx.fillRect(4, 1, 5, 3);
+    ctx.fillStyle = "#2367bd";
+    ctx.beginPath();
+    ctx.moveTo(-10, 2);
+    ctx.lineTo(-22 - Math.sin(state.frame * 0.2) * 3, 8);
+    ctx.lineTo(-10, 10);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawWordTokens() {
+    // First words unlock after the 11 core letters needed to build them.
+    if (!CORE_LETTERS.every(char => state.collected.has(char))) return;
+    for (const token of wordTokens) {
+      if (state.collectedWords.has(token.id)) continue;
+      const x = token.x - state.camera;
+      if (x < -55 || x > W + 55) continue;
+      const pulse = 1 + Math.sin(state.frame * 0.1 + token.x) * 0.045;
+      ctx.save();
+      ctx.translate(x, token.y);
+      ctx.scale(pulse, pulse);
+      ctx.shadowColor = "#fff5a8";
+      ctx.shadowBlur = 14;
+      rounded(-30, -28, 60, 56, 16, "#fff0a8");
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#d6a83c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-30, -28, 60, 56);
+      ctx.font = "29px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(token.icon, 0, -5);
+      ctx.font = "900 10px system-ui";
+      ctx.fillStyle = "#59451d";
+      ctx.fillText(token.label, 0, 19);
+      ctx.restore();
+    }
+  }
+
+  function drawForestSwitches() {
+    // Replace the old dangling switch markers with self-explanatory matching-game stations.
+    for (const item of forestSwitches) {
+      const x = item.x - state.camera;
+      if (x < -70 || x > W + 70) continue;
+      const active = state.activatedSwitches.has(item.id);
+      const bob = Math.sin(state.frame * 0.055 + item.x) * 3;
+      ctx.save();
+      ctx.translate(x, item.platformY - 34 + bob);
+      ctx.shadowColor = item.color;
+      ctx.shadowBlur = active ? 18 : 10;
+      rounded(-30, -27, 60, 48, 12, active ? "#fff0a8" : "#f7f0d4");
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = active ? "#d6a83c" : item.color;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-25, -22, 50, 38);
+      ctx.fillStyle = "#76542e";
+      ctx.font = "900 25px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(active ? "✓" : "🔎", 0, -1);
+      ctx.fillStyle = "#173a32";
+      ctx.font = "900 9px system-ui";
+      ctx.fillText(active ? "GOTOWE" : "SZUKAJ LITER", 0, 31);
+      ctx.restore();
+    }
+  }
+
+  function drawRainbowPlatforms() {
+    const rainbowColors = ["#ff5d65", "#ffb84d", "#ffe36e", "#69d58a", "#62b8ff", "#9a83ff"];
+    for (const platform of state.rainbowPlatforms) {
+      const x = platform.x - state.camera;
+      if (x + platform.w < 0 || x > W) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, platform.life / 24);
+      ctx.shadowColor = "#fff4b8";
+      ctx.shadowBlur = 12;
+      rounded(x, platform.y, platform.w, platform.h, 8, "#fff8dc");
+      rounded(x + 2, platform.y + 2, platform.w - 4, 5, 5, rainbowColors[platform.color]);
+      ctx.restore();
+    }
+  }
+
+  function createRainbowBridge() {
+    if (!state.owlMet || state.rainbowCooldown > 0) return;
+    const player = state.player;
+    const direction = player.face || 1;
+    const baseY = player.y + 10;
+    const heights = [0, 34, 62, 62, 34, 0];
+    const startX = player.x + (direction > 0 ? player.w + 8 : -6);
+    heights.forEach((rise, index) => {
+      const x = startX + direction * index * 58;
+      state.rainbowPlatforms.push({
+        x: Math.max(0, Math.min(WORLD - 66, x)),
+        y: Math.max(74, baseY - rise), w: 66, h: 14,
+        life: 720, color: index % 6, rainbow: true
+      });
+    });
+    state.rainbowCooldown = 48;
+    playTone(740);
+    ui.mission.textContent = "Tęczowy most! Wskocz na kolorowe stopnie i ruszaj wyżej.";
+  }
+
+  function drawThornPatches() {
+    for (const patch of thornPatches) {
+      const x = patch.x - state.camera;
+      if (x + patch.w < -10 || x > W + 10) continue;
+      ctx.save();
+      ctx.fillStyle = "#397d4f";
+      ctx.beginPath();
+      ctx.ellipse(x + patch.w / 2, patch.y - 8, patch.w / 2, 13, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = "#f3d16b";
+      for (let i = 0; i < 5; i++) {
+        const sx = x + 8 + i * (patch.w - 16) / 4;
+        ctx.beginPath();
+        ctx.moveTo(sx - 6, patch.y - 11);
+        ctx.lineTo(sx, patch.y - 31 - (i % 2) * 5);
+        ctx.lineTo(sx + 6, patch.y - 11);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawLetters() {
+    for (const letter of letters) {
+      if (state.collected.has(letter.char)) continue;
+      if (!state.owlMet) continue;
+      const x = letter.x - state.camera;
+      if (x < -30 || x > W + 30) continue;
+      const pulse = 1 + Math.sin(state.frame * 0.09) * 0.08;
+      ctx.save();
+      ctx.translate(x, letter.y);
+      ctx.scale(pulse, pulse);
+      ctx.shadowColor = "#fff27b";
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = "#ffe477";
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#78511d";
+      ctx.font = "900 26px system-ui";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(letter.char, 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function drawDecor() {
+    // Tall tree trunks and hanging vines make the upper forest feel explorable.
+    for (let i = 0; i < 12; i++) {
+      const x = wrap(i * 245 - state.camera * 0.62, W + 260) - 80;
+      ctx.fillStyle = i % 2 ? "#347b58" : "#3e875d";
+      ctx.fillRect(x, 105, 13, 360);
+      ctx.strokeStyle = "#8bc77c";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 6, 125);
+      ctx.bezierCurveTo(x - 18, 175, x + 28, 205, x + 5, 245);
+      ctx.stroke();
+      ctx.fillStyle = "#63aa70";
+      ctx.beginPath();
+      ctx.arc(x + 5, 105, 43, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 13; i++) {
+      const x = wrap(i * 177 - state.camera * 0.8, W + 180) - 60;
+      ctx.fillStyle = "#e9a9c5";
+      ctx.beginPath();
+      ctx.arc(x, GROUND - 7, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f9d56d";
+      ctx.beginPath();
+      ctx.arc(x, GROUND - 7, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawOwl() {
+    const x = OWL_X - state.camera;
+    if (x < -55 || x > W + 55) return;
+    ctx.save();
+    ctx.font = "54px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🦉", x, GROUND - 43 + Math.sin(state.frame * 0.07) * 3);
+    ctx.font = "bold 13px system-ui";
+    ctx.fillStyle = "#173a32";
+    ctx.fillText("OLA", x, GROUND - 7);
+    ctx.restore();
+  }
+
+
+  function isNearCat() {
+    const player = state.player;
+    return Math.abs(player.x + player.w / 2 - CAT_X) < 115 &&
+      Math.abs(player.y + player.h - CAT_PLATFORM_Y) < 100;
+  }
+
+  function drawCat() {
+    const x = CAT_X - state.camera;
+    if (x < -55 || x > W + 55) return;
+    ctx.save();
+    ctx.font = "52px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🐱", x, CAT_PLATFORM_Y - 42 + Math.sin(state.frame * 0.09 + 1) * 2.5);
+    ctx.font = "bold 13px system-ui";
+    ctx.fillStyle = "#173a32";
+    ctx.fillText("KROPKA", x, CAT_PLATFORM_Y - 7);
+    ctx.restore();
+  }
+
+  function drawLearningMarkers() {
+    // Word/objective signs belong to the vocabulary stage, never the alphabet stage.
+    // Keep every word marker hidden until all four learning letters are collected.
+    return;
+    // Show only the current objective. Completed and future signs stay hidden,
+    // so the world never looks cluttered with old or overlapping symbols.
+    const quiz = quizzes[state.quizIndex];
+    if (!quiz?.marker) return;
+    const x = quiz.marker.x - state.camera;
+    if (x < -55 || x > W + 55) return;
+    const y = GROUND - 130;
+    rounded(x - 31, y - 28, 62, 58, 14, "#fff5cf");
+    ctx.strokeStyle = "#b98a3d";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x - 31, y - 28, 62, 58);
+    ctx.font = "30px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(quiz.marker.icon, x, y - 2);
+    ctx.font = "900 10px system-ui";
+    ctx.fillStyle = "#5b4827";
+    ctx.fillText(quiz.marker.label, x, y + 22);
+  }
+
+  function drawGate() {
+    const x = islandX(10) + islandWidth - 80 - state.camera;
+    if (x < -50 || x > W + 50) return;
+    ctx.fillStyle = "#d9a64e";
+    ctx.fillRect(x, GATE_PLATFORM_Y - 112, 58, 112);
+    ctx.fillStyle = "#5c9272";
+    ctx.fillRect(x + 9, GATE_PLATFORM_Y - 100, 40, 100);
+    ctx.fillStyle = "#fff3a4";
+    ctx.beginPath();
+    ctx.arc(x + 29, GATE_PLATFORM_Y - 54, 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function render() {
+    drawBackground();
+    ctx.save();
+    ctx.translate(0, -state.cameraY);
+    drawDecor();
+    drawPlatforms();
+    drawRainbowPlatforms();
+    drawForestSwitches();
+    drawThornPatches();
+    drawLetters();
+    drawWordTokens();
+    drawOwl();
+    drawCat();
+    drawLearningMarkers();
+    drawGate();
+    drawLeo();
+    ctx.restore();
+  }
+
+  function update(delta) {
+    if (state.mode !== "playing") return;
+    state.frame++;
+    const player = state.player;
+    state.rainbowCooldown = Math.max(0, state.rainbowCooldown - delta);
+    state.rainbowPlatforms = state.rainbowPlatforms.filter(platform => (platform.life -= delta) > 0);
+    if (state.rainbowQueued) createRainbowBridge();
+    state.rainbowQueued = false;
+    const target = (state.held.right ? 1 : 0) - (state.held.left ? 1 : 0);
+    player.vx = target * 3.1;
+    if (target) player.face = target;
+
+    const forwardLimit = state.owlMet ? WORLD - player.w : OWL_X - 100;
+    player.x = Math.max(0, Math.min(forwardLimit, player.x + player.vx * delta));
+    const previousBottom = player.y + player.h;
+    const fallingSlowly = player.vy > 0 && state.held.jump;
+    player.vy = Math.min(player.vy + (fallingSlowly ? 0.18 : 0.48) * delta,
+      fallingSlowly ? 4.2 : 10);
+    player.y += player.vy * delta;
+    player.onGround = false;
+
+    // One-way platform physics: Leo can jump up through a platform, then land on it.
+    // Solid island platforms and temporary rainbow steps share the same collision path.
+    let landingPlatform = null;
+    for (const platform of getSolidPlatforms()) {
+      const overlapsX = player.x + player.w - 5 > platform.x &&
+        player.x + 5 < platform.x + platform.w;
+      const currentBottom = player.y + player.h;
+      const crossedTop = previousBottom <= platform.y + 5 &&
+        currentBottom >= platform.y && player.vy >= 0;
+      if (overlapsX && crossedTop &&
+          (!landingPlatform || platform.y < landingPlatform.y)) {
+        landingPlatform = platform;
+      }
+    }
+    if (landingPlatform) {
+      player.y = landingPlatform.y - player.h;
+      player.vy = 0;
+      player.onGround = true;
+      player.jumpsRemaining = 2;
+      if (landingPlatform.rainbow) state.lastRainbowLanding = state.frame;
+    }
+
+    if (state.jumpQueued && player.jumpsRemaining > 0) {
+      player.vy = -10.4;
+      player.onGround = false;
+      player.jumpsRemaining -= 1;
+    }
+    state.jumpQueued = false;
+
+    if (player.y > GROUND + 220) respawn();
+    const hitThorns = state.owlMet && thornPatches.some(patch =>
+      player.x + player.w > patch.x && player.x < patch.x + patch.w &&
+      player.y + player.h > patch.y - 25 && player.y + player.h < patch.y + 12 && player.vy >= 0
+    );
+    if (hitThorns) {
+      respawn();
+      playTone(150);
+      ui.mission.textContent = "Kolce! Spróbuj przeskoczyć krzew. Leo wrócił do ostatniego punktu!";
+      return;
+    }
+    state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
+    // Negative cameraY shifts the view upward as Leo climbs the canopy.
+    const targetCameraY = Math.max(-MAX_CAMERA_Y,
+      Math.min(0, player.y + player.h / 2 - H * 0.58));
+    state.cameraY += (targetCameraY - state.cameraY) * 0.14;
+
+    collectLetters();
+    collectWordTokens();
+    const playerCenter = player.x + player.w / 2;
+    const nearGround = Math.abs(player.y + player.h - GROUND) < 115;
+    const nearOwl = nearGround && Math.abs(playerCenter - OWL_X) < 155;
+    const nearCat = isNearCat();
+    const nearbySwitch = forestSwitches.find(item =>
+      !state.activatedSwitches.has(item.id) &&
+      Math.abs(player.y + player.h - item.platformY) < 82 &&
+      Math.abs(playerCenter - item.x) < 82
+    );
+    ui.talk.hidden = !(nearOwl || nearCat || nearbySwitch);
+    ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" :
+      nearbySwitch ? "🧩 ZNAJDŹ PARĘ (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
+    // Kropka's conversation must be available before the K-question starts.
+    if (!nearCat) checkQuizTrigger();
+
+    if (player.y < TOP_TIER_Y + 120 &&
+        player.x + player.w / 2 > islandX(10) + 170 &&
+        player.x + player.w / 2 < islandX(10) + islandWidth &&
+        state.collected.size === letters.length) {
+      finish();
+    }
+  }
+
+  const letterLessons = {
+    "A": ["AUTO", "🚗"], "Ą": ["WĄŻ", "🐍"], "B": ["BUT", "👢"], "C": ["CYTRYNA", "🍋"],
+    "Ć": ["ĆMA", "🦋"], "D": ["DOM", "🏠"], "E": ["EKRAN", "🖥️"], "Ę": ["GĘŚ", "🪿"],
+    "F": ["FOKA", "🦭"], "G": ["GŁOWA", "🙂"], "H": ["HAMAK", "🛏️"], "I": ["IGŁA", "🪡"],
+    "J": ["JABŁKO", "🍎"], "K": ["KOT", "🐱"], "L": ["LALKA", "🪆"], "Ł": ["ŁÓDŹ", "🛶"],
+    "M": ["MAMA", "👩"], "N": ["NOS", "👃"], "Ń": ["KOŃ", "🐴"], "O": ["OKO", "👁️"],
+    "Ó": ["ÓSEMKA", "8️⃣"], "P": ["PIŁKA", "⚽"], "R": ["RYBA", "🐟"], "S": ["SOK", "🧃"],
+    "Ś": ["ŚLIMAK", "🐌"], "T": ["TATA", "👨"], "U": ["UL", "🐝"], "W": ["WODA", "💧"],
+    "Y": ["YETI", "🏔️"], "Z": ["ZEBRA", "🦓"], "Ź": ["ŹREBAK", "🐎"], "Ż": ["ŻABA", "🐸"]
+  };
+
+  function collectLetters() {
+    if (!state.owlMet || state.mode !== "playing" || state.activeLetter) return;
+    const player = state.player;
+    for (const letter of letters) {
+      if (state.collected.has(letter.char)) continue;
+      const playerLeft = player.x - 12;
+      const playerRight = player.x + player.w + 12;
+      const playerTop = player.y - 12;
+      const playerBottom = player.y + player.h + 12;
+      const overlapsX = playerRight >= letter.x - 22 && playerLeft <= letter.x + 22;
+      const overlapsY = playerBottom >= letter.y - 22 && playerTop <= letter.y + 22;
+      if (overlapsX && overlapsY) {
+        openLetterTask(letter);
+        break;
+      }
+    }
+  }
+
+  function openLetterTask(letter) {
+    if (state.mode !== "playing" || state.collected.has(letter.char)) return;
+    state.mode = "letter-task";
+    state.activeLetter = letter;
+    state.held.left = false;
+    state.held.right = false;
+    state.player.vx = 0;
+    state.player.vy = 0;
+    const [word, icon] = letterLessons[letter.char];
+    ui.letterSymbol.textContent = letter.char;
+    ui.letterExample.textContent = icon + "  " + word;
+    ui.letterPrompt.textContent = "Posłuchaj, powiedz razem z Leo i znajdź taką samą literę.";
+    ui.letterFeedback.textContent = "";
+    ui.letterAnswers.replaceChildren();
+    const index = alphabet.indexOf(letter.char);
+    const options = [letter.char, alphabet[(index + 7) % alphabet.length], alphabet[(index + 1) % alphabet.length]];
+    // Rotate the choices so the correct answer appears in different positions.
+    for (let i = 0; i < index % 3; i++) options.push(options.shift());
+    for (const char of options) {
+      const button = document.createElement("button");
+      button.className = "answer letter-answer";
+      button.type = "button";
+      button.textContent = char;
+      button.addEventListener("click", () => answerLetter(char, button));
+      ui.letterAnswers.appendChild(button);
+    }
+    ui.letterDialog.hidden = false;
+    ui.letterListen.onclick = () => speakPolish(letter.char + ". " + word, 0.72);
+    speakPolish(letter.char + ". " + word, 0.72);
+  }
+
+  function answerLetter(char, button) {
+    if (state.mode !== "letter-task" || !state.activeLetter) return;
+    const letter = state.activeLetter;
+    if (char !== letter.char) {
+      button.classList.add("wrong");
+      ui.letterFeedback.textContent = "Znajdź taką samą literę. Leo powtórzy dźwięk!";
+      speakPolish(letter.char + ". " + letterLessons[letter.char][0], 0.72);
+      playTone(190);
+      return;
+    }
+    for (const option of ui.letterAnswers.querySelectorAll("button")) option.disabled = true;
+    button.classList.add("correct");
+    ui.letterFeedback.textContent = "Brawo! Litera " + letter.char + " trafia do księgi alfabetu!";
+    playTone(880);
+    state.collected.add(letter.char);
+    state.checkpointX = Math.max(70, state.player.x);
+    const safePlatform = platforms
+      .filter(platform => platform.x < state.player.x + state.player.w &&
+        platform.x + platform.w > state.player.x &&
+        platform.y >= state.player.y + state.player.h - 10)
+      .sort((a, b) => a.y - b.y)[0];
+    state.checkpointY = safePlatform ? safePlatform.y - state.player.h : state.player.y;
+    updateCounters();
+    saveProgress();
+    speakPolish("Brawo! " + letter.char + " jak " + letterLessons[letter.char][0], 0.72);
+    window.setTimeout(() => {
+      if (state.mode !== "letter-task") return;
+      ui.letterDialog.hidden = true;
+      state.activeLetter = null;
+      state.mode = "playing";
+      ui.mission.textContent = state.collected.size === letters.length
+        ? "Wspaniale! Księga alfabetu pełna — znajdź magiczną bramę!"
+        : "Poznana litera: " + letter.char + ". Ruszaj po następną!";
+    }, 850);
+  }
+
+  function collectWordTokens() {
+    // Vocabulary becomes part of the platform adventure after the core letters.
+    if (!CORE_LETTERS.every(char => state.collected.has(char))) return;
+    const player = state.player;
+    for (const token of wordTokens) {
+      if (state.collectedWords.has(token.id)) continue;
+      const overlapsX = player.x + player.w + 14 >= token.x - 30 &&
+        player.x - 14 <= token.x + 30;
+      const overlapsY = player.y + player.h + 14 >= token.y - 28 &&
+        player.y - 14 <= token.y + 28;
+      if (overlapsX && overlapsY) {
+        state.collectedWords.add(token.id);
+        updateCounters();
+        saveProgress();
+        playTone(1040);
+        ui.mission.textContent = "Brawo! Znalazłeś słowo: " + token.label + ". Posłuchaj!";
+        speakPolish(token.label, 0.78);
+      }
+    }
+  }
+
+  function updateCounters() {
+    ui.collected.textContent = String(state.collected.size);
+    if (ui.wordCount) ui.wordCount.textContent = String(state.collectedWords.size);
+  }
+
+  function saveProgress(finished = false) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 2,
+        letters: [...state.collected],
+        words: [...state.collectedWords],
+        quizzes: state.completed,
+        checkpointX: state.checkpointX,
+        checkpointY: state.checkpointY,
+        owlMet: state.owlMet,
+        switches: [...state.activatedSwitches],
+        islands: platforms.filter(platform => platform.island).length,
+        finished
+      }));
+    } catch (_) {
+      // The game remains playable when storage is unavailable.
+    }
+  }
+
+  function restoreProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved || typeof saved !== "object") return;
+      const validLetters = new Set(letters.map(letter => letter.char));
+      const validWords = new Set(wordTokens.map(token => token.id));
+      if (Array.isArray(saved.letters)) saved.letters.forEach(letter => {
+        if (validLetters.has(letter)) state.collected.add(letter);
+      });
+      if (Array.isArray(saved.words)) saved.words.forEach(word => {
+        if (validWords.has(word)) state.collectedWords.add(word);
+      });
+      state.owlMet = saved.owlMet === true;
+      if (Array.isArray(saved.switches)) saved.switches.forEach(id => {
+        if (forestSwitches.some(item => item.id === id)) state.activatedSwitches.add(id);
+      });
+      state.completed = Math.max(0, Math.min(quizzes.length,
+        Number.isInteger(saved.quizzes) ? saved.quizzes : 0));
+      state.quizIndex = state.completed;
+      const checkpoint = Number(saved.checkpointX);
+      state.checkpointX = Number.isFinite(checkpoint)
+        ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70;
+      const savedY = Number(saved.checkpointY);
+      state.checkpointY = Number.isFinite(savedY)
+        ? Math.max(TOP_TIER_Y - 100, Math.min(GROUND - 48, savedY))
+        : GROUND - 48;
+      if (!state.owlMet) {
+        state.player = createPlayer(70, GROUND - 48);
+        state.checkpointX = 70;
+        state.checkpointY = GROUND - 48;
+        ui.mission.textContent = "Pierwsze zadanie: znajdź Sową Olę!";
+      } else if (state.checkpointX > 70) {
+        state.player = createPlayer(state.checkpointX, state.checkpointY);
+        state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
+        state.cameraY = Math.max(-MAX_CAMERA_Y, Math.min(0,
+      state.player.y + state.player.h / 2 - H * 0.58));
+        ui.mission.textContent = "Witaj ponownie! Kontynuuj naukę alfabetu.";
+      } else if (state.collected.size) {
+        ui.mission.textContent = "Witaj ponownie! Poznane litery są zapisane.";
+      }
+      updateCounters();
+      if (saved.finished) {
+        ui.mission.textContent = "Witaj ponownie! Możesz zagrać jeszcze raz.";
+        // Migrate players who completed level 1 before the level-map feature existed.
+        try {
+          const key = "smokLeoLevelProgressV1";
+          const progress = JSON.parse(localStorage.getItem(key) || "{}");
+          progress.level1Completed = true;
+          progress.unlockedLevel = Math.max(2, Number(progress.unlockedLevel) || 1);
+          localStorage.setItem(key, JSON.stringify(progress));
+        } catch (_) {}
+      }
+    } catch (_) {
+      // Ignore invalid or unavailable saved progress.
+    }
+  }
+
+  function checkQuizTrigger() {
+    // Kropka must be approached and spoken to; do not auto-open her quiz while passing by.
+    return;
+    const quiz = quizzes[state.quizIndex];
+    if (state.player.x >= quiz.at && state.collected.size >= quiz.need) {
+      openQuiz();
+    }
+  }
+
+  function openQuiz() {
+    const quiz = quizzes[state.quizIndex];
+    if (!quiz || state.mode !== "playing") return;
+    state.mode = "quiz";
+    state.activeQuiz = quiz;
+    state.answerLocked = false;
+    state.held.left = false;
+    state.held.right = false;
+    ui.prompt.textContent = quiz.prompt;
+    ui.answers.replaceChildren();
+    ui.feedback.textContent = "";
+    ui.quiz.hidden = false;
+
+    for (const [emoji, word] of quiz.choices) {
+      const button = document.createElement("button");
+      button.className = "answer";
+      button.type = "button";
+      button.textContent = emoji + "  " + word;
+      button.addEventListener("click", () => answer(word, button));
+      ui.answers.appendChild(button);
+    }
+    const first = ui.answers.querySelector("button");
+    if (first) first.focus();
+    speak();
+  }
+
+  function answer(word, button) {
+    if (state.mode !== "quiz" || state.answerLocked) return;
+    if (word !== state.activeQuiz.answer) {
+      button.classList.add("wrong");
+      ui.feedback.textContent = "Spróbuj jeszcze raz! Dasz radę.";
+      playTone(190);
+      return;
+    }
+
+    state.answerLocked = true;
+    for (const option of ui.answers.querySelectorAll("button")) {
+      option.disabled = true;
+    }
+    button.classList.add("correct");
+    ui.feedback.textContent = "Brawo! Świetnie!";
+    playTone(880);
+    state.completed++;
+
+    window.setTimeout(() => {
+      if (state.mode !== "quiz") return;
+      state.quizIndex++;
+      state.checkpointX = Math.max(70, state.player.x - 55);
+      saveProgress();
+      state.mode = "playing";
+      state.activeQuiz = null;
+      ui.quiz.hidden = true;
+      ui.mission.textContent = state.quizIndex < quizzes.length
+        ? "Idź dalej i znajdź kolejną wskazówkę!"
+        : "Wszystkie zagadki rozwiązane! Do magicznej bramy!";
+    }, 650);
+  }
+
+  function respawn() {
+    state.player = createPlayer(state.checkpointX, state.checkpointY ?? GROUND - 48);
+    state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
+    state.cameraY = Math.max(-MAX_CAMERA_Y, Math.min(0,
+      state.player.y + state.player.h / 2 - H * 0.58));
+    state.held.left = false;
+    state.held.right = false;
+    state.jumpQueued = false;
+    state.held.jump = false;
+    ui.mission.textContent = state.owlMet
+      ? "Spróbuj ponownie! Uważaj na kolczaste krzewy i szukaj bezpiecznej platformy."
+      : "Znajdź Sową Olę, aby rozpocząć przygodę!";
+  }
+
+  function finish() {
+    if (state.mode === "finished") return;
+    state.mode = "finished";
+    state.held.left = false;
+    state.held.right = false;
+    ui.finish.hidden = false;
+    ui.score.textContent =
+      "Zebrane litery: " + state.collected.size + "/" + letters.length;
+    try {
+      const key = "smokLeoLevelProgressV1";
+      const progress = JSON.parse(localStorage.getItem(key) || "{}");
+      progress.level1Completed = true;
+      progress.unlockedLevel = Math.max(2, Number(progress.unlockedLevel) || 1);
+      localStorage.setItem(key, JSON.stringify(progress));
+    } catch (_) {}
+    const next = document.getElementById("next-level");
+    if (next) next.hidden = false;
+    saveProgress(true);
+  }
+
+  function reset() {
+    state.mode = "playing";
+    state.player = createPlayer(70, GROUND - 48);
+    state.camera = 0;
+    state.held.left = false;
+    state.held.right = false;
+    state.jumpQueued = false;
+    state.held.jump = false;
+    state.collected.clear();
+    state.collectedWords.clear();
+    state.quizIndex = 0;
+    state.activeQuiz = null;
+    state.completed = 0;
+    state.checkpointX = 70;
+    state.checkpointY = GROUND - 48;
+    state.cameraY = 0;
+    state.answerLocked = false;
+    state.activeLetter = null;
+    state.owlMet = false;
+    state.activatedSwitches.clear();
+    state.activeSwitch = null;
+    state.matchSelected = [];
+    state.matchCount = 0;
+    state.matchLocked = false;
+    ui.matchDialog.hidden = true;
+    state.rainbowPlatforms = [];
+    state.rainbowCooldown = 0;
+    state.rainbowQueued = false;
+    state.lastRainbowLanding = 0;
+    ui.letterDialog.hidden = true;
+    updateCounters();
+    ui.finish.hidden = true;
+    ui.quiz.hidden = true;
+    const next = document.getElementById("next-level");
+    if (next) next.hidden = true;
+    ui.mission.textContent = "Pierwsze zadanie: znajdź Sową Olę!";
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {
+      // Ignore unavailable storage.
+    }
+  }
+
+  function playTone(frequency) {
+    if (state.muted) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!window.audioCtx) window.audioCtx = new AudioContextClass();
+      const oscillator = window.audioCtx.createOscillator();
+      const gain = window.audioCtx.createGain();
+      oscillator.frequency.value = frequency;
+      oscillator.connect(gain);
+      gain.connect(window.audioCtx.destination);
+      gain.gain.setValueAtTime(0.08, window.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, window.audioCtx.currentTime + 0.18);
+      oscillator.start();
+      oscillator.stop(window.audioCtx.currentTime + 0.18);
+    } catch (_) {
+      // Sound is optional; gameplay must not depend on it.
+    }
+  }
+
+  function speakPolish(text, rate = 0.8) {
+    if (state.muted || !("speechSynthesis" in window) || !text) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices();
+    const polishVoice = voices.find(voice => /^pl-PL$/i.test(voice.lang)) ||
+      voices.find(voice => /^pl(-|$)/i.test(voice.lang));
+    utterance.lang = "pl-PL";
+    utterance.rate = rate;
+    utterance.pitch = 1.02;
+    if (polishVoice) utterance.voice = polishVoice;
+    synth.speak(utterance);
+  }
+
+  function speak() {
+    if (!state.activeQuiz) return;
+    speakPolish(state.activeQuiz.say, 0.82);
+  }
+
+  function speakOwl() {
+    speakPolish(ui.owlLine.textContent, 0.8);
+  }
+
+  function openOwlDialog() {
+    if (state.mode !== "playing" || Math.abs((state.player.x + state.player.w / 2) - OWL_X) >= 155) return;
+    state.mode = "dialog";
+    state.held.left = false;
+    state.held.right = false;
+    state.held.jump = false;
+    ui.talk.hidden = true;
+    ui.owlLine.textContent = state.owlMet
+      ? "Miło cię znów widzieć, Leo! Wspinaj się wyżej, zbieraj brakujące litery i rozwiązuj zagadki na leśnych stacjach."
+      : "Cześć, Leo! Jestem sowa Ola. Witaj w Wielkim Lesie Alfabetu! Wspinaj się po wyspach, zbieraj świecące litery i omijaj kolczaste krzewy. Na trzech leśnych stacjach czekają dodatkowe zagadki.";
+    ui.owlDialog.hidden = false;
+    speakOwl();
+    ui.owlClose.focus();
+  }
+
+  function closeOwlDialog() {
+    if (state.mode !== "dialog") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    ui.owlDialog.hidden = true;
+    state.mode = "playing";
+    if (!state.owlMet) {
+      state.owlMet = true;
+      state.checkpointX = Math.max(70, state.player.x);
+      state.checkpointY = GROUND - 48;
+      saveProgress();
+      ui.mission.textContent = "Ola prosi: wspinaj się po wyspach, zbieraj litery i omijaj kolce!";
+      speakPolish(ui.mission.textContent, 0.78);
+    }
+  }
+
+  function openCatDialog() {
+    if (state.mode !== "playing" || !isNearCat()) return;
+    state.mode = "cat-dialog";
+    state.held.left = false;
+    state.held.right = false;
+    ui.talk.hidden = true;
+    ui.catLine.textContent = "Miau, Leo! Dotarłeś na samą górę! Zbierz wszystkie 32 litery i podejdź do magicznej bramy. Po drodze pamiętaj o trzech leśnych zagadkach.";
+    ui.catQuiz.textContent = "Rozumiem, ruszam dalej! 🐾";
+    ui.catDialog.hidden = false;
+    speakPolish(ui.catLine.textContent, 0.8);
+    ui.catClose.focus();
+  }
+
+  function closeCatDialog() {
+    if (state.mode !== "cat-dialog") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    ui.catDialog.hidden = true;
+    state.mode = "playing";
+  }
+
+  function startCatQuiz() {
+    if (state.mode !== "cat-dialog") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    ui.catDialog.hidden = true;
+    state.mode = "playing";
+    ui.mission.textContent = "Kropka podpowiedziała: zbierz 32 litery i podejdź do magicznej bramy!";
+  }
+
+  const letterSearchChallenges = {
+    sun: ["A", "B", "C"],
+    leaf: ["K", "M", "O"],
+    moon: ["S", "W", "Ż"]
+  };
+  const letterDistractors = ["D", "E", "F", "L", "P", "R", "T", "U", "Y", "Z"];
+
+  function openMatchingGame(item) {
+    if (state.mode !== "playing" || !item) return;
+    state.mode = "matching";
+    state.activeSwitch = item;
+    state.matchSelected = [];
+    state.matchCount = 0;
+    state.matchLocked = false;
+    state.held.left = false;
+    state.held.right = false;
+    state.held.jump = false;
+    state.jumpQueued = false;
+    ui.talk.hidden = true;
+    ui.matchTitle.textContent = "Leśna misja";
+    ui.matchCards.replaceChildren();
+    showLetterSearchStep();
+    ui.matchDialog.hidden = false;
+    speakPolish("Znajdź znak " + letterSearchChallenges[item.id][0] + " na wyspie!", 0.82);
+  }
+
+  function showLetterSearchStep() {
+    const targets = letterSearchChallenges[state.activeSwitch.id];
+    const target = targets[state.matchCount];
+    const choices = [...new Set([target, ...letterDistractors
+      .filter(letter => letter !== target)
+      .sort(() => Math.random() - 0.5).slice(0, 5)])]
+      .sort(() => Math.random() - 0.5);
+    ui.matchPrompt.textContent = "Szukamy: " + target;
+    ui.matchFeedback.textContent = "Znaleziono " + state.matchCount + " z 3";
+    ui.matchCards.replaceChildren();
+    for (const letter of choices) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "match-card";
+      button.dataset.letter = letter;
+      button.setAttribute("aria-label", "Wybierz znak " + letter);
+      const face = document.createElement("span");
+      face.className = "match-face";
+      face.textContent = letter;
+      button.append(face);
+      button.addEventListener("click", () => chooseSearchLetter(button));
+      ui.matchCards.appendChild(button);
+    }
+  }
+
+  function chooseSearchLetter(button) {
+    if (state.mode !== "matching" || state.matchLocked || button.disabled) return;
+    const target = letterSearchChallenges[state.activeSwitch.id][state.matchCount];
+    if (button.dataset.letter !== target) {
+      button.classList.add("wrong");
+      ui.matchFeedback.textContent = "To nie ten znak. Spróbuj jeszcze raz!";
+      playTone(190);
+      window.setTimeout(() => {
+        button.classList.remove("wrong");
+        if (state.mode === "matching") ui.matchFeedback.textContent =
+          "Szukamy: " + target;
+      }, 550);
+      return;
+    }
+    button.classList.add("matched");
+    button.disabled = true;
+    state.matchCount++;
+    playTone(880);
+    if (state.matchCount === 3) {
+      state.matchLocked = true;
+      ui.matchFeedback.textContent = "Wszystkie litery znalezione! Brawo!";
+      window.setTimeout(completeMatchingGame, 550);
+    } else {
+      ui.matchFeedback.textContent = "Świetnie! " + state.matchCount + " z 3. Szukamy dalej!";
+      window.setTimeout(() => {
+        if (state.mode === "matching") showLetterSearchStep();
+      }, 450);
+    }
+  }
+
+  function completeMatchingGame() {
+    if (state.mode !== "matching" || !state.activeSwitch) return;
+    const item = state.activeSwitch;
+    state.activatedSwitches.add(item.id);
+    state.checkpointX = Math.max(70, state.player.x);
+    state.checkpointY = item.platformY - state.player.h;
+    state.activeSwitch = null;
+    state.matchSelected = [];
+    state.matchLocked = false;
+    ui.matchDialog.hidden = true;
+    state.mode = "playing";
+    saveProgress();
+    playTone(1040);
+    const remaining = forestSwitches.filter(candidate =>
+      !state.activatedSwitches.has(candidate.id)
+    ).length;
+    ui.mission.textContent = remaining
+      ? "Brawo! Litery odnalezione. Ruszaj na kolejną wyspę!"
+      : "Wszystkie litery odnalezione! Wielki Las odkryty!";
+    speakPolish(remaining ? "Brawo! Litery odnalezione. Na następną wyspę!" :
+      "Wspaniale! Wszystkie wyspy zbadane!", 0.78);
+  }
+
+  function closeMatchingGame() {
+    if (state.mode !== "matching") return;
+    state.mode = "playing";
+    state.activeSwitch = null;
+    state.matchSelected = [];
+    state.matchLocked = false;
+    ui.matchDialog.hidden = true;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function activateNearbySwitch() {
+    const player = state.player;
+    const playerCenter = player.x + player.w / 2;
+    const item = forestSwitches.find(candidate =>
+      !state.activatedSwitches.has(candidate.id) &&
+      Math.abs(player.y + player.h - candidate.platformY) < 82 &&
+      Math.abs(playerCenter - candidate.x) < 82
+    );
+    if (!item) return false;
+    openMatchingGame(item);
+    return true;
+  }
+
+  function interact() {
+    if (state.mode !== "playing") return;
+    if (activateNearbySwitch()) return;
+    const playerCenter = state.player.x + state.player.w / 2;
+    if (isNearCat()) {
+      openCatDialog();
+      return;
+    }
+    if (Math.abs(playerCenter - OWL_X) < 155) {
+      openOwlDialog();
+      return;
+    }
+    checkQuizTrigger();
+  }
+
+  function loop(timestamp) {
+    const delta = state.lastTime
+      ? Math.min((timestamp - state.lastTime) / 16.667, 2.5)
+      : 1;
+    state.lastTime = timestamp;
+    update(delta);
+    render();
+    window.requestAnimationFrame(loop);
+  }
+
+  document.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
+    if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
+      event.preventDefault();
+    }
+    // A modal puzzle must never queue movement or jumps behind its overlay.
+    if (state.mode !== "playing") return;
+    if (key === "arrowleft" || key === "a") state.held.left = true;
+    if (key === "arrowright" || key === "d") state.held.right = true;
+    if (key === " " || key === "arrowup" || key === "w") {
+      if (!event.repeat) state.jumpQueued = true;
+      state.held.jump = true;
+    }
+    if (key === "q" || key === "x") state.rainbowQueued = true;
+    if (key === "enter" || key === "e") interact();
+  });
+
+  document.addEventListener("keyup", event => {
+    const key = event.key.toLowerCase();
+    if (key === "arrowleft" || key === "a") state.held.left = false;
+    if (key === "arrowright" || key === "d") state.held.right = false;
+    if (key === " " || key === "arrowup" || key === "w") state.held.jump = false;
+  });
+
+  window.addEventListener("blur", () => {
+    state.held.left = false;
+    state.held.right = false;
+    state.held.jump = false;
+  });
+
+  // Analog virtual joystick on the left; tap or swipe upward on the right to jump.
+  const joystickZone = document.getElementById("joystick-zone");
+  const joystickThumb = document.getElementById("joystick-thumb");
+  const jumpZone = document.getElementById("jump-zone");
+  const rainbowButton = document.getElementById("rainbow-button");
+  if (rainbowButton) rainbowButton.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    state.rainbowQueued = true;
+  });
+  let joystickPointer = null;
+  let jumpPointers = new Map();
+  function releaseJoystick() {
+    joystickPointer = null;
+    state.held.left = false;
+    state.held.right = false;
+    if (joystickThumb) joystickThumb.style.transform = "translate(0, 0)";
+  }
+  if (joystickZone && joystickThumb) {
+    joystickZone.addEventListener("pointerdown", event => {
+      if (state.mode !== "playing" || joystickPointer !== null) return;
+      event.preventDefault();
+      joystickPointer = event.pointerId;
+      joystickZone.setPointerCapture(event.pointerId);
+      moveJoystick(event);
+    });
+    joystickZone.addEventListener("pointermove", event => {
+      if (event.pointerId === joystickPointer) moveJoystick(event);
+    });
+    const endJoystick = event => {
+      if (event.pointerId === joystickPointer) releaseJoystick();
+    };
+    joystickZone.addEventListener("pointerup", endJoystick);
+    joystickZone.addEventListener("pointercancel", endJoystick);
+    function moveJoystick(event) {
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = event.clientX - cx;
+      const dy = event.clientY - cy;
+      const radius = Math.min(rect.width, rect.height) * 0.34;
+      const distance = Math.hypot(dx, dy) || 1;
+      const scale = Math.min(1, radius / distance);
+      const x = dx * scale;
+      const y = dy * scale;
+      joystickThumb.style.transform = "translate(" + x + "px, " + y + "px)";
+      state.held.left = x < -radius * 0.18;
+      state.held.right = x > radius * 0.18;
+    }
+  }
+  if (jumpZone) {
+    jumpZone.addEventListener("pointerdown", event => {
+      if (state.mode !== "playing") return;
+      event.preventDefault();
+      jumpPointers.set(event.pointerId, { y: event.clientY, time: performance.now() });
+      state.jumpQueued = true;
+      state.held.jump = true;
+      jumpZone.setPointerCapture(event.pointerId);
+    });
+    const endJump = event => {
+      const start = jumpPointers.get(event.pointerId);
+      if (!start) return;
+      jumpPointers.delete(event.pointerId);
+      state.held.jump = jumpPointers.size > 0;
+    };
+    jumpZone.addEventListener("pointerup", endJump);
+    jumpZone.addEventListener("pointercancel", event => {
+      jumpPointers.delete(event.pointerId);
+      state.held.jump = jumpPointers.size > 0;
+    });
+  }
+  window.addEventListener("blur", releaseJoystick);
+
+  const fullscreenButton = document.getElementById("fullscreen-toggle");
+  const gameShell = document.querySelector(".game-shell");
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await gameShell.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          try { await screen.orientation.lock("landscape"); } catch (_) {}
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (_) {
+      if (ui.mission) ui.mission.textContent = "Pełny ekran nie jest dostępny w tej przeglądarce.";
+    }
+  }
+  if (fullscreenButton) {
+    fullscreenButton.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenButton.textContent = document.fullscreenElement ? "⤢" : "⛶";
+      fullscreenButton.setAttribute("aria-label",
+        document.fullscreenElement ? "Zamknij pełny ekran" : "Otwórz pełny ekran");
+    });
+  }
+
+  ui.speak.addEventListener("click", speak);
+  function handleTalk() {
+    if (state.mode !== "playing") return;
+    const playerCenter = state.player.x + state.player.w / 2;
+    if (isNearCat()) {
+      openCatDialog();
+      return;
+    }
+    if (activateNearbySwitch()) return;
+    if (Math.abs(playerCenter - OWL_X) < 155) openOwlDialog();
+  }
+  // Support mouse, touch and keyboard-generated clicks.
+  ui.talk.addEventListener("click", handleTalk);
+  // Tapping the playfield near an NPC is an additional touch-friendly interaction.
+  canvas.addEventListener("pointerup", () => {
+    if (state.mode !== "playing") return;
+    const playerCenter = state.player.x + state.player.w / 2;
+    if (isNearCat()) openCatDialog();
+    else if (activateNearbySwitch()) return;
+    else if (Math.abs(playerCenter - OWL_X) < 155) openOwlDialog();
+  });
+  ui.owlListen.addEventListener("click", speakOwl);
+  ui.owlClose.addEventListener("click", closeOwlDialog);
+  ui.catListen.addEventListener("click", () => speakPolish(ui.catLine.textContent, 0.8));
+  ui.catQuiz.addEventListener("click", startCatQuiz);
+  ui.catClose.addEventListener("click", closeCatDialog);
+  ui.matchClose.addEventListener("click", closeMatchingGame);
+  document.getElementById("restart").addEventListener("click", reset);
+  document.getElementById("sound-toggle").addEventListener("click", event => {
+    state.muted = !state.muted;
+    if (state.muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    event.currentTarget.textContent = state.muted ? "🔇" : "🔊";
+    event.currentTarget.setAttribute("aria-label",
+      state.muted ? "Włącz dźwięk" : "Wyłącz dźwięk");
+  });
+
+  // Read-only browser-test diagnostics. Available only when explicitly opened with ?test=1.
+  if (new URLSearchParams(window.location.search).get("test") === "1") {
+    Object.defineProperty(window, "__smokLeoDebug", {
+      configurable: false,
+      value: () => ({
+        mode: state.mode,
+        owlMet: state.owlMet,
+        player: { ...state.player },
+        cameraY: state.cameraY,
+        collected: state.collected.size,
+        tiers: [...heightPattern],
+        letterCount: letters.length,
+        worldWidth: WORLD,
+        topTierY: TOP_TIER_Y,
+        islandXs: canopyIslands.map(platform => platform.x),
+        platforms: platforms.map(platform => ({ ...platform })),
+        switches: [...state.activatedSwitches]
+      })
+    });
+    window.__smokLeoTestOpenSwitch = id => {
+      const item = forestSwitches.find(candidate => candidate.id === id);
+      if (!item) return false;
+      state.player.x = item.x - state.player.w / 2;
+      state.player.y = item.platformY - state.player.h;
+      state.player.onGround = true;
+      state.camera = 0;
+      state.cameraY = Math.max(-MAX_CAMERA_Y, Math.min(0,
+        state.player.y + state.player.h / 2 - H * 0.58));
+      return activateNearbySwitch();
+    };
+  }
+
+  restoreProgress();
+
+  window.requestAnimationFrame(loop);
+})();
