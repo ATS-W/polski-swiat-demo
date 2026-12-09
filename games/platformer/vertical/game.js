@@ -49,7 +49,13 @@
     letterExample: document.getElementById("letter-example"),
     letterListen: document.getElementById("letter-listen"),
     letterAnswers: document.getElementById("letter-answers"),
-    letterFeedback: document.getElementById("letter-feedback")
+    letterFeedback: document.getElementById("letter-feedback"),
+    matchDialog: document.getElementById("match-dialog"),
+    matchTitle: document.getElementById("match-title"),
+    matchPrompt: document.getElementById("match-prompt"),
+    matchCards: document.getElementById("match-cards"),
+    matchFeedback: document.getElementById("match-feedback"),
+    matchClose: document.getElementById("match-close")
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
@@ -159,6 +165,10 @@
     activeLetter: null,
     owlMet: false,
     activatedSwitches: new Set(),
+    activeSwitch: null,
+    matchSelected: [],
+    matchCount: 0,
+    matchLocked: false,
     rainbowPlatforms: [],
     rainbowQueued: false,
     rainbowCooldown: 0,
@@ -395,28 +405,29 @@
   }
 
   function drawForestSwitches() {
+    // Replace the old dangling switch markers with self-explanatory matching-game stations.
     for (const item of forestSwitches) {
       const x = item.x - state.camera;
-      if (x < -55 || x > W + 55) continue;
+      if (x < -70 || x > W + 70) continue;
       const active = state.activatedSwitches.has(item.id);
+      const bob = Math.sin(state.frame * 0.055 + item.x) * 3;
       ctx.save();
-      ctx.translate(x, item.platformY - 26);
-      ctx.fillStyle = "#72533b";
-      ctx.fillRect(-5, -2, 10, 25);
-      ctx.fillStyle = active ? "#fff2a1" : item.color;
+      ctx.translate(x, item.platformY - 34 + bob);
       ctx.shadowColor = item.color;
-      ctx.shadowBlur = active ? 20 : 8;
-      ctx.beginPath();
-      ctx.arc(0, -13 + Math.sin(state.frame * 0.06) * 2, 14, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.shadowBlur = active ? 18 : 10;
+      rounded(-30, -27, 60, 48, 12, active ? "#fff0a8" : "#f7f0d4");
       ctx.shadowBlur = 0;
-      ctx.fillStyle = "#4d3b2a";
-      ctx.font = "bold 10px system-ui";
+      ctx.strokeStyle = active ? "#d6a83c" : item.color;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-25, -22, 50, 38);
+      ctx.fillStyle = "#76542e";
+      ctx.font = "900 25px system-ui";
       ctx.textAlign = "center";
-      ctx.fillText(active ? "✓" : "✦", 0, -9);
+      ctx.textBaseline = "middle";
+      ctx.fillText(active ? "✓" : "🧩", 0, -1);
       ctx.fillStyle = "#173a32";
       ctx.font = "900 9px system-ui";
-      ctx.fillText(active ? "AKTYWNY" : "E", 0, 17);
+      ctx.fillText(active ? "GOTOWE" : "ZNAJDŹ PARĘ", 0, 31);
       ctx.restore();
     }
   }
@@ -724,7 +735,7 @@
     );
     ui.talk.hidden = !(nearOwl || nearCat || nearbySwitch);
     ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" :
-      nearbySwitch ? "✨ URUCHOM MECHANIZM (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
+      nearbySwitch ? "🧩 ZNAJDŹ PARĘ (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
     // Kropka's conversation must be available before the K-question starts.
     if (!nearCat) checkQuizTrigger();
 
@@ -1049,6 +1060,11 @@
     state.activeLetter = null;
     state.owlMet = false;
     state.activatedSwitches.clear();
+    state.activeSwitch = null;
+    state.matchSelected = [];
+    state.matchCount = 0;
+    state.matchLocked = false;
+    ui.matchDialog.hidden = true;
     state.rainbowPlatforms = [];
     state.rainbowCooldown = 0;
     state.rainbowQueued = false;
@@ -1168,6 +1184,150 @@
     ui.mission.textContent = "Powodzenia! Zbierz wszystkie litery alfabetu!";
   }
 
+  const matchingChallenges = {
+    sun: [
+      { pair: "A", letter: "A", word: "AUTO", image: "🚗" },
+      { pair: "B", letter: "B", word: "BUT", image: "👢" },
+      { pair: "C", letter: "C", word: "CYTRYNA", image: "🍋" }
+    ],
+    leaf: [
+      { pair: "K", letter: "K", word: "KOT", image: "🐱" },
+      { pair: "M", letter: "M", word: "MAMA", image: "👩" },
+      { pair: "O", letter: "O", word: "OKO", image: "👁️" }
+    ],
+    moon: [
+      { pair: "S", letter: "S", word: "SOK", image: "🧃" },
+      { pair: "W", letter: "W", word: "WODA", image: "💧" },
+      { pair: "Ż", letter: "Ż", word: "ŻABA", image: "🐸" }
+    ]
+  };
+
+  function openMatchingGame(item) {
+    if (state.mode !== "playing" || !item) return;
+    state.mode = "matching";
+    state.activeSwitch = item;
+    state.matchSelected = [];
+    state.matchCount = 0;
+    state.matchLocked = false;
+    state.held.left = false;
+    state.held.right = false;
+    state.held.jump = false;
+    state.jumpQueued = false;
+    ui.talk.hidden = true;
+    ui.matchTitle.textContent = item.id === "sun" ? "Leśna zagadka" :
+      item.id === "leaf" ? "Zabawa w pary" : "Ostatnia układanka";
+    ui.matchPrompt.textContent = "Połącz każdą literę z obrazkiem, który zaczyna się na tę literę.";
+    ui.matchFeedback.textContent = "Znajdź trzy pary!";
+    ui.matchCards.replaceChildren();
+
+    const cards = matchingChallenges[item.id].flatMap(pair => [
+      { pair: pair.pair, kind: "letter", face: pair.letter, label: "LITERA" },
+      { pair: pair.pair, kind: "picture", face: pair.image, label: pair.word }
+    ]);
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    for (const card of cards) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "match-card";
+      button.dataset.pair = card.pair;
+      button.dataset.kind = card.kind;
+      button.setAttribute("aria-label", card.kind === "letter"
+        ? "Litera " + card.face
+        : card.label);
+      const face = document.createElement("span");
+      face.className = "match-face";
+      face.textContent = card.face;
+      const label = document.createElement("small");
+      label.textContent = card.label;
+      button.append(face, label);
+      button.addEventListener("click", () => chooseMatchCard(button));
+      ui.matchCards.appendChild(button);
+    }
+    ui.matchDialog.hidden = false;
+    const first = ui.matchCards.querySelector("button");
+    if (first) first.focus();
+    speakPolish("Znajdź pary! Połącz literę z obrazkiem.", 0.82);
+  }
+
+  function chooseMatchCard(button) {
+    if (state.mode !== "matching" || state.matchLocked || button.disabled ||
+        state.matchSelected.includes(button)) return;
+    button.classList.add("selected");
+    state.matchSelected.push(button);
+    if (state.matchSelected.length < 2) return;
+
+    const [first, second] = state.matchSelected;
+    if (first.dataset.pair === second.dataset.pair && first.dataset.kind !== second.dataset.kind) {
+      state.matchCount++;
+      first.classList.remove("selected");
+      second.classList.remove("selected");
+      first.classList.add("matched");
+      second.classList.add("matched");
+      first.disabled = true;
+      second.disabled = true;
+      state.matchSelected = [];
+      playTone(880);
+      ui.matchFeedback.textContent = state.matchCount === 3
+        ? "Wszystkie pary znalezione! Brawo!"
+        : "Świetnie! Jeszcze jedna para.";
+      if (state.matchCount === 3) {
+        state.matchLocked = true;
+        window.setTimeout(completeMatchingGame, 550);
+      }
+      return;
+    }
+
+    state.matchLocked = true;
+    first.classList.add("wrong");
+    second.classList.add("wrong");
+    ui.matchFeedback.textContent = "To nie para. Spróbuj jeszcze raz!";
+    playTone(190);
+    window.setTimeout(() => {
+      if (state.mode !== "matching") return;
+      first.classList.remove("selected", "wrong");
+      second.classList.remove("selected", "wrong");
+      state.matchSelected = [];
+      state.matchLocked = false;
+      ui.matchFeedback.textContent = "Poszukaj pasujących liter i obrazków.";
+    }, 650);
+  }
+
+  function completeMatchingGame() {
+    if (state.mode !== "matching" || !state.activeSwitch) return;
+    const item = state.activeSwitch;
+    state.activatedSwitches.add(item.id);
+    state.checkpointX = Math.max(70, state.player.x);
+    state.checkpointY = item.platformY - state.player.h;
+    state.activeSwitch = null;
+    state.matchSelected = [];
+    state.matchLocked = false;
+    ui.matchDialog.hidden = true;
+    state.mode = "playing";
+    saveProgress();
+    playTone(1040);
+    const remaining = forestSwitches.filter(candidate =>
+      !state.activatedSwitches.has(candidate.id)
+    ).length;
+    ui.mission.textContent = remaining
+      ? "Brawo! Otworzyła się tajna ścieżka. Wspinaj się do następnej zagadki."
+      : "Wszystkie pary znalezione! Trzy leśne ścieżki są już otwarte!";
+    speakPolish(remaining ? "Brawo! Otworzyła się tajna ścieżka!" :
+      "Wspaniale! Wszystkie leśne ścieżki są otwarte!", 0.78);
+  }
+
+  function closeMatchingGame() {
+    if (state.mode !== "matching") return;
+    state.mode = "playing";
+    state.activeSwitch = null;
+    state.matchSelected = [];
+    state.matchLocked = false;
+    ui.matchDialog.hidden = true;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
   function activateNearbySwitch() {
     const player = state.player;
     const playerCenter = player.x + player.w / 2;
@@ -1177,18 +1337,7 @@
       Math.abs(playerCenter - candidate.x) < 82
     );
     if (!item) return false;
-    state.activatedSwitches.add(item.id);
-    state.checkpointX = Math.max(70, player.x);
-    state.checkpointY = item.platformY - player.h;
-    saveProgress();
-    playTone(1040);
-    const remaining = forestSwitches.filter(candidate =>
-      !state.activatedSwitches.has(candidate.id)
-    ).length;
-    ui.mission.textContent = remaining
-      ? "Mechanizm uruchomiony! Odkryto tajną ścieżkę. Znajdź kolejny leśny przełącznik."
-      : "Wszystkie mechanizmy działają! Odkryłeś trzy tajne ścieżki Wielkiego Lasu!";
-    speakPolish(remaining ? "Świetnie! Tajna ścieżka jest otwarta!" : "Wspaniale! Wszystkie leśne ścieżki są otwarte!", 0.78);
+    openMatchingGame(item);
     return true;
   }
 
@@ -1368,6 +1517,7 @@
   ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka pomaga zbierać litery!", 0.8));
   ui.catQuiz.addEventListener("click", startCatQuiz);
   ui.catClose.addEventListener("click", closeCatDialog);
+  ui.matchClose.addEventListener("click", closeMatchingGame);
   document.getElementById("restart").addEventListener("click", reset);
   document.getElementById("sound-toggle").addEventListener("click", event => {
     state.muted = !state.muted;
@@ -1389,9 +1539,21 @@
         collected: state.collected.size,
         tiers: [...new Set(letters.map(letter => letter.y))],
         letterCount: letters.length,
-        platforms: platforms.map(platform => ({ ...platform }))
+        platforms: platforms.map(platform => ({ ...platform })),
+        switches: [...state.activatedSwitches]
       })
     });
+    window.__smokLeoTestOpenSwitch = id => {
+      const item = forestSwitches.find(candidate => candidate.id === id);
+      if (!item) return false;
+      state.player.x = item.x - state.player.w / 2;
+      state.player.y = item.platformY - state.player.h;
+      state.player.onGround = true;
+      state.camera = Math.max(0, Math.min(WORLD - W, item.x - W / 2));
+      state.cameraY = Math.max(-MAX_CAMERA_Y, Math.min(0,
+        state.player.y + state.player.h / 2 - H * 0.58));
+      return activateNearbySwitch();
+    };
   }
 
   restoreProgress();
