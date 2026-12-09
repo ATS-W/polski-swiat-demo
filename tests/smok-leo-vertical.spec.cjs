@@ -34,9 +34,10 @@ const path = require("node:path");
     assert.equal(state.enemyTypes.filter(type => type === "smok").length, 7, "the seven classic red dragons must remain");
     assert.equal(state.enemyTypes.filter(type => type === "nietoperz").length, 2, "two fluttering bats should guard upper islands");
     assert.equal(state.enemyTypes.filter(type => type === "pszczola").length, 2, "two zig-zag bees should guard upper islands");
-    assert.equal(state.catTier, 24, "Kropka should be moved down from the summit to about one fifth of the level");
+    assert.equal(state.catTier, 5, "Kropka should be moved much lower, about 80 percent down from the summit");
+    assert.equal(state.enemySpeedMultiplier, 0.6, "all guardian movement should be reduced by forty percent");
     const catDepth = (state.catPlatformY - state.gatePlatformY) / (456 - state.gatePlatformY);
-    assert.ok(catDepth > 0.18 && catDepth < 0.23, "Kropka should stand about twenty percent below the top");
+    assert.ok(catDepth > 0.78 && catDepth < 0.86, "Kropka should stand about eighty percent below the top");
     assert.ok(state.tierGaps.every((gap, i, all) => i === 0 || gap !== all[i - 1]),
       "vertical island gaps should vary instead of repeating one fixed distance");
     assert.ok(new Set(state.tierGaps).size >= 8, "the climb should use a visibly varied range of island spacing");
