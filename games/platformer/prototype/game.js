@@ -559,6 +559,7 @@
       respawn();
       playTone(150);
       ui.mission.textContent = "Kolce! Spróbuj przeskoczyć krzew. Leo wrócił do ostatniego punktu!";
+      return;
     }
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
     // cameraY is a positive world-space offset: rising moves the scenery down on screen.
