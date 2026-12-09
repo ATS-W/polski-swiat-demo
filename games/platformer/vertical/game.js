@@ -970,7 +970,9 @@
 
   function restoreProgress() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const legacyLayout = !localStorage.getItem(STORAGE_KEY);
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem("smokLeoVerticalClimbProgressV2") || "null");
       if (!saved || typeof saved !== "object") return;
       const validLetters = new Set(letters.map(letter => letter.char));
       const validWords = new Set(wordTokens.map(token => token.id));
@@ -987,13 +989,15 @@
       state.completed = Math.max(0, Math.min(quizzes.length,
         Number.isInteger(saved.quizzes) ? saved.quizzes : 0));
       state.quizIndex = state.completed;
+      // Older saves used sixteen islands spaced 200px apart. Keep learning progress,
+      // but restart at the clearing because their saved vertical checkpoint is obsolete.
       const checkpoint = Number(saved.checkpointX);
-      state.checkpointX = Number.isFinite(checkpoint)
-        ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70;
+      state.checkpointX = legacyLayout ? 70 : (Number.isFinite(checkpoint)
+        ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70);
       const savedY = Number(saved.checkpointY);
-      state.checkpointY = Number.isFinite(savedY)
+      state.checkpointY = legacyLayout ? GROUND - 48 : (Number.isFinite(savedY)
         ? Math.max(TOP_TIER_Y - 100, Math.min(GROUND - 48, savedY))
-        : GROUND - 48;
+        : GROUND - 48);
       if (!state.owlMet) {
         state.player = createPlayer(70, GROUND - 48);
         state.checkpointX = 70;
@@ -1009,6 +1013,7 @@
         ui.mission.textContent = "Witaj ponownie! Poznane litery są zapisane.";
       }
       updateCounters();
+      if (legacyLayout) saveProgress(saved.finished === true);
       if (saved.finished) {
         ui.mission.textContent = "Witaj ponownie! Możesz zagrać jeszcze raz.";
         // Migrate players who completed level 1 before the level-map feature existed.
