@@ -16,6 +16,7 @@ const path = require("node:path");
     await page.addInitScript(() => localStorage.clear());
     await page.goto("http://127.0.0.1:4173/games/platformer/vertical/index.html?test=1");
     await page.waitForFunction(() => typeof window.__smokLeoDebug === "function");
+    await page.locator("#mode-select [data-mode=\"adventure\"]").click();
     await page.waitForFunction(() => window.__smokLeoDebug().player.onGround);
 
     let state = await page.evaluate(() => window.__smokLeoDebug());
@@ -168,6 +169,7 @@ const path = require("node:path");
     await mobilePage.addInitScript(() => localStorage.clear());
     await mobilePage.goto("http://127.0.0.1:4173/games/platformer/vertical/index.html?test=1");
     await mobilePage.waitForFunction(() => typeof window.__smokLeoDebug === "function");
+    await mobilePage.locator("#mode-select [data-mode=\"practice\"]").click();
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.onGround);
     assert.equal(await mobilePage.locator("#jump-zone").isVisible(), true,
       "touch jump control must be visible on a phone-sized screen");
