@@ -66,7 +66,7 @@
   const letters = alphabet.map((char, tier) => ({
     char,
     x: islandX(tier) + 125,
-    y: heightPattern[tier] - 72,
+    y: heightPattern[tier] + 5,
     tier,
     zone: Math.floor(tier / 8)
   }));
@@ -1640,6 +1640,7 @@
         zoneCount: 4,
         lettersPerTier: heightPattern.map((_, tier) => letters.filter(letter => letter.tier === tier).length),
         letterZones: letters.map(letter => letter.zone),
+        letterPositions: letters.map(letter => ({ char: letter.char, tier: letter.tier, y: letter.y })),
         enemyCount: state.enemies.length,
         stunnedEnemies: state.enemies.filter(enemy => enemy.stunned > 0).length,
         defeatedEnemies: state.enemies.filter(enemy => enemy.defeated).length,
