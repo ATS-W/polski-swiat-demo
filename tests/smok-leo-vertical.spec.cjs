@@ -234,7 +234,7 @@ const path = require("node:path");
       "the second-level story introduction must start the adventure");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
       "the first picture-and-syllable challenge must open");
-    await levelTwoPage.getByRole("button", { name: "ekran" }).click();
+    await levelTwoPage.getByRole("button", { name: "ekran", exact: true }).click();
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz-prompt").textContent === "Ułóż słowo: EKRAN");
     await levelTwoPage.getByRole("button", { name: "E", exact: true }).click();
     await levelTwoPage.getByRole("button", { name: "KRAN", exact: true }).click();
