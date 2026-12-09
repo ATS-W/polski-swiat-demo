@@ -9,7 +9,7 @@
   const GROUND = 456;
   const OWL_X = 250;
   const CAT_X = 400;
-  const STORAGE_KEY = "smokLeoVerticalProgressV1";
+  const STORAGE_KEY = "smokLeoVerticalClimbProgressV2";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
   const TOP_TIER_Y = -1750;
   const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
