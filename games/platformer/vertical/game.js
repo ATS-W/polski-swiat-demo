@@ -79,7 +79,7 @@
     id: index, tier, x: islandX(tier) + 250, homeX: islandX(tier) + 250,
     y: heightPattern[tier] + 5, minX: islandX(tier) + 90,
     maxX: islandX(tier) + islandWidth - 90, direction: index % 2 ? -1 : 1,
-    stunned: 0, lunge: 0
+    stunned: 0, lunge: 0, hits: 0, defeated: false
   }));
 
   // The forest floor is the starting clearing. All progression after the owl is upward.
@@ -93,7 +93,8 @@
   const thornPatches = [1, 2, 4, 5, 7, 8, 10].map((tier, index) => ({
     x: islandX(tier) + (index % 2 ? 390 : 35),
     y: heightPattern[tier] + 43,
-    w: 62
+    w: 62,
+    tier
   }));
 
   // Three letter-search stations are placed at increasing heights.
@@ -173,7 +174,8 @@
     fireballs: [],
     enemies: enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 })),
     enemyHitCooldown: 0,
-    hitPush: 0
+    hitPush: 0,
+    hazardGrace: 0
   };
 
   function createPlayer(x, y) {
@@ -484,6 +486,7 @@
 
   function drawRedDragons() {
     for (const enemy of state.enemies) {
+      if (enemy.defeated) continue;
       const x = enemy.x - state.camera;
       if (x < -65 || x > W + 65) continue;
       ctx.save(); ctx.translate(x, enemy.y + Math.sin(state.frame * 0.12 + enemy.id) * 2);
@@ -505,6 +508,7 @@
     if (!state.owlMet) return;
     const player = state.player;
     for (const enemy of state.enemies) {
+      if (enemy.defeated) continue;
       if (enemy.stunned > 0) { enemy.stunned = Math.max(0, enemy.stunned - delta); continue; }
       const dx = player.x + player.w / 2 - enemy.x;
       const dy = player.y + player.h / 2 - enemy.y;
@@ -519,13 +523,9 @@
       enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.x));
       const touching = player.x + player.w > enemy.x - 19 && player.x < enemy.x + 19 &&
         player.y + player.h > enemy.y - 17 && player.y < enemy.y + 17;
-      if (touching && state.enemyHitCooldown <= 0) {
-        state.enemyHitCooldown = 75;
-        state.hitPush = (dx < 0 ? -1 : 1) * 5.2;
-        player.vy = -5.2;
-        player.onGround = false; player.jumpsRemaining = Math.max(1, player.jumpsRemaining);
-        playTone(190);
-        ui.mission.textContent = "Ojej! Czerwony smok odepchnął Leo. Użyj tęczowego ognia, aby go ogłuszyć!";
+      if (touching && state.enemyHitCooldown <= 0 && state.hazardGrace <= 0) {
+        setbackAfterHazard(enemy.tier, "smok");
+        return;
       }
     }
   }
@@ -708,16 +708,27 @@
     const player = state.player;
     state.fireCooldown = Math.max(0, state.fireCooldown - delta);
     state.enemyHitCooldown = Math.max(0, state.enemyHitCooldown - delta);
+    state.hazardGrace = Math.max(0, state.hazardGrace - delta);
     state.rainbowPlatforms = state.rainbowPlatforms.filter(platform => (platform.life -= delta) > 0);
     if (state.fireQueued) fireRainbowShot();
     state.fireQueued = false;
     for (const shot of state.fireballs) {
       shot.x += shot.vx * delta; shot.life -= delta;
       for (const enemy of state.enemies) {
-        if (enemy.stunned > 0) continue;
+        if (enemy.defeated) continue;
         if (Math.abs(shot.x - enemy.x) < 27 && Math.abs(shot.y - enemy.y) < 27) {
-          enemy.stunned = 240; shot.life = 0; playTone(620);
-          ui.mission.textContent = "Brawo! Czerwony smok zasnął. Zbierz chronioną literę!";
+          enemy.hits += 1;
+          shot.life = 0;
+          if (enemy.hits >= 2) {
+            enemy.defeated = true;
+            enemy.stunned = 0;
+            playTone(980);
+            ui.mission.textContent = "Dwa trafienia! Czerwony smok zniknął. Droga do litery wolna!";
+          } else {
+            enemy.stunned = 240;
+            playTone(620);
+            ui.mission.textContent = "Trafienie 1 z 2! Smok odpoczywa. Traf go jeszcze raz!";
+          }
           break;
         }
       }
@@ -768,14 +779,12 @@
     state.jumpQueued = false;
 
     if (player.y > GROUND + 220) respawn();
-    const hitThorns = state.owlMet && thornPatches.some(patch =>
+    const hitThorn = state.owlMet && state.hazardGrace <= 0 && thornPatches.find(patch =>
       player.x + player.w > patch.x && player.x < patch.x + patch.w &&
       player.y + player.h > patch.y - 25 && player.y + player.h < patch.y + 12 && player.vy >= 0
     );
-    if (hitThorns) {
-      respawn();
-      playTone(150);
-      ui.mission.textContent = "Kolce! Spróbuj przeskoczyć krzew. Leo wrócił do ostatniego punktu!";
+    if (hitThorn) {
+      setbackAfterHazard(hitThorn.tier, "kolce");
       return;
     }
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
@@ -1074,6 +1083,41 @@
     }, 650);
   }
 
+  function setbackAfterHazard(hitTier, hazardName) {
+    const targetTier = hitTier - 3;
+    let x, y;
+    if (targetTier < 0) {
+      x = 70;
+      y = GROUND - 48;
+    } else {
+      const platform = canopyIslands[targetTier];
+      const hazard = thornPatches.find(patch => patch.tier === hitTier);
+      x = hazard
+        ? (hazard.x < islandX(hitTier) + islandWidth / 2
+          ? islandX(targetTier) + islandWidth - 105
+          : islandX(targetTier) + 60)
+        : islandX(targetTier) + 60;
+      y = platform.y - 48;
+    }
+    state.checkpointX = x;
+    state.checkpointY = y;
+    state.player = createPlayer(x, y);
+    state.camera = Math.max(0, Math.min(WORLD - W, x - W * 0.36));
+    state.cameraY = Math.max(-MAX_CAMERA_Y, Math.min(0,
+      state.player.y + state.player.h / 2 - H * 0.58));
+    state.held.left = false;
+    state.held.right = false;
+    state.held.jump = false;
+    state.jumpQueued = false;
+    state.hitPush = 0;
+    state.enemyHitCooldown = 75;
+    state.hazardGrace = 100;
+    playTone(150);
+    ui.mission.textContent = hazardName === "kolce"
+      ? "Kolce! Leo cofnął się o trzy wyspy. Spróbuj ponownie!"
+      : "Smok złapał Leo! Cofamy się o trzy wyspy. Spróbuj ponownie!";
+  }
+
   function respawn() {
     state.player = createPlayer(state.checkpointX, state.checkpointY ?? GROUND - 48);
     state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
@@ -1139,7 +1183,8 @@
     state.fireQueued = false;
     state.enemyHitCooldown = 0;
     state.hitPush = 0;
-    state.enemies = enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 }));
+    state.hazardGrace = 0;
+    state.enemies = enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0, hits: 0, defeated: false }));
     ui.letterDialog.hidden = true;
     updateCounters();
     ui.finish.hidden = true;
@@ -1585,7 +1630,10 @@
         lettersPerTier: heightPattern.map((_, tier) => letters.filter(letter => letter.tier === tier).length),
         enemyCount: state.enemies.length,
         stunnedEnemies: state.enemies.filter(enemy => enemy.stunned > 0).length,
+        defeatedEnemies: state.enemies.filter(enemy => enemy.defeated).length,
+        enemyHits: state.enemies.map(enemy => enemy.hits),
         fireballCount: state.fireballs.length,
+        hazardGrace: state.hazardGrace,
         worldWidth: WORLD,
         topTierY: TOP_TIER_Y,
         islandXs: canopyIslands.map(platform => platform.x),
@@ -1593,6 +1641,19 @@
         switches: [...state.activatedSwitches]
       })
     });
+    window.__smokLeoTestHitEnemy = (enemyIndex, hits = 1) => {
+      const enemy = state.enemies[enemyIndex];
+      if (!enemy) return false;
+      enemy.hits = hits;
+      enemy.defeated = hits >= 2;
+      enemy.stunned = hits === 1 ? 240 : 0;
+      return true;
+    };
+    window.__smokLeoTestHazard = tier => {
+      if (!Number.isInteger(tier) || tier < 0 || tier >= heightPattern.length) return false;
+      setbackAfterHazard(tier, "kolce");
+      return true;
+    };
     window.__smokLeoTestOpenSwitch = id => {
       const item = forestSwitches.find(candidate => candidate.id === id);
       if (!item) return false;
