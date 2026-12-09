@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
   <title>Smok Leo — Wspinaczka przez Wielki Las</title>
-  <link rel="stylesheet" href="./styles.css?v=vertical-12">
+  <link rel="stylesheet" href="./styles.css?v=vertical-13">
 </head>
 <body>
   <main class="game-shell">
@@ -17,6 +17,17 @@
     </header>
     <section class="stage-wrap" aria-label="Gra platformowa">
       <canvas id="game" width="960" height="540" aria-label="Smok Leo przemierza magiczny las"></canvas>
+      <div id="mode-select" class="mode-select" role="dialog" aria-modal="true" aria-labelledby="mode-title">
+        <div class="mode-card">
+          <div class="mode-dragon">🐉</div>
+          <p class="eyebrow">POLSKI ŚWIAT · SMOK LEO</p>
+          <h2 id="mode-title">Wybierz tryb gry</h2>
+          <p>Jaką przygodę dziś wybierasz?</p>
+          <button class="mode-choice adventure-choice" type="button" data-mode="adventure"><span>🗺️</span><strong>Przygoda</strong><small>Pełna wyprawa, strażnicy i przeszkody.</small></button>
+          <button class="mode-choice practice-choice" type="button" data-mode="practice"><span>📚</span><strong>Spokojna nauka</strong><small>Odkrywaj litery bez strażników i kolców.</small></button>
+        </div>
+      </div>
+
       <div class="hud">
         <div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Pierwsza misja: znajdź Sową Olę!</strong></div>
         <div class="hud-actions"><button id="map-toggle" class="icon-button map-button" type="button" aria-label="Otwórz mapę świata">🗺️</button><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button><button id="fullscreen-toggle" class="icon-button fullscreen-button" type="button" aria-label="Otwórz pełny ekran">⛶</button></div>
@@ -95,6 +106,6 @@
     </section>
     <footer class="controls"><p>Na komputerze: ← → / A-D, spacja — skok; naciśnij ponownie w powietrzu, aby wykonać drugi skok. Przytrzymaj skok podczas opadania, by spadać wolniej. Q — tęczowy ogień (ogłusza strażników). Na telefonie: joystick, skok i przycisk ognia.</p></footer>
   </main>
-  <script src="./game.js?v=vertical-12" defer></script>
+  <script src="./game.js?v=vertical-13" defer></script>
 </body>
 </html>
