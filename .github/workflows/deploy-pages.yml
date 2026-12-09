@@ -1,9 +1,9 @@
-name: Deploy Smok Leo demo to GitHub Pages
+name: Deploy Smok Leo vertical preview to GitHub Pages
 
 on:
   push:
     branches:
-      - main
+      - feature/smok-leo-vertical-climb
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: github-pages-vertical-preview
   cancel-in-progress: true
 
 jobs:
@@ -20,23 +20,19 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
+      - name: Checkout vertical preview branch
         uses: actions/checkout@v4
-      - name: Validate game JavaScript
+      - name: Validate vertical game JavaScript
         run: |
-          node --check games/platformer/prototype/game.js
-          node --check games/platformer/prototype/level2.js
-          node --check games/platformer/prototype/levels.js
+          node --check games/platformer/vertical/game.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload demo site
+      - name: Upload preview site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy to GitHub Pages
+      - name: Deploy preview
         id: deployment
         uses: actions/deploy-pages@v4
