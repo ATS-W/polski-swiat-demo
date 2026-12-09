@@ -49,6 +49,11 @@ jobs:
           node --check games/platformer/prototype/levels.js
           grep -q 'function showSyllables' games/platformer/prototype/level2.js
           grep -q 'syllableChoices' games/platformer/prototype/level2.js
+          grep -q 'cardCount: quizzes.length' games/platformer/prototype/level2.js
+          grep -q 'function drawEnemies' games/platformer/prototype/level2.js
+          grep -q 'function fireRainbowShot' games/platformer/prototype/level2.js
+          grep -q 'id="rainbow-button"' games/platformer/prototype/level2.html
+          grep -q 'id="jump-zone"' games/platformer/prototype/level2.html
           grep -q 'window.__smokLeoLevel2Test' games/platformer/prototype/level2.js
           grep -q 'Dolina Samogłosek' games/platformer/prototype/level2.html
           ! grep -q 'word-counter' games/platformer/prototype/level2.html
