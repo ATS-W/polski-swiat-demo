@@ -51,7 +51,12 @@ jobs:
           grep -q 'const canopyIslands' games/platformer/vertical/game.js
           grep -q 'const CAT_TIER = 5' games/platformer/vertical/game.js
           grep -q 'const ENEMY_SPEED_MULTIPLIER = 0.6' games/platformer/vertical/game.js
-          grep -q 'Udało ci się dotrzeć na moją wyspę' games/platformer/vertical/game.js
+          grep -q 'Zgubiłam ślady prowadzące do księżycowej wyspy' games/platformer/vertical/game.js
+          grep -q 'function drawLivingWorld' games/platformer/vertical/game.js
+          grep -q 'state.lessonType = index % 3' games/platformer/vertical/game.js
+          grep -q 'function openDiscoveryAlbum' games/platformer/vertical/game.js
+          grep -q 'album-dialog' games/platformer/vertical/index.html
+          grep -q 'album-grid' games/platformer/vertical/styles.css
           ! grep -q 'screen.orientation.lock("landscape")' games/platformer/vertical/game.js
           grep -q 'jump-orbit' games/platformer/vertical/index.html
       - name: Configure GitHub Pages
