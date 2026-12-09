@@ -163,3 +163,20 @@
 .map-detail{min-height:24px;margin:4px 0 9px;color:#315d4a;font-size:13px;font-weight:800}
 @media(max-width:560px){.world-map-zones{grid-template-columns:1fr;gap:7px}.map-zone{padding:7px}.map-island{min-height:54px}.world-map-card{width:98%;padding:9px}.map-detail{font-size:11px}}
 @media(orientation:landscape) and (max-height:520px){.world-map-card{width:min(780px,96vw);padding:5px 12px}.world-map-zones{gap:5px;margin:3px 0}.map-zone{padding:5px}.map-zone h3{margin-bottom:3px}.map-island{min-height:42px}.map-island strong{font-size:18px}.map-detail{margin:2px 0;font-size:10px}.world-map-card .quiz-spark{font-size:20px}.world-map-card h2{font-size:17px}}
+
+
+/* Clearer mobile controls; the existing pointer zones and game actions stay unchanged. */
+.joystick-zone{width:clamp(118px,18vw,164px);height:clamp(118px,18vw,164px);filter:drop-shadow(0 7px 12px #08251e66)}
+.joystick-base{position:relative;border:3px solid #f4ffe8e8;background:radial-gradient(circle,#d8ffe05c 0 42%,#c9f5d82b 43% 100%);box-shadow:inset 0 0 0 5px #1e624c55,inset 0 0 22px #082a2844,0 5px 18px #061d1a66}
+.joystick-base:after{content:"◀      ▶";position:absolute;bottom:13%;width:100%;text-align:center;color:#f5fff0d9;font-size:13px;font-weight:1000;letter-spacing:9px;text-shadow:0 2px 4px #123c30;pointer-events:none}
+.joystick-thumb{position:relative;z-index:1;width:42%;height:42%;background:linear-gradient(145deg,#e7ffcf,#43ae7d);border:3px solid #fff;box-shadow:0 4px 0 #236b51,0 7px 14px #061d1a88}
+.touch-caption{padding:5px 11px;border:1px solid #efffe08c;border-radius:20px;background:#123d35d9;color:#fff;font-size:10px;letter-spacing:1.5px;bottom:-19px}
+.jump-zone{padding-bottom:clamp(24px,4vh,42px);gap:0}
+.jump-orbit{width:clamp(70px,12vw,104px);height:clamp(70px,12vw,104px);border:3px solid #fff7d9;background:linear-gradient(145deg,#f9df84,#ee9c54);color:#713d28;font-size:48px;font-weight:1000;text-shadow:0 1px 0 #fff8d8;box-shadow:0 6px 0 #a85e3c,0 10px 22px #061d1a66,inset 0 2px 5px #fff9d8;transition:transform .08s,box-shadow .08s}
+.jump-zone:active .jump-orbit{transform:translateY(4px);box-shadow:0 2px 0 #a85e3c,0 5px 12px #061d1a66}
+.jump-label{margin-top:8px;padding:4px 13px;border-radius:16px;background:#713d28e8;color:#fff;font-size:11px;font-weight:1000;letter-spacing:1.4px;box-shadow:0 2px 8px #061d1a66}
+.jump-hint{margin-top:4px;max-width:145px;text-align:center;color:#fff;font-size:9px;font-weight:800;line-height:1.2;text-shadow:0 2px 5px #08251e}
+.rainbow-button{width:clamp(68px,10vw,88px);height:clamp(68px,10vw,88px);right:clamp(18px,5vw,58px);bottom:clamp(112px,21vh,176px);border:3px solid #fff7d9;border-radius:50%;background:linear-gradient(145deg,#fff3a7,#ff8a78);color:#8b2f3c;font-size:31px;box-shadow:0 6px 0 #a94e55,0 10px 22px #102e2b77,inset 0 2px 5px #fff}
+.rainbow-button span{font-size:10px;font-weight:1000;letter-spacing:1.2px}
+.rainbow-button:active{transform:translateY(4px);box-shadow:0 2px 0 #a94e55,0 5px 12px #102e2b77}
+@media(max-height:520px){.joystick-zone{width:clamp(96px,16vh,124px);height:clamp(96px,16vh,124px)}.jump-orbit{width:64px;height:64px;font-size:36px}.jump-zone{padding-bottom:18px}.jump-hint{font-size:8px}.rainbow-button{bottom:104px;width:58px;height:58px}}
