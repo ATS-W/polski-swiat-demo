@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "content_version": "1.0.0",
+  "content_version": "1.1.0",
   "package_id": "smok-leo-a0-alphabet",
   "language": "pl",
   "level": "A0",
-  "status": "content_draft",
+  "status": "reviewed_content_draft",
   "source_documents": [
     "content/smok-leo/lessons/lesson-01-samogloski.md",
     "content/smok-leo/lessons/lesson-02-pierwsze-spolgloski.md",
@@ -68,7 +68,13 @@
       "missions": [
         "m03-hear-syllable",
         "m03-build-syllable",
-        "m03-build-mama"
+        "m03-build-mama",
+        "m03-syllables-m",
+        "m03-syllables-t",
+        "m03-syllables-l",
+        "m03-syllables-s",
+        "m03-first-words",
+        "m03-magic-book-finale"
       ]
     }
   ],
@@ -752,6 +758,578 @@
           ]
         }
       ]
+    },
+    {
+      "mission_id": "m03-syllables-m",
+      "chapter_id": "ch03-syllables",
+      "order": 3,
+      "title_pl": "Sylaby z literą M",
+      "instruction_pl": "Połącz M z samogłoskami A, O i U.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-syllables-m"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-ma",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż M + A.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-ma",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! M + A = MA!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-m",
+            "opt-letter-a"
+          ]
+        },
+        {
+          "task_id": "t03-mo",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż M + O.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-mo",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! M + O = MO!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-m",
+            "opt-letter-o"
+          ]
+        },
+        {
+          "task_id": "t03-mu",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż M + U.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-mu",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! M + U = MU!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-m",
+            "opt-letter-u"
+          ]
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-syllables-t",
+      "chapter_id": "ch03-syllables",
+      "order": 4,
+      "title_pl": "Sylaby z literą T",
+      "instruction_pl": "Połącz T z samogłoskami A, O i U.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-syllables-t"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-ta",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż T + A.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-ta",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! T + A = TA!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-t",
+            "opt-letter-a"
+          ]
+        },
+        {
+          "task_id": "t03-to",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż T + O.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-to",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! T + O = TO!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-t",
+            "opt-letter-o"
+          ]
+        },
+        {
+          "task_id": "t03-tu",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż T + U.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-tu",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! T + U = TU!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-t",
+            "opt-letter-u"
+          ]
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-syllables-l",
+      "chapter_id": "ch03-syllables",
+      "order": 5,
+      "title_pl": "Sylaby z literą L",
+      "instruction_pl": "Połącz L z samogłoskami A, O i U.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-syllables-l"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-la",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż L + A.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-la",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! L + A = LA!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-l",
+            "opt-letter-a"
+          ]
+        },
+        {
+          "task_id": "t03-lo",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż L + O.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-lo",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! L + O = LO!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-l",
+            "opt-letter-o"
+          ]
+        },
+        {
+          "task_id": "t03-lu",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż L + U.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-lu",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! L + U = LU!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-l",
+            "opt-letter-u"
+          ]
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-syllables-s",
+      "chapter_id": "ch03-syllables",
+      "order": 6,
+      "title_pl": "Sylaby z literą S",
+      "instruction_pl": "Połącz S z samogłoskami A, O i U.",
+      "estimated_minutes": 3,
+      "reward": {
+        "type": "sparkle",
+        "amount": 1,
+        "reward_id": "sparkle-syllables-s"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-sa",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż S + A.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-sa",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! S + A = SA!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-s",
+            "opt-letter-a"
+          ]
+        },
+        {
+          "task_id": "t03-so",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż S + O.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-so",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! S + O = SO!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-s",
+            "opt-letter-o"
+          ]
+        },
+        {
+          "task_id": "t03-su",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż S + U.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-su",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! S + U = SU!",
+          "feedback_retry_pl": "Spróbuj jeszcze raz. Wybierz najpierw spółgłoskę, potem samogłoskę.",
+          "skill_tags": [
+            "syllable-building",
+            "letter-blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-s",
+            "opt-letter-u"
+          ]
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-first-words",
+      "chapter_id": "ch03-syllables",
+      "order": 7,
+      "title_pl": "Pierwsze słowa",
+      "instruction_pl": "Zbuduj słowa z poznanych liter i sylab.",
+      "estimated_minutes": 5,
+      "reward": {
+        "type": "sparkle",
+        "amount": 2,
+        "reward_id": "sparkle-first-words"
+      },
+      "tasks": [
+        {
+          "task_id": "t03-word-mama",
+          "type": "word_build_tiles",
+          "level": "A0",
+          "instruction_pl": "Ułóż słowo MAMA.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-word-mama",
+          "option_ids": [],
+          "feedback_correct_pl": "Świetnie! MA + MA = MAMA!",
+          "feedback_retry_pl": "Spróbuj ponownie. Ułóż elementy w odpowiedniej kolejności.",
+          "skill_tags": [
+            "word-building",
+            "blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-syllable-ma",
+            "opt-syllable-ma"
+          ]
+        },
+        {
+          "task_id": "t03-word-tata",
+          "type": "word_build_tiles",
+          "level": "A0",
+          "instruction_pl": "Ułóż słowo TATA.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-word-tata",
+          "option_ids": [],
+          "feedback_correct_pl": "Brawo! TA + TA = TATA!",
+          "feedback_retry_pl": "Spróbuj ponownie. Ułóż elementy w odpowiedniej kolejności.",
+          "skill_tags": [
+            "word-building",
+            "blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-syllable-ta",
+            "opt-syllable-ta"
+          ]
+        },
+        {
+          "task_id": "t03-word-las",
+          "type": "word_build_tiles",
+          "level": "A0",
+          "instruction_pl": "Ułóż słowo LAS.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-word-las",
+          "option_ids": [],
+          "feedback_correct_pl": "Udało się! L + A + S = LAS!",
+          "feedback_retry_pl": "Spróbuj ponownie. Ułóż elementy w odpowiedniej kolejności.",
+          "skill_tags": [
+            "word-building",
+            "blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-l",
+            "opt-letter-a",
+            "opt-letter-s"
+          ]
+        },
+        {
+          "task_id": "t03-word-sok",
+          "type": "word_build_tiles",
+          "level": "A0",
+          "instruction_pl": "Ułóż słowo SOK.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-word-sok",
+          "option_ids": [],
+          "feedback_correct_pl": "Udało się! S + O + K = SOK!",
+          "feedback_retry_pl": "Spróbuj ponownie. Ułóż elementy w odpowiedniej kolejności.",
+          "skill_tags": [
+            "word-building",
+            "blending"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-s",
+            "opt-letter-o",
+            "opt-letter-k"
+          ]
+        }
+      ]
+    },
+    {
+      "mission_id": "m03-magic-book-finale",
+      "chapter_id": "ch03-syllables",
+      "order": 8,
+      "title_pl": "Otwórz Magiczną Księgę",
+      "instruction_pl": "Wykonaj pięć prób i pokaż, czego nauczył cię Leo.",
+      "estimated_minutes": 4,
+      "reward": {
+        "type": "sparkle",
+        "amount": 3,
+        "reward_id": "sparkle-magic-book"
+      },
+      "tasks": [
+        {
+          "task_id": "t04-final-find-m",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Znajdź literę M.",
+          "prompt_audio_id": "audio-letter-name-m",
+          "answer_id": "opt-letter-m",
+          "option_ids": [
+            "opt-letter-m",
+            "opt-letter-t",
+            "opt-letter-s"
+          ],
+          "feedback_correct_pl": "Tak! To M.",
+          "feedback_retry_pl": "Posłuchaj nazwy litery i spróbuj ponownie.",
+          "skill_tags": [
+            "letter-recognition"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t04-final-hear-ma",
+          "type": "letter_sound_match",
+          "level": "A0",
+          "instruction_pl": "Posłuchaj sylaby MA i wybierz ją.",
+          "prompt_audio_id": "audio-syllable-ma",
+          "answer_id": "opt-syllable-ma",
+          "option_ids": [
+            "opt-syllable-ma",
+            "opt-syllable-to",
+            "opt-syllable-su"
+          ],
+          "feedback_correct_pl": "Świetnie! To MA.",
+          "feedback_retry_pl": "Posłuchaj jeszcze raz.",
+          "skill_tags": [
+            "listening",
+            "syllable-recognition"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t04-final-picture-las",
+          "type": "picture_word_match",
+          "level": "A0",
+          "instruction_pl": "Znajdź obrazek lasu.",
+          "prompt_audio_id": "audio-word-las",
+          "answer_id": "opt-las",
+          "option_ids": [
+            "opt-las",
+            "opt-sok",
+            "opt-oko"
+          ],
+          "feedback_correct_pl": "Tak! LAS zaczyna się literą L.",
+          "feedback_retry_pl": "Spójrz na symbole i spróbuj ponownie.",
+          "skill_tags": [
+            "picture-recognition",
+            "word-association"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          }
+        },
+        {
+          "task_id": "t04-final-build-to",
+          "type": "syllable_build",
+          "level": "A0",
+          "instruction_pl": "Ułóż sylabę TO.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-syllable-to",
+          "option_ids": [],
+          "feedback_correct_pl": "T + O = TO! Brawo!",
+          "feedback_retry_pl": "Najpierw T, potem O.",
+          "skill_tags": [
+            "syllable-building"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-letter-t",
+            "opt-letter-o"
+          ]
+        },
+        {
+          "task_id": "t04-final-build-mama",
+          "type": "word_build_tiles",
+          "level": "A0",
+          "instruction_pl": "Ułóż słowo MAMA.",
+          "prompt_audio_id": null,
+          "answer_id": "opt-word-mama",
+          "option_ids": [],
+          "feedback_correct_pl": "Udało się! Otwierasz Magiczną Księgę!",
+          "feedback_retry_pl": "Połącz dwie sylaby MA.",
+          "skill_tags": [
+            "word-building"
+          ],
+          "assets": {
+            "audio_status": "planned",
+            "image_status": "planned"
+          },
+          "tile_ids": [
+            "opt-syllable-ma",
+            "opt-syllable-ma"
+          ]
+        }
+      ]
     }
   ],
   "shared_feedback": {
@@ -763,36 +1341,43 @@
     "incorrect_answer_penalty": false
   },
   "implementation_notes": [
-    "All media assets are planned; no audio or illustration files are included in this manifest.",
-    "Validate every option_id and answer_id against a shared option registry before runtime integration.",
-    "For tile-building tasks, the runtime must interpret option_ids as ordered tiles rather than a multiple-choice list.",
-    "Chapter completion and sparkle thresholds are configured by the progression system, not hard-coded in UI."
+    "The first level teaches 11 letters: A, E, I, O, U, Y, M, T, K, S, L. It is not presented as mastery of the full Polish alphabet.",
+    "The child is not required to type or write. All tasks use tapping and ordered tiles.",
+    "Letter names and sound demonstrations are separate; consonant phoneme demonstrations are approximated with a short open syllable and must be modeled consistently.",
+    "Illustration placeholders use familiar emoji symbols until reviewed custom art assets are added.",
+    "Audio recordings remain planned; browser pl-PL speech synthesis is the fallback.",
+    "Unlimited retries, no time limit, no penalty for incorrect answers."
   ],
   "option_catalog": [
     {
       "option_id": "opt-leo",
       "label_pl": "Smok Leo",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🐉"
     },
     {
       "option_id": "opt-book",
       "label_pl": "Księga",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "📖"
     },
     {
       "option_id": "opt-star",
       "label_pl": "Gwiazdka",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "⭐"
     },
     {
       "option_id": "opt-leaf",
       "label_pl": "Liść",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🍃"
     },
     {
       "option_id": "opt-letter-a",
       "label_pl": "A",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-vowel-distractor-1",
@@ -802,7 +1387,8 @@
     {
       "option_id": "opt-letter-e",
       "label_pl": null,
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-vowel-distractor-2",
@@ -812,7 +1398,8 @@
     {
       "option_id": "opt-letter-i",
       "label_pl": null,
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-vowel-distractor-3",
@@ -822,7 +1409,8 @@
     {
       "option_id": "opt-letter-o",
       "label_pl": "O",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-vowel-distractor-4",
@@ -832,7 +1420,8 @@
     {
       "option_id": "opt-letter-u",
       "label_pl": null,
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-vowel-distractor-5",
@@ -842,7 +1431,8 @@
     {
       "option_id": "opt-letter-y",
       "label_pl": null,
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-vowel-distractor-6",
@@ -882,22 +1472,26 @@
     {
       "option_id": "opt-aparat",
       "label_pl": "aparat",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "📷"
     },
     {
       "option_id": "opt-oko",
       "label_pl": "oko",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "👁️"
     },
     {
       "option_id": "opt-y-dym",
       "label_pl": "dym — litera Y",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "💨"
     },
     {
       "option_id": "opt-u-ul",
       "label_pl": "ul",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🐝"
     },
     {
       "option_id": "opt-k",
@@ -927,27 +1521,32 @@
     {
       "option_id": "opt-tata",
       "label_pl": "tata",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "👨"
     },
     {
       "option_id": "opt-las",
       "label_pl": "las",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🌲"
     },
     {
       "option_id": "opt-sok",
       "label_pl": "sok",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🧃"
     },
     {
       "option_id": "opt-syllable-ma",
       "label_pl": "MA",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🧩"
     },
     {
       "option_id": "opt-syllable-to",
       "label_pl": "TO",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🧩"
     },
     {
       "option_id": "opt-syllable-distractor",
@@ -957,22 +1556,159 @@
     {
       "option_id": "opt-letter-m",
       "label_pl": null,
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-letter-t",
       "label_pl": null,
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "🔤"
     },
     {
       "option_id": "opt-word-mama",
       "label_pl": "MAMA",
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "👩"
     },
     {
       "option_id": "opt-word-distractor",
       "label_pl": null,
-      "status": "planned"
+      "status": "planned",
+      "visual_pl": "❔"
+    },
+    {
+      "option_id": "opt-letter-k",
+      "label_pl": "K",
+      "status": "planned",
+      "visual_pl": "🔤"
+    },
+    {
+      "option_id": "opt-letter-s",
+      "label_pl": "S",
+      "status": "planned",
+      "visual_pl": "🔤"
+    },
+    {
+      "option_id": "opt-letter-l",
+      "label_pl": "L",
+      "status": "planned",
+      "visual_pl": "🔤"
+    },
+    {
+      "option_id": "opt-syllable-mo",
+      "label_pl": "MO",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-mu",
+      "label_pl": "MU",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-ta",
+      "label_pl": "TA",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-tu",
+      "label_pl": "TU",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-la",
+      "label_pl": "LA",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-lo",
+      "label_pl": "LO",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-lu",
+      "label_pl": "LU",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-sa",
+      "label_pl": "SA",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-so",
+      "label_pl": "SO",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-syllable-su",
+      "label_pl": "SU",
+      "status": "planned",
+      "visual_pl": "🧩"
+    },
+    {
+      "option_id": "opt-word-tata",
+      "label_pl": "TATA",
+      "status": "planned",
+      "visual_pl": "👨"
+    },
+    {
+      "option_id": "opt-word-las",
+      "label_pl": "LAS",
+      "status": "planned",
+      "visual_pl": "🌲"
+    },
+    {
+      "option_id": "opt-word-sok",
+      "label_pl": "SOK",
+      "status": "planned",
+      "visual_pl": "🧃"
     }
-  ]
+  ],
+  "learning_outcome": {
+    "title_pl": "Pierwsze kroki z alfabetem",
+    "letters": [
+      "A",
+      "E",
+      "I",
+      "O",
+      "U",
+      "Y",
+      "M",
+      "T",
+      "K",
+      "S",
+      "L"
+    ],
+    "syllables": [
+      "MA",
+      "MO",
+      "MU",
+      "TA",
+      "TO",
+      "TU",
+      "LA",
+      "LO",
+      "LU",
+      "SA",
+      "SO",
+      "SU"
+    ],
+    "words": [
+      "MAMA",
+      "TATA",
+      "LAS",
+      "SOK"
+    ],
+    "note_pl": "To pierwszy etap nauki czytania, nie opanowanie całego polskiego alfabetu. Litery Ą, Ę, Ó oraz pozostałe spółgłoski pojawią się w kolejnych poziomach."
+  }
 }
