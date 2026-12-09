@@ -36,6 +36,11 @@ const path = require("node:path");
     await page.waitForFunction(() => !document.querySelector("#talk-button").hidden);
     await page.locator("#talk-button").click();
     await page.locator("#owl-dialog").waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator("#owl-line").textContent(),
+      "Cześć, Leo! Jestem sowa Ola. Witaj w Wielkim Lesie Alfabetu! Wspinaj się po wyspach, zbieraj świecące litery i omijaj kolczaste krzewy. Na trzech leśnych stacjach czekają dodatkowe zagadki."
+    );
+    await page.locator("#owl-listen").click();
     await page.locator("#owl-close").click();
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.owlMet, true, "the first Owl Ola encounter must unlock the alphabet");
@@ -67,13 +72,17 @@ const path = require("node:path");
     await page.locator("#match-dialog").waitFor({ state: "visible" });
     assert.equal(await page.locator("#match-cards .match-card").count(), 6,
       "each letter-search station must offer six letter choices");
-    assert.equal(await page.locator("#match-prompt").textContent(), "Znajdź literę: A");
+    assert.equal(await page.locator("#match-title").textContent(), "Leśna misja");
+    assert.equal(await page.locator("#match-prompt").textContent(), "Szukamy: A");
+    assert.equal(await page.locator(".match-card small").count(), 0,
+      "letter choices should not repeat the word 'LITERA' under every symbol");
+    assert.equal(await page.locator('.match-card[aria-label="Wybierz znak A"]').count(), 1);
     await page.locator('.match-card:not([data-letter="A"])').first().click();
     await page.waitForFunction(() => document.querySelector("#match-feedback").textContent.includes("inna litera"));
     await page.locator('.match-card[data-letter="A"]').click();
-    await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Znajdź literę: B");
+    await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Szukamy: B");
     await page.locator('.match-card[data-letter="B"]').click();
-    await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Znajdź literę: C");
+    await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Szukamy: C");
     await page.locator('.match-card[data-letter="C"]').click();
     await page.locator("#match-dialog").waitFor({ state: "hidden", timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
