@@ -61,10 +61,13 @@
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
   // Eleven ascending canopy tiers: three letters per tier, with a final two-letter summit.
   const heightPattern = [390, 320, 250, 180, 110, 40, -30, -100, -170, -240, TOP_TIER_Y];
+  // Letters float above each island at staggered heights. A child must jump to reach
+  // them, while the double jump keeps every letter comfortably reachable.
+  const letterJumpOffsets = [68, 90, 82];
   const letters = alphabet.map((char, index) => ({
     char,
     x: 500 + index * 190,
-    y: heightPattern[Math.floor(index / 3)]
+    y: heightPattern[Math.floor(index / 3)] - letterJumpOffsets[index % 3]
   }));
   const platformTopAtX = x => {
     const index = Math.max(0, Math.min(letters.length - 1, Math.round((x - 500) / 190)));
