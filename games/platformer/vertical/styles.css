@@ -126,3 +126,19 @@
 
 /* Rainbow Islands-inspired signature ability: Leo creates temporary rainbow steps. */
 .rainbow-button{pointer-events:auto;position:absolute;z-index:6;right:clamp(18px,5vw,58px);bottom:clamp(105px,19vh,170px);width:clamp(64px,10vw,88px);height:clamp(64px,10vw,88px);border:2px solid #fff4bd;border-radius:22px;background:linear-gradient(145deg,#fff3bd,#f8c5e0);color:#4b3b64;font-size:30px;font-weight:1000;box-shadow:0 5px 0 #9c7190,0 8px 18px #102e2b66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;touch-action:manipulation}.rainbow-button span{font-size:9px;letter-spacing:1px}.rainbow-button:active{transform:translateY(3px);box-shadow:0 2px 0 #9c7190}.rainbow-button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(pointer:fine){.rainbow-button{display:none}}@media(max-height:520px){.rainbow-button{bottom:92px;width:58px;height:58px;font-size:24px}}
+
+
+/* Forest switch stations are now playable letter-to-picture matching challenges. */
+.matching-card{width:min(520px,96%);gap:clamp(7px,1.8vmin,12px)}
+.matching-card h2{margin:2px 0}
+.match-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5vmin,10px);width:100%;margin:4px 0}
+.match-card{min-width:0;min-height:clamp(76px,15vmin,112px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #b7ddc6;border-radius:15px;background:linear-gradient(180deg,#fff,#edf8ee);color:#174b3b;box-shadow:0 3px 0 #c6ddcb;padding:7px 4px;touch-action:manipulation}
+.match-card .match-face{font-size:clamp(28px,6vmin,44px);line-height:1.05;font-weight:1000}
+.match-card small{font-size:clamp(9px,1.8vmin,12px);font-weight:900;letter-spacing:.5px;overflow-wrap:anywhere}
+.match-card.selected{border-color:#e6ad3e;background:#fff2c7;transform:translateY(-2px)}
+.match-card.wrong{border-color:#dc806b;background:#ffe4dc;animation:match-shake .22s linear 2}
+.match-card.matched{border-color:#55ae78;background:#d7f4df;opacity:.38;transform:scale(.94)}
+.match-card:disabled{cursor:default}
+@keyframes match-shake{0%,100%{translate:0 0}25%{translate:-3px 0}75%{translate:3px 0}}
+@media(max-width:520px){.matching-card{width:min(430px,96%);padding:10px}.match-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.match-card{min-height:clamp(58px,13vmin,84px)}.match-card .match-face{font-size:clamp(25px,7vmin,36px)}}
+@media(orientation:landscape) and (max-height:520px){.matching-card{width:min(560px,94vw);padding:6px 12px;gap:4px}.match-cards{gap:5px;margin:2px 0}.match-card{min-height:clamp(48px,12vh,66px);padding:4px}.match-card .match-face{font-size:clamp(22px,5vh,30px)}.match-card small{font-size:9px}.matching-card .quiz-spark{font-size:18px}.matching-card h2{font-size:16px}.matching-card .prompt{font-size:11px;margin:2px}.matching-card .feedback{font-size:10px;min-height:12px;margin:1px}}
