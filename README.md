@@ -1,36 +1,26 @@
-# Smok Leo — Polski Świat (demo)
+# Polski Świat — Smok Leo (demo)
 
-Publiczna wersja demonstracyjna dziecięcej gry do nauki języka polskiego.
+Publiczna demonstracyjna część dziecięcej gry do nauki języka polskiego.
 
-## Co zawiera demo
-- platformową przygodę z Smokiem Leo;
-- jeden świat „Wielki Las Alfabetu” z kolejnymi etapami nauki;
-- pierwszy poziom A0: 11 liter, 12 sylab, 4 słowa i misja finałowa;
-- zadania bez pisania: wybieranie, słuchanie, łączenie liter i budowanie słów;
-- lokalny zapis postępów w przeglądarce;
-- syntezę mowy pl-PL, jeśli jest dostępna w urządzeniu.
+## Wersje gry
+
+- **Stabilny prototyp:** [games/platformer/prototype](games/platformer/prototype/)
+- **Pionowa przygoda:** [games/platformer/vertical](games/platformer/vertical/) — 11 wysp, 32 litery i zadania „Znajdź literę”.
+- **Materiały A0:** [content/smok-leo](content/smok-leo/)
 
 ## Uruchomienie
-Otwórz stronę GitHub Pages albo plik `games/platformer/prototype/index.html` przez serwer HTTP.
 
-## Prywatność
-To demonstracja bez kont i bez synchronizacji z serwerem. Postępy pozostają lokalnie w przeglądarce danego urządzenia. Nie wprowadzaj danych osobowych.
+Otwórz [wersję demonstracyjną](https://ats-w.github.io/polski-swiat-demo/) albo uruchom plik gry przez lokalny serwer HTTP.
 
-## Uwaga
-To webowa wersja demonstracyjna, a nie natywny plik APK. Na Androidzie można ją otworzyć w Chrome i dodać do ekranu głównego.
+Na Androidzie demonstracja działa w przeglądarce Chrome. To aplikacja webowa, nie natywny plik APK.
+
+## Nauka i prywatność
+
+- Zadania dla początkujących nie wymagają pisania: dziecko wybiera, słucha, rozpoznaje litery i łączy elementy.
+- Głos polski zależy od syntezatora dostępnego w urządzeniu.
+- Postęp demonstracji jest zapisywany lokalnie w przeglądarce. Nie ma kont ani synchronizacji z serwerem.
+- Nie wpisuj danych osobowych.
 
 ## Publikacja
-Demo jest publikowane automatycznie przez GitHub Actions po zmianach w gałęzi `main`.
 
-
-Demo deployment check: GitHub Pages workflow is active.
-
-
-Demo update: Kropka now has an interactive dialogue and collectible objects disappear immediately after collection.
-
-
-Demo update: word-picture pickups (AUTO, OKO, MAMA, KOT, DOM) now disappear when collected; Kropka's dialogue button opens her conversation and starts the quiz when its prerequisites are met.
-
-
-## Pierwszy poziom — cel nauki
-Dziecko rozpoznaje litery A, E, I, O, U, Y, M, T, K, S, L; ćwiczy sylaby MA/MO/MU, TA/TO/TU, LA/LO/LU, SA/SO/SU; buduje słowa MAMA, TATA, LAS i SOK. To fundament czytania, a nie cały polski alfabet. Ą, Ę, Ó i pozostałe spółgłoski są przewidziane na następne poziomy.
+GitHub Actions publikuje stronę z gałęzi `main`. Do czasu połączenia pionowej wersji z `main` workflow dołącza jej katalog z gałęzi `feature/smok-leo-vertical-climb`. Po scaleniu workflow automatycznie użyje plików z `main`.
