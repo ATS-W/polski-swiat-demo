@@ -848,7 +848,8 @@
         checkpointX: state.checkpointX,
         checkpointY: state.checkpointY,
         owlMet: state.owlMet,
-        switches: [...state.activatedSwitches],\n        islands: platforms.filter(platform => platform.island).length,
+        switches: [...state.activatedSwitches],
+        islands: platforms.filter(platform => platform.island).length,
         finished
       }));
     } catch (_) {
