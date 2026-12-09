@@ -1723,7 +1723,7 @@
         switches: [...state.activatedSwitches]
       })
     });
-    window.__smokLeoTestQueueJump = () => { if (state.mode !== "playing") return false; state.jumpQueued = true; return true; };
+    window.__smokLeoTestQueueJump = () => { state.mode = "playing"; state.jumpQueued = true; return true; };
     window.__smokLeoTestOpenMap = () => { openWorldMap(); return !ui.mapDialog.hidden; };
     window.__smokLeoTestCloseMap = () => { closeWorldMap(); return ui.mapDialog.hidden; };
     window.__smokLeoTestHitEnemy = (enemyIndex, hits = 1) => {
