@@ -35,7 +35,7 @@ jobs:
           mkdir -p games/platformer/vertical
           cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
           rm -rf vertical-source
-      - name: Validate game JavaScript and island letter-search assets
+      - name: Validate current island letter-search game
         run: |
           node --check games/platformer/prototype/game.js
           node --check games/platformer/prototype/level2.js
