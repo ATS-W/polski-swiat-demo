@@ -1110,7 +1110,7 @@
   }
 
   function speakOwl() {
-    speakPolish("Cześć! Jestem sowa Ola. Litery mają swoje nazwy i dźwięki. Posłuchaj uważnie i baw się dobrze!", 0.8);
+    speakPolish(ui.owlLine.textContent, 0.8);
   }
 
   function openOwlDialog() {
@@ -1121,8 +1121,8 @@
     state.held.jump = false;
     ui.talk.hidden = true;
     ui.owlLine.textContent = state.owlMet
-      ? "Miło cię znów widzieć! Pamiętaj: kolczaste krzewy trzeba przeskakiwać, a litery ukryte są na leśnych platformach."
-      : "Cześć, Leo! Jestem sowa Ola. Witaj w Wielkim Lesie Alfabetu! Najpierw poznajmy się, a potem pokażę ci świecące litery ukryte na leśnych platformach. Uważaj na kolczaste krzewy — przeskakuj je!";
+      ? "Miło cię znów widzieć, Leo! Wspinaj się wyżej, zbieraj brakujące litery i rozwiązuj zagadki na leśnych stacjach."
+      : "Cześć, Leo! Jestem sowa Ola. Witaj w Wielkim Lesie Alfabetu! Wspinaj się po wyspach, zbieraj świecące litery i omijaj kolczaste krzewy. Na trzech leśnych stacjach czekają dodatkowe zagadki.";
     ui.owlDialog.hidden = false;
     speakOwl();
     ui.owlClose.focus();
@@ -1138,8 +1138,8 @@
       state.checkpointX = Math.max(70, state.player.x);
       state.checkpointY = GROUND - 48;
       saveProgress();
-      ui.mission.textContent = "Ola dała ci zadanie: szukaj liter na platformach i przeskakuj kolczaste krzewy!";
-      speakPolish("W drogę! Znajdź pierwszą literę!", 0.78);
+      ui.mission.textContent = "Ola prosi: wspinaj się po wyspach, zbieraj litery i omijaj kolce!";
+      speakPolish(ui.mission.textContent, 0.78);
     }
   }
 
@@ -1149,10 +1149,10 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.catLine.textContent = "Miau! Mam na imię Kropka. Razem zbieramy wszystkie litery polskiego alfabetu!";
-    ui.catQuiz.textContent = "Dziękuję! 🐾";
+    ui.catLine.textContent = "Miau, Leo! Dotarłeś na samą górę! Zbierz wszystkie 32 litery i podejdź do magicznej bramy. Po drodze pamiętaj o trzech leśnych zagadkach.";
+    ui.catQuiz.textContent = "Rozumiem, ruszam dalej! 🐾";
     ui.catDialog.hidden = false;
-    speakPolish("Miau! Mam na imię Kropka. Razem zbieramy wszystkie litery polskiego alfabetu!", 0.8);
+    speakPolish(ui.catLine.textContent, 0.8);
     ui.catClose.focus();
   }
 
@@ -1168,7 +1168,7 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     ui.catDialog.hidden = true;
     state.mode = "playing";
-    ui.mission.textContent = "Powodzenia! Zbierz wszystkie litery alfabetu!";
+    ui.mission.textContent = "Kropka podpowiedziała: zbierz 32 litery i podejdź do magicznej bramy!";
   }
 
   const letterSearchChallenges = {
@@ -1190,11 +1190,11 @@
     state.held.jump = false;
     state.jumpQueued = false;
     ui.talk.hidden = true;
-    ui.matchTitle.textContent = "Poszukiwacz liter";
+    ui.matchTitle.textContent = "Leśna misja";
     ui.matchCards.replaceChildren();
     showLetterSearchStep();
     ui.matchDialog.hidden = false;
-    speakPolish("Znajdź wskazaną literę na wyspie!", 0.82);
+    speakPolish("Znajdź znak " + letterSearchChallenges[item.id][0] + " na wyspie!", 0.82);
   }
 
   function showLetterSearchStep() {
@@ -1204,21 +1204,19 @@
       .filter(letter => letter !== target)
       .sort(() => Math.random() - 0.5).slice(0, 5)])]
       .sort(() => Math.random() - 0.5);
-    ui.matchPrompt.textContent = "Znajdź literę: " + target;
-    ui.matchFeedback.textContent = "Litera " + (state.matchCount + 1) + " z 3";
+    ui.matchPrompt.textContent = "Szukamy: " + target;
+    ui.matchFeedback.textContent = "Znaleziono " + state.matchCount + " z 3";
     ui.matchCards.replaceChildren();
     for (const letter of choices) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "match-card";
       button.dataset.letter = letter;
-      button.setAttribute("aria-label", "Litera " + letter);
+      button.setAttribute("aria-label", "Wybierz znak " + letter);
       const face = document.createElement("span");
       face.className = "match-face";
       face.textContent = letter;
-      const label = document.createElement("small");
-      label.textContent = "LITERA";
-      button.append(face, label);
+      button.append(face);
       button.addEventListener("click", () => chooseSearchLetter(button));
       ui.matchCards.appendChild(button);
     }
@@ -1229,12 +1227,12 @@
     const target = letterSearchChallenges[state.activeSwitch.id][state.matchCount];
     if (button.dataset.letter !== target) {
       button.classList.add("wrong");
-      ui.matchFeedback.textContent = "To inna litera. Poszukaj jeszcze raz!";
+      ui.matchFeedback.textContent = "To nie ten znak. Spróbuj jeszcze raz!";
       playTone(190);
       window.setTimeout(() => {
         button.classList.remove("wrong");
         if (state.mode === "matching") ui.matchFeedback.textContent =
-          "Znajdź literę " + target + ".";
+          "Szukamy: " + target;
       }, 550);
       return;
     }
@@ -1247,7 +1245,7 @@
       ui.matchFeedback.textContent = "Wszystkie litery znalezione! Brawo!";
       window.setTimeout(completeMatchingGame, 550);
     } else {
-      ui.matchFeedback.textContent = "Świetnie! Następna litera.";
+      ui.matchFeedback.textContent = "Świetnie! " + state.matchCount + " z 3. Szukamy dalej!";
       window.setTimeout(() => {
         if (state.mode === "matching") showLetterSearchStep();
       }, 450);
@@ -1475,7 +1473,7 @@
   });
   ui.owlListen.addEventListener("click", speakOwl);
   ui.owlClose.addEventListener("click", closeOwlDialog);
-  ui.catListen.addEventListener("click", () => speakPolish("K jak kot. Kropka pomaga zbierać litery!", 0.8));
+  ui.catListen.addEventListener("click", () => speakPolish(ui.catLine.textContent, 0.8));
   ui.catQuiz.addEventListener("click", startCatQuiz);
   ui.catClose.addEventListener("click", closeCatDialog);
   ui.matchClose.addEventListener("click", closeMatchingGame);
