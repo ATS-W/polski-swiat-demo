@@ -79,6 +79,7 @@ const path = require("node:path");
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.ok(state.switches.includes("sun"),
       "the island station must register completion only after all three letters are found");
+    assert.ok(state.cameraY < 0, "the camera must follow Leo upward to higher islands");
 
     await page.screenshot({ path: path.join(artifactDir, "vertical-desktop.png"), fullPage: true });
     assert.deepEqual(errors, [], "the game must not produce browser runtime errors");
