@@ -78,7 +78,7 @@ const path = require("node:path");
       "letter choices should not repeat the word 'LITERA' under every symbol");
     assert.equal(await page.locator('.match-card[aria-label="Wybierz znak A"]').count(), 1);
     await page.locator('.match-card:not([data-letter="A"])').first().click();
-    await page.waitForFunction(() => document.querySelector("#match-feedback").textContent.includes("inna litera"));
+    await page.waitForFunction(() => document.querySelector("#match-feedback").textContent.includes("nie ten znak"));
     await page.locator('.match-card[data-letter="A"]').click();
     await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Szukamy: B");
     await page.locator('.match-card[data-letter="B"]').click();
