@@ -171,7 +171,7 @@
     fireQueued: false,
     fireCooldown: 0,
     fireballs: [],
-    enemies: [],
+    enemies: enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 })),
     enemyHitCooldown: 0
   };
 
