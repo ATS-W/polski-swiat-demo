@@ -38,12 +38,18 @@ jobs:
         run: |
           mkdir -p games/platformer/vertical
           cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
+          cp vertical-source/games/platformer/prototype/level2.html games/platformer/prototype/level2.html
+          cp vertical-source/games/platformer/prototype/level2.js games/platformer/prototype/level2.js
+          cp vertical-source/games/platformer/prototype/styles.css games/platformer/prototype/styles.css
           rm -rf vertical-source
       - name: Validate current island letter-search game
         run: |
           node --check games/platformer/prototype/game.js
           node --check games/platformer/prototype/level2.js
           node --check games/platformer/prototype/levels.js
+          grep -q 'function showSyllables' games/platformer/prototype/level2.js
+          grep -q 'Dolina Samogłosek' games/platformer/prototype/level2.html
+          ! grep -q 'word-counter' games/platformer/prototype/level2.html
           node --check games/platformer/vertical/game.js
           test -s games/platformer/vertical/index.html
           grep -q 'id="match-dialog"' games/platformer/vertical/index.html
