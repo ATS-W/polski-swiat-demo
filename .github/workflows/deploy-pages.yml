@@ -1,9 +1,10 @@
-name: Deploy Smok Leo demo to GitHub Pages
+name: Deploy Smok Leo demo and vertical climb to GitHub Pages
 
 on:
   push:
     branches:
       - main
+      - feature/smok-leo-vertical-climb
   workflow_dispatch:
 
 permissions:
@@ -25,14 +26,14 @@ jobs:
     steps:
       - name: Checkout stable demo
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Checkout vertical game branch
-        if: ${{ hashFiles('games/platformer/vertical/game.js') == '' }}
         uses: actions/checkout@v4
         with:
           ref: feature/smok-leo-vertical-climb
           path: vertical-source
-      - name: Add isolated vertical game to published site
-        if: ${{ hashFiles('games/platformer/vertical/game.js') == '' }}
+      - name: Publish latest vertical game without replacing stable prototype
         run: |
           mkdir -p games/platformer/vertical
           cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
