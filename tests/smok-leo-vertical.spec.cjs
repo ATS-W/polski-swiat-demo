@@ -23,7 +23,7 @@ const path = require("node:path");
     assert.equal(state.letterCount, 32, "the climb must retain the full Polish alphabet");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
-    assert.equal(state.islands, 11, "the world must contain eleven broad canopy islands");
+    assert.equal(state.platforms.filter(platform => platform.island).length, 11, "the world must contain eleven broad canopy islands");
     assert.ok(state.platforms.length < 20, "old narrow secret-path platform chains must be removed");
 
     await page.keyboard.down("ArrowRight");
