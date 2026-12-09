@@ -59,7 +59,7 @@ const path = require("node:path");
     await page.locator("#owl-dialog").waitFor({ state: "visible" });
     assert.equal(
       await page.locator("#owl-line").textContent(),
-      "Cześć, Leo! Jestem sowa Ola. Witaj w Wielkim Lesie Alfabetu! Wspinaj się po wyspach, zbieraj świecące litery i omijaj kolczaste krzewy. Na trzech leśnych stacjach czekają dodatkowe zagadki."
+      "Witaj, Leo! Jestem Sowa Ola i pomogę ci poznać polski alfabet. Na każdej wyspie czeka litera. Podejdź do niej, posłuchaj jej brzmienia i wybierz właściwy obrazek. Uważaj na przeszkody, a gdy spotkasz strażnika, użyj tęczowego ognia. Powodzenia!"
     );
     await page.locator("#owl-listen").click();
     await page.locator("#owl-close").click();
