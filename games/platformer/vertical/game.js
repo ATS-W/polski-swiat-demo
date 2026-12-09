@@ -1498,7 +1498,7 @@
         player: { ...state.player },
         cameraY: state.cameraY,
         collected: state.collected.size,
-        tiers: [...new Set(letters.map(letter => letter.y))],
+        tiers: [...heightPattern],
         letterCount: letters.length,
         worldWidth: WORLD,
         topTierY: TOP_TIER_Y,
