@@ -172,7 +172,8 @@
     fireCooldown: 0,
     fireballs: [],
     enemies: enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 })),
-    enemyHitCooldown: 0
+    enemyHitCooldown: 0,
+    hitPush: 0
   };
 
   function createPlayer(x, y) {
@@ -501,6 +502,7 @@
   }
 
   function updateGuardians(delta) {
+    if (!state.owlMet) return;
     const player = state.player;
     for (const enemy of state.enemies) {
       if (enemy.stunned > 0) { enemy.stunned = Math.max(0, enemy.stunned - delta); continue; }
@@ -519,7 +521,8 @@
         player.y + player.h > enemy.y - 17 && player.y < enemy.y + 17;
       if (touching && state.enemyHitCooldown <= 0) {
         state.enemyHitCooldown = 75;
-        player.vx = (dx < 0 ? -1 : 1) * 5.2; player.vy = -5.2;
+        state.hitPush = (dx < 0 ? -1 : 1) * 5.2;
+        player.vy = -5.2;
         player.onGround = false; player.jumpsRemaining = Math.max(1, player.jumpsRemaining);
         playTone(190);
         ui.mission.textContent = "Ojej! Czerwony smok odepchnął Leo. Użyj tęczowego ognia, aby go ogłuszyć!";
@@ -722,7 +725,8 @@
     state.fireballs = state.fireballs.filter(shot => shot.life > 0 && shot.x > -30 && shot.x < WORLD + 30);
     updateGuardians(delta);
     const target = (state.held.right ? 1 : 0) - (state.held.left ? 1 : 0);
-    player.vx = target * 3.1;
+    state.hitPush *= Math.pow(0.82, delta);
+    player.vx = target * 3.1 + state.hitPush;
     if (target) player.face = target;
 
     const forwardLimit = state.owlMet ? WORLD - player.w : OWL_X - 100;
@@ -1134,6 +1138,7 @@
     state.fireCooldown = 0;
     state.fireQueued = false;
     state.enemyHitCooldown = 0;
+    state.hitPush = 0;
     state.enemies = enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 }));
     ui.letterDialog.hidden = true;
     updateCounters();
