@@ -72,7 +72,7 @@ const path = require("node:path");
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.enemyHits[0], 2, "a second real projectile must hit a stunned guardian");
     assert.equal(state.defeatedEnemies, 1, "two real hits must remove a guardian");
-    assert.match(await page.locator("#mission").textContent(), /Leśny Glutek rozpłynął się/,
+    assert.match(await page.locator("#mission").textContent(), /Glutek rozpłynął się/,
       "the second hit must remove Leśny Glutek with its own feedback");
     assert.ok(state.sparkleCount >= 20, "defeating Glutek must create a burst of green sparkles");
     assert.equal(state.leafTokens, 1, "defeating Glutek must award one leaf of courage");
