@@ -26,11 +26,13 @@ jobs:
       - name: Checkout stable demo
         uses: actions/checkout@v4
       - name: Checkout vertical game branch
+        if: ${{ hashFiles('games/platformer/vertical/game.js') == '' }}
         uses: actions/checkout@v4
         with:
           ref: feature/smok-leo-vertical-climb
           path: vertical-source
       - name: Add isolated vertical game to published site
+        if: ${{ hashFiles('games/platformer/vertical/game.js') == '' }}
         run: |
           mkdir -p games/platformer/vertical
           cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
