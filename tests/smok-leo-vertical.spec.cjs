@@ -19,16 +19,23 @@ const path = require("node:path");
     await page.waitForFunction(() => window.__smokLeoDebug().player.onGround);
 
     let state = await page.evaluate(() => window.__smokLeoDebug());
-    assert.equal(state.tiers.length, 11, "the route must have eleven distinct vertical tiers");
+    assert.equal(state.tiers.length, 16, "the route must have sixteen distinct vertical tiers");
     assert.equal(state.letterCount, 32, "the climb must retain the full Polish alphabet");
+    assert.ok(state.lettersPerTier.every(count => count <= 2), "no island may carry more than two letters");
+    assert.equal(state.lettersPerTier.reduce((sum, count) => sum + count, 0), 32);
+    assert.equal(state.enemyCount, 8, "red dragon guardians should protect selected islands");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
     assert.equal(state.platforms.filter(platform => platform.island).length, 11, "the world must contain eleven broad canopy islands");
     assert.ok(state.platforms.length < 20, "old narrow secret-path platform chains must be removed");
     assert.equal(state.worldWidth, 960, "the route should stay within one screen horizontally");
-    assert.ok(state.topTierY < -1500, "the route must climb through a tall vertical world");
+    assert.ok(state.topTierY < -2500, "the route must climb through a tall vertical world");
     assert.ok(state.islandXs.some((x, i, a) => i > 0 && x !== a[i - 1]),
       "islands should alternate lanes while the route advances upward");
+    await page.keyboard.press("q");
+    await page.waitForFunction(() => window.__smokLeoDebug().fireballCount > 0, { timeout: 1500 });
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.ok(state.fireballCount > 0, "Q must fire a forward rainbow shot");
 
     await page.keyboard.down("ArrowRight");
     await page.waitForTimeout(900);
@@ -113,7 +120,7 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "mobile browser must not produce runtime errors");
     await mobile.close();
 
-    console.log("PASS: vertical tiers, Owl introduction, double jump, slow fall, and mobile jump control.");
+    console.log("PASS: 16 vertical islands, max two letters per island, rainbow fire, guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
   } finally {
     await browser.close();
   }
