@@ -32,10 +32,6 @@ const path = require("node:path");
     assert.ok(state.topTierY < -2500, "the route must climb through a tall vertical world");
     assert.ok(state.islandXs.some((x, i, a) => i > 0 && x !== a[i - 1]),
       "islands should alternate lanes while the route advances upward");
-    await page.keyboard.press("q");
-    await page.waitForFunction(() => window.__smokLeoDebug().fireballCount > 0, { timeout: 1500 });
-    state = await page.evaluate(() => window.__smokLeoDebug());
-    assert.ok(state.fireballCount > 0, "Q must fire a forward rainbow shot");
 
     await page.keyboard.down("ArrowRight");
     await page.waitForTimeout(900);
@@ -51,6 +47,11 @@ const path = require("node:path");
     await page.locator("#owl-close").click();
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.owlMet, true, "the first Owl Ola encounter must unlock the alphabet");
+
+    await page.keyboard.press("q");
+    await page.waitForFunction(() => window.__smokLeoDebug().fireballCount > 0, { timeout: 1500 });
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.ok(state.fireballCount > 0, "Q must fire a forward rainbow shot after meeting Ola");
 
     await page.keyboard.down("Space");
     await page.waitForTimeout(100);
