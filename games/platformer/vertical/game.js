@@ -1388,6 +1388,7 @@
         cameraY: state.cameraY,
         collected: state.collected.size,
         tiers: [...new Set(letters.map(letter => letter.y))],
+        letterCount: letters.length,
         platforms: platforms.map(platform => ({ ...platform }))
       })
     });
