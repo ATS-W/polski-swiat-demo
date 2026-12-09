@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feature/smok-leo-vertical-climb
   workflow_dispatch:
 
 permissions:
