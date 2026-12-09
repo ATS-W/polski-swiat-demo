@@ -32,6 +32,7 @@ jobs:
         with:
           ref: feature/smok-leo-vertical-climb
           path: vertical-source
+      # Always package the current vertical feature branch alongside the stable demo.
       - name: Publish latest vertical game without replacing stable prototype
         run: |
           mkdir -p games/platformer/vertical
