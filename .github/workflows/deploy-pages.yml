@@ -1,5 +1,5 @@
 name: Deploy Smok Leo demo and vertical climb to GitHub Pages
-# Publish the latest tested vertical game from feature/smok-leo-vertical-climb; deploy from main so GitHub Pages environment permissions are respected.
+# Publish the tested 32-island vertical game with updated guardians from feature/smok-leo-vertical-climb; deploy from main so GitHub Pages environment permissions are respected.
 
 on:
   push:
