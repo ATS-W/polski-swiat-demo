@@ -242,6 +242,7 @@ const path = require("node:path");
       "level 2 must display as a tall vertical game viewport");
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.equal(verticalState.platformCount, 5, "level 2 must have a ground platform and four ascending islands");
+    assert.deepEqual([verticalState.player.w, verticalState.player.h], [42, 48], "Leo must keep the same gameplay proportions as level 1");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
       "the first picture-and-syllable challenge must open");
     assert.equal(await levelTwoPage.locator("#answers .answer").count(), 2,
