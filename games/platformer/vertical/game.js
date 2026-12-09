@@ -1865,7 +1865,7 @@
         switches: [...state.activatedSwitches]
       })
     });
-    window.__smokLeoTestQueueJump = () => { state.mode = "playing"; state.jumpQueued = true; return true; };
+    window.__smokLeoTestQueueJump = () => { state.mode = "playing"; state.enemyHitCooldown = 600; state.hazardGrace = 600; state.jumpQueued = true; return true; };
     window.__smokLeoTestOpenMap = () => { openWorldMap(); return !ui.mapDialog.hidden; };
     window.__smokLeoTestCloseMap = () => { closeWorldMap(); return ui.mapDialog.hidden; };
     window.__smokLeoTestHitEnemy = (enemyIndex, hits = 1) => {
