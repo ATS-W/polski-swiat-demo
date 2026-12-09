@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
   <title>Smok Leo — Wspinaczka przez Wielki Las</title>
-  <link rel="stylesheet" href="./styles.css?v=vertical-13">
+  <link rel="stylesheet" href="./styles.css?v=vertical-14">
 </head>
 <body>
   <main class="game-shell">
@@ -30,7 +30,7 @@
 
       <div class="hud">
         <div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Pierwsza misja: znajdź Sową Olę!</strong></div>
-        <div class="hud-actions"><button id="map-toggle" class="icon-button map-button" type="button" aria-label="Otwórz mapę świata">🗺️</button><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button><button id="fullscreen-toggle" class="icon-button fullscreen-button" type="button" aria-label="Otwórz pełny ekran">⛶</button></div>
+        <div class="hud-actions"><button id="map-toggle" class="icon-button map-button" type="button" aria-label="Otwórz mapę świata">🗺️</button><button id="album-toggle" class="icon-button album-button" type="button" aria-label="Otwórz album odkryć">📖</button><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button><button id="fullscreen-toggle" class="icon-button fullscreen-button" type="button" aria-label="Otwórz pełny ekran">⛶</button></div>
       </div>
       <button id="talk-button" class="talk-button" type="button" hidden>💬 POROZMAWIAJ (E)</button>
 <div class="touch-layer" id="touch-layer" aria-label="Sterowanie dotykowe">
@@ -53,6 +53,17 @@
           <div id="world-map-zones" class="world-map-zones"></div>
           <p id="map-detail" class="map-detail" aria-live="polite">Wybierz odkrytą wyspę, aby zobaczyć jej literę.</p>
           <button id="map-close" class="primary-button" type="button">Wróć do przygody</button>
+        </div>
+      </div>
+      <div id="album-dialog" class="quiz-panel album-panel" hidden role="dialog" aria-modal="true" aria-labelledby="album-title">
+        <div class="quiz-card album-card">
+          <div class="quiz-spark">📖✨</div>
+          <p class="eyebrow">KOLEKCJA ODKRYĆ LEO</p>
+          <h2 id="album-title">Album odkryć</h2>
+          <p id="album-progress" class="prompt">Poznane litery: 0/32</p>
+          <div id="album-grid" class="album-grid"></div>
+          <p id="album-detail" class="album-detail" aria-live="polite">Odkrywaj litery, aby zapełniać strony albumu.</p>
+          <button id="album-close" class="primary-button" type="button">Wróć do przygody</button>
         </div>
       </div>
       <div id="cat-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="cat-title"><div class="quiz-card"><div class="quiz-spark">🐱</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="cat-title">Kropka</h2><p id="cat-line" class="prompt">Miau! Razem zbieramy litery alfabetu!</p><button id="cat-listen" class="listen-button" type="button">🔊 Posłuchaj Kropki</button><button id="cat-quiz" class="primary-button" type="button">Dalej, na kolejną wyspę! 🐾</button><button id="cat-close" class="secondary-dialog-button" type="button">Do zobaczenia, Kropko</button></div></div>
@@ -106,6 +117,6 @@
     </section>
     <footer class="controls"><p>Na komputerze: ← → / A-D, spacja — skok; naciśnij ponownie w powietrzu, aby wykonać drugi skok. Przytrzymaj skok podczas opadania, by spadać wolniej. Q — tęczowy ogień (ogłusza strażników). Na telefonie: joystick, skok i przycisk ognia.</p></footer>
   </main>
-  <script src="./game.js?v=vertical-13" defer></script>
+  <script src="./game.js?v=vertical-14" defer></script>
 </body>
 </html>
