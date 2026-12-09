@@ -70,23 +70,26 @@
     { id: "leaf", x: 3260, label: "LEŚNA ŚCIEŻKA", color: "#82d68c" },
     { id: "moon", x: 5120, label: "GWIEZDNY SKRÓT", color: "#a9a2f5" }
   ];
+  // Each switch opens a clearly reachable staircase that climbs into the canopy.
+  // The first step sits close to ground level; every following step rises by 42px.
   const secretPlatforms = forestSwitches.flatMap((item, index) => {
-    const x = item.x + 70;
-    const baseY = [365, 345, 365][index];
+    const x = item.x + 34;
+    const baseY = [410, 404, 410][index];
     return [
-      { x, y: baseY, w: 105, h: 16 },
-      { x: x + 112, y: baseY - 38, w: 105, h: 16 },
-      { x: x + 224, y: baseY, w: 105, h: 16 }
+      { x, y: baseY, w: 138, h: 18 },
+      { x: x + 148, y: baseY - 42, w: 138, h: 18 },
+      { x: x + 296, y: baseY - 84, w: 138, h: 18 },
+      { x: x + 444, y: baseY - 126, w: 138, h: 18 }
     ];
   });
   // Four elevated island chains turn the long forest run into a vertical expedition.
   const skyIslandChains = [820, 2150, 3480, 4810].flatMap((startX, chain) => {
-    const baseY = [360, 340, 360, 340][chain];
+    const baseY = [390, 380, 390, 380][chain];
     return [
-      { x: startX, y: baseY, w: 132, h: 16 },
-      { x: startX + 142, y: baseY - 40, w: 132, h: 16 },
-      { x: startX + 284, y: baseY - 80, w: 132, h: 16 },
-      { x: startX + 426, y: baseY - 40, w: 132, h: 16 }
+      { x: startX, y: baseY, w: 142, h: 18 },
+      { x: startX + 152, y: baseY - 48, w: 142, h: 18 },
+      { x: startX + 304, y: baseY - 96, w: 142, h: 18 },
+      { x: startX + 456, y: baseY - 144, w: 142, h: 18 }
     ];
   });
   platforms.push(...skyIslandChains);
@@ -221,7 +224,7 @@
 
   function getSolidPlatforms() {
     const activeSecrets = secretPlatforms.filter((platform, index) =>
-      state.activatedSwitches.has(forestSwitches[Math.floor(index / 3)].id)
+      state.activatedSwitches.has(forestSwitches[Math.floor(index / 4)].id)
     );
     return platforms.concat(activeSecrets, state.rainbowPlatforms);
   }
@@ -462,8 +465,8 @@
   function drawSecretPlatforms() {
     for (const item of forestSwitches) {
       if (!state.activatedSwitches.has(item.id)) continue;
-      const start = forestSwitches.indexOf(item) * 3;
-      for (const platform of secretPlatforms.slice(start, start + 3)) {
+      const start = forestSwitches.indexOf(item) * 4;
+      for (const platform of secretPlatforms.slice(start, start + 4)) {
         const x = platform.x - state.camera;
         if (x + platform.w < 0 || x > W) continue;
         ctx.save();
@@ -700,7 +703,7 @@
     }
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
     // cameraY is a positive world-space offset: rising moves the scenery down on screen.
-    const targetCameraY = Math.max(0, Math.min(310, H * 0.58 - (player.y + player.h / 2)));
+    const targetCameraY = Math.max(0, Math.min(360, H * 0.58 - (player.y + player.h / 2)));
     state.cameraY += (targetCameraY - state.cameraY) * 0.14;
 
     collectLetters();
@@ -895,7 +898,7 @@
       } else if (state.checkpointX > 70) {
         state.player = createPlayer(state.checkpointX, state.checkpointY);
         state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
-        state.cameraY = Math.max(0, Math.min(310, H * 0.58 - (state.player.y + state.player.h / 2)));
+        state.cameraY = Math.max(0, Math.min(360, H * 0.58 - (state.player.y + state.player.h / 2)));
         ui.mission.textContent = "Witaj ponownie! Kontynuuj naukę alfabetu.";
       } else if (state.collected.size) {
         ui.mission.textContent = "Witaj ponownie! Poznane litery są zapisane.";
@@ -987,7 +990,7 @@
   function respawn() {
     state.player = createPlayer(state.checkpointX, state.checkpointY ?? GROUND - 48);
     state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
-    state.cameraY = Math.max(0, Math.min(245, H * 0.58 - (state.player.y + state.player.h / 2)));
+    state.cameraY = Math.max(0, Math.min(360, H * 0.58 - (state.player.y + state.player.h / 2)));
     state.held.left = false;
     state.held.right = false;
     state.jumpQueued = false;
