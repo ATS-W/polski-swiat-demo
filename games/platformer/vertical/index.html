@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
   <title>Smok Leo — Wspinaczka przez Wielki Las</title>
-  <link rel="stylesheet" href="./styles.css?v=vertical-07">
+  <link rel="stylesheet" href="./styles.css?v=vertical-08">
 </head>
 <body>
   <main class="game-shell">
     <header class="topbar">
       <a class="brand" href="../../.." aria-label="Polski Świat">🐉 <span>Polski Świat</span></a>
-      <div class="level-name"><strong>Wielki Las Alfabetu · Wersja pionowa</strong><small>Wspinaczka w górę przez 16 wysp · 32 polskie litery</small></div>
+      <div class="level-name"><strong>Wielki Las Alfabetu · Wersja pionowa</strong><small>Wspinaczka w górę przez 32 wyspy · 32 polskie litery</small></div>
       <a class="lessons-link" href="../prototype/index.html">Wersja stabilna</a>
       <div class="collect-counter" aria-live="polite">🔤 <span id="collected">0</span>/32</div>
     </header>
@@ -19,7 +19,7 @@
       <canvas id="game" width="960" height="540" aria-label="Smok Leo przemierza magiczny las"></canvas>
       <div class="hud">
         <div class="mission"><span>CEL WYPRAWY</span><strong id="mission">Pierwsza misja: znajdź Sową Olę!</strong></div>
-        <div class="hud-actions"><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button><button id="fullscreen-toggle" class="icon-button fullscreen-button" type="button" aria-label="Otwórz pełny ekran">⛶</button></div>
+        <div class="hud-actions"><button id="map-toggle" class="icon-button map-button" type="button" aria-label="Otwórz mapę świata">🗺️</button><button id="sound-toggle" class="icon-button" type="button" aria-label="Włącz lub wyłącz dźwięk">🔊</button><button id="fullscreen-toggle" class="icon-button fullscreen-button" type="button" aria-label="Otwórz pełny ekran">⛶</button></div>
       </div>
       <button id="talk-button" class="talk-button" type="button" hidden>💬 POROZMAWIAJ (E)</button>
 <div class="touch-layer" id="touch-layer" aria-label="Sterowanie dotykowe">
@@ -33,6 +33,17 @@
         </div>
       </div>
       <div id="owl-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="owl-title"><div class="quiz-card"><div class="quiz-spark">🦉</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="owl-title">Sowa Ola</h2><p id="owl-line" class="prompt">Witaj! Posłuchaj wskazówki.</p><button id="owl-listen" class="listen-button" type="button">🔊 Posłuchaj</button><button id="owl-close" class="primary-button" type="button">Dziękuję, Olu!</button></div></div>
+      <div id="map-dialog" class="quiz-panel world-map-panel" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+        <div class="quiz-card world-map-card">
+          <div class="quiz-spark">🗺️🐉</div>
+          <p class="eyebrow">WIELKA WYPRAWA LEO</p>
+          <h2 id="map-title">Mapa świata</h2>
+          <p id="map-progress" class="prompt">Poznane litery: 0/32</p>
+          <div id="world-map-zones" class="world-map-zones"></div>
+          <p id="map-detail" class="map-detail" aria-live="polite">Wybierz odkrytą wyspę, aby zobaczyć jej literę.</p>
+          <button id="map-close" class="primary-button" type="button">Wróć do przygody</button>
+        </div>
+      </div>
       <div id="cat-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="cat-title"><div class="quiz-card"><div class="quiz-spark">🐱</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="cat-title">Kropka</h2><p id="cat-line" class="prompt">Miau! Razem zbieramy litery alfabetu!</p><button id="cat-listen" class="listen-button" type="button">🔊 Posłuchaj Kropki</button><button id="cat-quiz" class="primary-button" type="button">Dziękuję! 🐾</button><button id="cat-close" class="secondary-dialog-button" type="button">Do zobaczenia</button></div></div>
       <div id="letter-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="letter-title">
         <div class="quiz-card letter-card">
@@ -84,6 +95,6 @@
     </section>
     <footer class="controls"><p>Na komputerze: ← → / A-D, spacja — skok; naciśnij ponownie w powietrzu, aby wykonać drugi skok. Przytrzymaj skok podczas opadania, by spadać wolniej. Q — tęczowy ogień (ogłusza czerwone smoki). Na telefonie: joystick, skok i przycisk ognia.</p></footer>
   </main>
-  <script src="./game.js?v=vertical-06" defer></script>
+  <script src="./game.js?v=vertical-08" defer></script>
 </body>
 </html>
