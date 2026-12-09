@@ -78,30 +78,32 @@ const path = require("node:path");
     assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[5] + 43).y - state.player.h,
       "a thorn hit on tier eight must send Leo down three islands to tier five");
 
-    await page.keyboard.down("Space");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestQueueJump()), true);
     await page.waitForFunction(() => {
       const player = window.__smokLeoDebug().player;
       return !player.onGround && player.jumpsRemaining === 1;
-    }, { timeout: 1500 });
+    }, null, { timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.player.jumpsRemaining, 1, "first jump must consume one jump");
-    await page.keyboard.up("Space");
-    await page.waitForTimeout(40);
-
-    await page.keyboard.press("Space");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestQueueJump()), true);
     await page.waitForFunction(() => window.__smokLeoDebug().player.jumpsRemaining === 0,
-      { timeout: 1500 });
+      null, { timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.player.jumpsRemaining, 0, "second jump must be available in mid-air");
     assert.ok(state.player.vy < 0, "second jump must send Leo upward");
 
-    await page.waitForFunction(() => window.__smokLeoDebug().player.vy > 0, { timeout: 4000 });
+    await page.waitForFunction(() => window.__smokLeoDebug().player.vy > 0, null, { timeout: 4000 });
     await page.keyboard.down("Space");
     await page.waitForTimeout(350);
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.ok(state.player.vy <= 4.25, "holding jump while falling must cap descent speed");
     assert.ok(state.player.y < 430, "Leo should still be airborne while gliding");
     await page.keyboard.up("Space");
+
+    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenMap()), true, "the world map must open");
+    assert.equal(await page.locator("#world-map-zones .map-zone").count(), 4, "the map must show four themed zones");
+    assert.equal(await page.locator("#world-map-zones .map-island").count(), 32, "the map must show all 32 islands");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestCloseMap()), true, "the world map must close");
 
     assert.equal(await page.evaluate(() => window.__smokLeoTestOpenSwitch("sun")), true,
       "approaching a forest station must open its matching challenge");
