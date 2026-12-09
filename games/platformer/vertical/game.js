@@ -509,7 +509,7 @@
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = particle.color;
-      ctx.shadowColor = "#b9ff91";
+      ctx.shadowColor = particle.glow || "#b9ff91";
       ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.arc(x, particle.y, particle.size * (0.45 + alpha * 0.55), 0, Math.PI * 2);
@@ -531,24 +531,33 @@
     }
   }
 
-  function createGlutekReward(enemy) {
-    const colors = ["#b8f078", "#7ee36f", "#e4ff9a", "#fff3a6"];
-    for (let i = 0; i < 22; i++) {
-      const angle = Math.PI * 2 * i / 22 + Math.random() * 0.22;
-      const speed = 1.1 + Math.random() * 2.2;
+  function createBurst(enemy, colors, count, glow) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.PI * 2 * i / count + Math.random() * 0.2;
+      const speed = 1.2 + Math.random() * 3.1;
       state.sparkles.push({
         x: enemy.x + Math.cos(angle) * 8,
         y: enemy.y + Math.sin(angle) * 7,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.7,
-        life: 34 + Math.random() * 16,
+        vy: Math.sin(angle) * speed - 0.65,
+        life: 28 + Math.random() * 22,
         maxLife: 50,
-        size: 2.5 + Math.random() * 2.5,
-        color: colors[i % colors.length]
+        size: 2.5 + Math.random() * 3.5,
+        color: colors[i % colors.length],
+        glow,
+        kind: glow === "#ff9b4a" ? "explosion" : "sparkle"
       });
     }
+  }
+
+  function createGlutekReward(enemy) {
+    createBurst(enemy, ["#b8f078", "#7ee36f", "#e4ff9a", "#fff3a6"], 22, "#b9ff91");
     state.leafTokens += 1;
     state.rewardText = { x: enemy.x, y: enemy.y - 30, life: 65 };
+  }
+
+  function createGuardianExplosion(enemy) {
+    createBurst(enemy, ["#ff674d", "#ff9b4a", "#ffd45c", "#fff2b0"], 30, "#ff9b4a");
   }
 
   function drawRedDragons() {
@@ -573,7 +582,7 @@
         ctx.fillStyle = "#294b36"; ctx.beginPath(); ctx.arc(-7, -2, 2, 0, Math.PI * 2); ctx.arc(9, -2, 2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#326e43"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(1, 5, 5, 0.15, Math.PI - 0.15); ctx.stroke();
         if (enemy.hits > 0) { ctx.fillStyle = "#fff4b8"; ctx.beginPath(); ctx.arc(-20, -18, 3, 0, Math.PI * 2); ctx.arc(21, -16, 2, 0, Math.PI * 2); ctx.fill(); }
-      } else {
+      } else if (enemy.type === "smok") {
         ctx.fillStyle = "#d94c4c"; ctx.beginPath(); ctx.ellipse(0, 0, 24, 19, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#f4a1a1"; ctx.beginPath(); ctx.ellipse(5, 8, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#b93445"; ctx.beginPath();
@@ -581,6 +590,22 @@
         ctx.moveTo(8,-13);ctx.lineTo(17,-28);ctx.lineTo(19,-10);ctx.fill();
         ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(10,-5,5,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#382d35";ctx.beginPath();ctx.arc(12,-5,2,0,Math.PI*2);ctx.fill();
+      } else if (enemy.type === "nietoperz") {
+        const flap = Math.sin(state.frame * 0.32 + enemy.id) * 8;
+        ctx.fillStyle = "#7066a8";
+        ctx.beginPath(); ctx.moveTo(-5,-2); ctx.quadraticCurveTo(-31,-25-flap,-30,8); ctx.quadraticCurveTo(-16,3,-5,8); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(5,-2); ctx.quadraticCurveTo(31,-25-flap,30,8); ctx.quadraticCurveTo(16,3,5,8); ctx.fill();
+        ctx.fillStyle = "#8c80c7"; ctx.beginPath(); ctx.ellipse(0,2,15,17,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-5,-2,4,0,Math.PI*2); ctx.arc(5,-2,4,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#342d50"; ctx.beginPath(); ctx.arc(-4,-1,1.8,0,Math.PI*2); ctx.arc(6,-1,1.8,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#f5b5c8"; ctx.beginPath(); ctx.moveTo(-8,-10); ctx.lineTo(-12,-24); ctx.lineTo(-1,-13); ctx.moveTo(8,-10); ctx.lineTo(12,-24); ctx.lineTo(1,-13); ctx.fill();
+      } else {
+        const buzz = Math.sin(state.frame * 0.4 + enemy.id) * 3;
+        ctx.fillStyle = "#fff3b0"; ctx.beginPath(); ctx.ellipse(-11,-13+buzz,8,12,-0.5,0,Math.PI*2); ctx.ellipse(11,-13-buzz,8,12,0.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#f2c447"; ctx.beginPath(); ctx.ellipse(0,2,18,16,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#503e27"; ctx.fillRect(-10,-8,5,20); ctx.fillRect(2,-11,5,23);
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-6,-2,4,0,Math.PI*2); ctx.arc(7,-2,4,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#352c24"; ctx.beginPath(); ctx.arc(-5,-1,1.7,0,Math.PI*2); ctx.arc(8,-1,1.7,0,Math.PI*2); ctx.fill();
       }
       if(enemy.stunned>0){ctx.fillStyle="#fff3a6";ctx.font="bold 17px system-ui";ctx.textAlign="center";ctx.fillText("✦",0,-31);}
       ctx.restore();
@@ -595,18 +620,24 @@
       if (enemy.stunned > 0) { enemy.stunned = Math.max(0, enemy.stunned - delta); continue; }
       const dx = player.x + player.w / 2 - enemy.x;
       const dy = player.y + player.h / 2 - enemy.y;
-      if (enemy.type === "glutek") {
-        // The first enemy is a gentle patrol challenge; it never lunges at the child.
-        enemy.lunge = 0;
-        enemy.x += enemy.direction * 0.9 * delta;
-        if (enemy.x < enemy.minX || enemy.x > enemy.maxX) enemy.direction *= -1;
-      } else if (Math.abs(dy) < 70 && Math.abs(dx) < 175) {
-        enemy.lunge = Math.min(1, enemy.lunge + 0.08 * delta);
+      // Every ground guardian, including Glutek, now notices Leo and approaches him.
+      if (Math.abs(dy) < 105 && Math.abs(dx) < 205) {
+        enemy.lunge = Math.min(1, enemy.lunge + 0.075 * delta);
         enemy.direction = dx < 0 ? -1 : 1;
-        enemy.x += enemy.direction * (1.2 + enemy.lunge * 2.2) * delta;
+        const speed = enemy.type === "glutek" ? 1.65 : 1.2;
+        enemy.x += enemy.direction * (speed + enemy.lunge * 2.1) * delta;
       } else {
-        enemy.lunge = 0; enemy.x += enemy.direction * 0.65 * delta;
+        enemy.lunge = Math.max(0, enemy.lunge - 0.08 * delta);
+        enemy.x += enemy.direction * (enemy.type === "glutek" ? 0.85 : 0.65) * delta;
         if (enemy.x < enemy.minX || enemy.x > enemy.maxX) enemy.direction *= -1;
+      }
+      if (enemy.type === "nietoperz") {
+        enemy.y = enemy.homeY + Math.sin(state.frame * 0.075 + enemy.id) * 18;
+        if (Math.abs(dx) < 190 && Math.abs(dy) < 145) enemy.y += Math.sign(dy) * 0.55 * delta;
+      } else if (enemy.type === "pszczola") {
+        enemy.y = enemy.homeY + Math.sin(state.frame * 0.14 + enemy.id) * 13;
+      } else {
+        enemy.y = enemy.homeY;
       }
       enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.x));
       const touching = player.x + player.w > enemy.x - 19 && player.x < enemy.x + 19 &&
@@ -824,6 +855,7 @@
         if (crossedEnemy && Math.abs(shot.y - enemy.y) < 43) {
           enemy.hits += 1;
           shot.life = 0;
+          createBurst(enemy, ["#fff2a6", "#ffd45c", "#ffffff"], 9, "#fff0a0");
           if (enemy.hits >= 2) {
             enemy.defeated = true;
             enemy.stunned = 0;
@@ -832,13 +864,17 @@
               playTone(1040);
               ui.mission.textContent = "Brawo! Glutek rozpłynął się w zielone iskierki. Liść odwagi +1! Droga wolna!";
             } else {
+              createGuardianExplosion(enemy);
               playTone(980);
-              ui.mission.textContent = "Dwa trafienia! Czerwony smok zniknął. Droga do litery wolna!";
+              ui.mission.textContent = "BUM! Strażnik zniknął w kolorowej chmurce! Droga do litery wolna!";
             }
           } else {
             enemy.stunned = 240;
             playTone(620);
-            ui.mission.textContent = enemy.type === "glutek" ? "Glutek jest oszołomiony! Jeszcze jedno trafienie i droga będzie wolna." : "Trafienie 1 z 2! Smok odpoczywa. Traf go jeszcze raz!";
+            const names = { smok: "Smok", nietoperz: "Nietoperz", pszczola: "Pszczółka" };
+            ui.mission.textContent = enemy.type === "glutek"
+              ? "Glutek jest oszołomiony! Jeszcze jedno trafienie i droga będzie wolna."
+              : "Trafienie 1 z 2! " + (names[enemy.type] || "Strażnik") + " odpoczywa. Traf go jeszcze raz!";
           }
           break;
         }
