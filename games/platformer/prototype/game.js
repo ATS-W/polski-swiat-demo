@@ -553,7 +553,7 @@
     if (player.y > H + 100) respawn();
     const hitThorns = state.owlMet && thornPatches.some(patch =>
       player.x + player.w > patch.x && player.x < patch.x + patch.w &&
-      player.y + player.h > GROUND - 25
+      player.y + player.h > GROUND - 25 && player.vy >= 0
     );
     if (hitThorns) {
       respawn();
