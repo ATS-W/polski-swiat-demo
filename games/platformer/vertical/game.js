@@ -9,12 +9,12 @@
   const GROUND = 456;
   const OWL_X = 250;
   const CAT_X = 400;
-  const STORAGE_KEY = "smokLeoVerticalClimbProgressV2";
+  const STORAGE_KEY = "smokLeoVerticalClimbProgressV3";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
-  const TOP_TIER_Y = -2750;
+  const TOP_TIER_Y = -3160;
   const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
   const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
-  const MAX_CAMERA_Y = 3100;
+  const MAX_CAMERA_Y = 3600;
   const wordTokens = [
     { id: "mama", x: 205, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
     { id: "tata", x: 295, y: GATE_PLATFORM_Y - 28, icon: "👨", label: "TATA" },
@@ -59,23 +59,20 @@
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
-  // Sixteen broad islands carry exactly two letters each.
-  const heightPattern = Array.from({ length: 16 }, (_, index) => 250 - index * 200);
+  // Thirty-two islands: one Polish letter is the main discovery on each island.
+  const heightPattern = Array.from({ length: 32 }, (_, index) => 250 - index * 110);
   const islandX = index => index % 2 === 0 ? 140 : 300;
   const islandWidth = 520;
-  const letters = alphabet.map((char, index) => {
-    const tier = Math.floor(index / 2);
-    const slot = index % 2;
-    return {
-      char,
-      x: islandX(tier) + (slot === 0 ? 150 : 370),
-      y: heightPattern[tier] - (slot === 0 ? 72 : 98),
-      tier
-    };
-  });
+  const letters = alphabet.map((char, tier) => ({
+    char,
+    x: islandX(tier) + 125,
+    y: heightPattern[tier] - 72,
+    tier,
+    zone: Math.floor(tier / 8)
+  }));
 
   // Red dragon guardians patrol selected islands and protect nearby letters.
-  const enemies = [1, 3, 5, 7, 9, 11, 13, 15].map((tier, index) => ({
+  const enemies = [2, 6, 10, 14, 18, 22, 26, 30].map((tier, index) => ({
     id: index, tier, x: islandX(tier) + 250, homeX: islandX(tier) + 250,
     y: heightPattern[tier] + 5, minX: islandX(tier) + 90,
     maxX: islandX(tier) + islandWidth - 90, direction: index % 2 ? -1 : 1,
@@ -85,12 +82,13 @@
   // The forest floor is the starting clearing. All progression after the owl is upward.
   const platforms = [{ x: 0, y: GROUND, w: WORLD, h: 100 }];
   const canopyIslands = heightPattern.map((y, index) => ({
-    x: islandX(index), y: y + 43, w: islandWidth, h: 26, island: true
+    x: islandX(index), y: y + 43, w: islandWidth, h: 26,
+    island: true, tier: index, zone: Math.floor(index / 8)
   }));
   platforms.push(...canopyIslands);
 
   // Hazards remain on selected islands; each can be avoided with a well-timed jump.
-  const thornPatches = [1, 2, 4, 5, 7, 8, 10].map((tier, index) => ({
+  const thornPatches = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28].map((tier, index) => ({
     x: islandX(tier) + (index % 2 ? 390 : 35),
     y: heightPattern[tier] + 43,
     w: 62,
@@ -99,9 +97,9 @@
 
   // Three letter-search stations are placed at increasing heights.
   const forestSwitches = [
-    { id: "sun", tier: 2, label: "WYSPA LITER", color: "#f6cf62" },
-    { id: "leaf", tier: 5, label: "LEŚNA WYSPA", color: "#82d68c" },
-    { id: "moon", tier: 8, label: "WYSPA ZNAKÓW", color: "#a9a2f5" }
+    { id: "sun", tier: 3, label: "WYSPA LITER", color: "#f6cf62" },
+    { id: "leaf", tier: 11, label: "LEŚNA WYSPA", color: "#82d68c" },
+    { id: "moon", tier: 19, label: "WYSPA ZNAKÓW", color: "#a9a2f5" }
   ].map(item => ({
     ...item,
     x: islandX(item.tier) + islandWidth / 2,
@@ -247,8 +245,11 @@
         ctx.lineTo(x + platform.w - 24, platform.y + 12);
         ctx.closePath();
         ctx.fill();
-        rounded(x, platform.y, platform.w, 18, 12, "#54a85e");
-        rounded(x + 8, platform.y + 7, platform.w - 16, 8, 6, "#83c96d");
+        const zone = Math.floor(platform.tier / 8);
+        const islandTops = ["#54a85e", "#d9a85b", "#6db9d7", "#7772b8"];
+        const islandHighlights = ["#83c96d", "#f0ca7a", "#9bdcf0", "#aaa2e6"];
+        rounded(x, platform.y, platform.w, 18, 12, islandTops[zone]);
+        rounded(x + 8, platform.y + 7, platform.w - 16, 8, 6, islandHighlights[zone]);
       } else {
         rounded(x, platform.y, platform.w, platform.h, 12,
           platform.h > 20 ? "#7a563b" : "#8a603e");
@@ -819,8 +820,8 @@
     if (!nearCat) checkQuizTrigger();
 
     if (player.y < TOP_TIER_Y + 120 &&
-        player.x + player.w / 2 > islandX(15) + 170 &&
-        player.x + player.w / 2 < islandX(15) + islandWidth &&
+        player.x + player.w / 2 > islandX(31) + 170 &&
+        player.x + player.w / 2 < islandX(31) + islandWidth &&
         state.collected.size === letters.length) {
       finish();
     }
@@ -1286,7 +1287,7 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.catLine.textContent = "Miau, Leo! Dotarłeś na samą górę! Zbierz wszystkie 32 litery i podejdź do magicznej bramy. Po drodze pamiętaj o trzech leśnych zagadkach.";
+    ui.catLine.textContent = "Miau, Leo! Dotarłeś na samą górę! Zbierz wszystkie 32 litery — każda czeka na własnej wyspie — i podejdź do magicznej bramy. Po drodze pamiętaj o trzech leśnych zagadkach.";
     ui.catQuiz.textContent = "Rozumiem, ruszam dalej! 🐾";
     ui.catDialog.hidden = false;
     speakPolish(ui.catLine.textContent, 0.8);
@@ -1635,7 +1636,10 @@
         collected: state.collected.size,
         tiers: [...heightPattern],
         letterCount: letters.length,
+        islandCount: canopyIslands.length,
+        zoneCount: 4,
         lettersPerTier: heightPattern.map((_, tier) => letters.filter(letter => letter.tier === tier).length),
+        letterZones: letters.map(letter => letter.zone),
         enemyCount: state.enemies.length,
         stunnedEnemies: state.enemies.filter(enemy => enemy.stunned > 0).length,
         defeatedEnemies: state.enemies.filter(enemy => enemy.defeated).length,
