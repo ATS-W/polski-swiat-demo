@@ -76,18 +76,21 @@ const path = require("node:path");
       "a thorn hit on tier eight must send Leo down three islands to tier five");
 
     await page.keyboard.down("Space");
-    await page.waitForTimeout(100);
+    await page.waitForFunction(() => {
+      const player = window.__smokLeoDebug().player;
+      return !player.onGround && player.jumpsRemaining === 1;
+    }, { timeout: 1500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.player.jumpsRemaining, 1, "first jump must consume one jump");
     await page.keyboard.up("Space");
-    await page.waitForTimeout(80);
+    await page.waitForTimeout(40);
 
-    await page.keyboard.down("Space");
-    await page.waitForTimeout(100);
+    await page.keyboard.press("Space");
+    await page.waitForFunction(() => window.__smokLeoDebug().player.jumpsRemaining === 0,
+      { timeout: 1500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.player.jumpsRemaining, 0, "second jump must be available in mid-air");
     assert.ok(state.player.vy < 0, "second jump must send Leo upward");
-    await page.keyboard.up("Space");
 
     await page.waitForFunction(() => window.__smokLeoDebug().player.vy > 0, { timeout: 4000 });
     await page.keyboard.down("Space");
