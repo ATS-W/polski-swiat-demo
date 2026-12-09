@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
   <title>Smok Leo — Wspinaczka przez Wielki Las</title>
-  <link rel="stylesheet" href="./styles.css?v=vertical-01">
+  <link rel="stylesheet" href="./styles.css?v=vertical-02">
 </head>
 <body>
   <main class="game-shell">
@@ -47,6 +47,17 @@
           <p id="letter-feedback" class="feedback" aria-live="polite"></p>
         </div>
       </div>
+      <div id="match-dialog" class="quiz-panel matching-panel" hidden role="dialog" aria-modal="true" aria-labelledby="match-title">
+        <div class="quiz-card matching-card">
+          <div class="quiz-spark">🧩🌿</div>
+          <p class="eyebrow">LEŚNA ZAGADKA</p>
+          <h2 id="match-title">Znajdź parę</h2>
+          <p id="match-prompt" class="prompt">Połącz literę z obrazkiem.</p>
+          <div id="match-cards" class="match-cards"></div>
+          <p id="match-feedback" class="feedback" aria-live="polite">Znajdź trzy pary!</p>
+          <button id="match-close" class="secondary-dialog-button" type="button">Wróć do gry</button>
+        </div>
+      </div>
       <div id="quiz" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="quiz-title">
         <div class="quiz-card">
           <div class="quiz-spark">✨</div>
@@ -73,6 +84,6 @@
     </section>
     <footer class="controls"><p>Na komputerze: ← → / A-D, spacja — skok; naciśnij ponownie w powietrzu, aby wykonać drugi skok. Przytrzymaj skok podczas opadania, by spadać wolniej. Q — tęczowy most. Na telefonie: joystick i przycisk skoku.</p></footer>
   </main>
-  <script src="./game.js?v=vertical-01" defer></script>
+  <script src="./game.js?v=vertical-02" defer></script>
 </body>
 </html>
