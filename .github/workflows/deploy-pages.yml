@@ -1,9 +1,10 @@
-name: Deploy Smok Leo demo to GitHub Pages
+name: Deploy Smok Leo demo and vertical climb to GitHub Pages
 
 on:
   push:
     branches:
       - main
+      - feature/smok-leo-vertical-climb
   workflow_dispatch:
 
 permissions:
