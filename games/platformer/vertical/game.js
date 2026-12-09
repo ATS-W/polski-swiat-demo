@@ -1406,7 +1406,7 @@
     ui.talk.hidden = true;
     ui.owlLine.textContent = state.owlMet
       ? "Miło cię znów widzieć, Leo! Wspinaj się wyżej, zbieraj brakujące litery i rozwiązuj zagadki na leśnych stacjach."
-      : "Cześć, Leo! Jestem sowa Ola. Witaj w Wielkim Lesie Alfabetu! Wspinaj się po wyspach, zbieraj świecące litery i omijaj kolczaste krzewy. Na trzech leśnych stacjach czekają dodatkowe zagadki.";
+      : "Witaj, Leo! Jestem Sowa Ola i pomogę ci poznać polski alfabet. Na każdej wyspie czeka litera. Podejdź do niej, posłuchaj jej brzmienia i wybierz właściwy obrazek. Uważaj na przeszkody, a gdy spotkasz strażnika, użyj tęczowego ognia. Powodzenia!";
     ui.owlDialog.hidden = false;
     speakOwl();
     ui.owlClose.focus();
@@ -1433,8 +1433,8 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.catLine.textContent = "Miau, Leo! Dotarłeś na samą górę! Zbierz wszystkie 32 litery — każda czeka na własnej wyspie — i podejdź do magicznej bramy. Po drodze pamiętaj o trzech leśnych zagadkach.";
-    ui.catQuiz.textContent = "Rozumiem, ruszam dalej! 🐾";
+    ui.catLine.textContent = "Miau, Leo! Udało ci się dotrzeć na moją wyspę! Jestem Kropka. Jeśli zgubisz drogę, wypatruj świecących liter i słuchaj podpowiedzi Sowy Oli. A teraz łap oddech — przed nami jeszcze wiele wysp!";
+    ui.catQuiz.textContent = "Dalej, na kolejną wyspę! 🐾";
     ui.catDialog.hidden = false;
     speakPolish(ui.catLine.textContent, 0.8);
     ui.catClose.focus();
@@ -1452,7 +1452,7 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     ui.catDialog.hidden = true;
     state.mode = "playing";
-    ui.mission.textContent = "Kropka podpowiedziała: zbierz 32 litery i podejdź do magicznej bramy!";
+    ui.mission.textContent = "Kropka kibicuje Leo! Ruszaj na kolejną wyspę po nową literę.";
   }
 
   const letterSearchChallenges = {
@@ -1715,9 +1715,6 @@
     try {
       if (!document.fullscreenElement) {
         await gameShell.requestFullscreen();
-        if (screen.orientation && screen.orientation.lock) {
-          try { await screen.orientation.lock("landscape"); } catch (_) {}
-        }
       } else {
         await document.exitFullscreen();
       }
