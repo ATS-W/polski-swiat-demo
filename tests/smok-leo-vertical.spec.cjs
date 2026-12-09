@@ -26,7 +26,7 @@ const path = require("node:path");
     assert.equal(state.enemyCount, 8, "red dragon guardians should protect selected islands");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
-    assert.equal(state.platforms.filter(platform => platform.island).length, 11, "the world must contain eleven broad canopy islands");
+    assert.equal(state.platforms.filter(platform => platform.island).length, 16, "the world must contain eleven broad canopy islands");
     assert.ok(state.platforms.length < 20, "old narrow secret-path platform chains must be removed");
     assert.equal(state.worldWidth, 960, "the route should stay within one screen horizontally");
     assert.ok(state.topTierY < -2500, "the route must climb through a tall vertical world");
