@@ -106,9 +106,6 @@
     try {
       if (!document.fullscreenElement) {
         await gameShell.requestFullscreen();
-        if (screen.orientation && screen.orientation.lock) {
-          try { await screen.orientation.lock("landscape"); } catch (_) {}
-        }
       } else {
         await document.exitFullscreen();
       }
