@@ -1030,16 +1030,60 @@
     }
   }
 
+  // Local SVG pictograms avoid missing or inconsistent emoji fonts on Android devices.
   const letterLessons = {
-    "A": ["AUTO", "🚗"], "Ą": ["WĄŻ", "🐍"], "B": ["BUT", "👢"], "C": ["CYTRYNA", "🍋"],
-    "Ć": ["ĆMA", "🦋"], "D": ["DOM", "🏠"], "E": ["EKRAN", "🖥️"], "Ę": ["GĘŚ", "🪿"],
-    "F": ["FOKA", "🦭"], "G": ["GŁOWA", "🙂"], "H": ["HAMAK", "🛏️"], "I": ["IGŁA", "🪡"],
-    "J": ["JABŁKO", "🍎"], "K": ["KOT", "🐱"], "L": ["LALKA", "🪆"], "Ł": ["ŁÓDŹ", "🛶"],
-    "M": ["MAMA", "👩"], "N": ["NOS", "👃"], "Ń": ["KOŃ", "🐴"], "O": ["OKO", "👁️"],
-    "Ó": ["ÓSEMKA", "8️⃣"], "P": ["PIŁKA", "⚽"], "R": ["RYBA", "🐟"], "S": ["SOK", "🧃"],
-    "Ś": ["ŚLIMAK", "🐌"], "T": ["TATA", "👨"], "U": ["UL", "🐝"], "W": ["WODA", "💧"],
-    "Y": ["YETI", "🏔️"], "Z": ["ZEBRA", "🦓"], "Ź": ["ŹREBAK", "🐎"], "Ż": ["ŻABA", "🐸"]
+    "A": ["AUTO", "car"], "Ą": ["WĄŻ", "snake"], "B": ["BUT", "boot"], "C": ["CYTRYNA", "lemon"],
+    "Ć": ["ĆMA", "moth"], "D": ["DOM", "house"], "E": ["EKRAN", "screen"], "Ę": ["GĘŚ", "goose"],
+    "F": ["FOKA", "seal"], "G": ["GŁOWA", "head"], "H": ["HAMAK", "hammock"], "I": ["IGŁA", "needle"],
+    "J": ["JABŁKO", "apple"], "K": ["KOT", "cat"], "L": ["LALKA", "doll"], "Ł": ["ŁÓDŹ", "boat"],
+    "M": ["MAMA", "person"], "N": ["NOS", "nose"], "Ń": ["KOŃ", "horse"], "O": ["OKO", "eye"],
+    "Ó": ["ÓSEMKA", "eight"], "P": ["PIŁKA", "ball"], "R": ["RYBA", "fish"], "S": ["SOK", "juice"],
+    "Ś": ["ŚLIMAK", "snail"], "T": ["TATA", "person"], "U": ["UL", "hive"], "W": ["WODA", "drop"],
+    "Y": ["YETI", "mountain"], "Z": ["ZEBRA", "zebra"], "Ź": ["ŹREBAK", "horse"], "Ż": ["ŻABA", "frog"]
   };
+
+  const iconShapes = {
+    car: '<path d="M10 37h44l-4-13a5 5 0 0 0-5-4H21a5 5 0 0 0-5 4z" fill="#f3a83b"/><path d="M7 36h50v12H7z" fill="#e36b48"/><circle cx="19" cy="49" r="6" fill="#344b55"/><circle cx="46" cy="49" r="6" fill="#344b55"/><path d="M22 23h18l7 11H17z" fill="#bce8ee"/>',
+    snake: '<path d="M12 43c0-15 17-22 28-12s-2 17 6 19 10-3 7-8" fill="none" stroke="#55a86a" stroke-width="10" stroke-linecap="round"/><circle cx="13" cy="42" r="7" fill="#79c96f"/><circle cx="15" cy="40" r="1.5" fill="#173c36"/><path d="M8 47l-5 5" stroke="#e56d72" stroke-width="3" stroke-linecap="round"/>',
+    boot: '<path d="M21 12h17v24l7 7h10v9H9v-8l9-5z" fill="#c47a43" stroke="#8a4f32" stroke-width="3" stroke-linejoin="round"/><path d="M21 19h17M21 26h17" stroke="#f4d19a" stroke-width="3"/>',
+    lemon: '<path d="M12 33c8-20 31-27 42-7-5 20-30 30-42 7z" fill="#f4d64e" stroke="#c5a62c" stroke-width="3"/><path d="M33 12q8-10 17-4-5 10-17 4z" fill="#5aab62"/>',
+    moth: '<path d="M31 31C12 5 3 21 15 43c7 12 15 5 16-12zm2 0C52 5 61 21 49 43c-7 12-15 5-16-12z" fill="#b98be0" stroke="#7952a6" stroke-width="3"/><path d="M32 21v29" stroke="#76508d" stroke-width="5" stroke-linecap="round"/>',
+    house: '<path d="M7 30 32 9l25 21v26H7z" fill="#e6a45e" stroke="#98613e" stroke-width="3"/><path d="M3 31 32 6l29 25" fill="none" stroke="#b65d48" stroke-width="6"/><path d="M26 39h13v17H26z" fill="#6c9dba"/>',
+    screen: '<rect x="8" y="10" width="48" height="35" rx="5" fill="#6ab6cb" stroke="#416d83" stroke-width="4"/><path d="M32 45v9m-12 0h24" stroke="#657b84" stroke-width="4" stroke-linecap="round"/>',
+    goose: '<path d="M11 45c0-12 12-19 27-15 13 3 14 15 4 20H18z" fill="#f3f0d8" stroke="#9caa9e" stroke-width="3"/><path d="M34 34c-5-11 0-23 10-22 8 1 7 11 1 16l-3 8" fill="#f3f0d8" stroke="#9caa9e" stroke-width="4"/><path d="m43 12 13 4-13 4z" fill="#e68a48"/>',
+    seal: '<ellipse cx="31" cy="37" rx="23" ry="13" fill="#9db9c4"/><circle cx="48" cy="28" r="10" fill="#b6cbd1"/><path d="m18 43-8 12 20-5m13-3 10 10-20-4" fill="#829eaa"/><circle cx="51" cy="26" r="2" fill="#263d4a"/>',
+    head: '<circle cx="32" cy="31" r="21" fill="#efc49a" stroke="#bd8b69" stroke-width="3"/><path d="M13 25q3-20 21-18 17 0 19 19-9-9-18-8-12 0-22 7" fill="#76513e"/><circle cx="24" cy="32" r="2.5" fill="#33434a"/><circle cx="40" cy="32" r="2.5" fill="#33434a"/><path d="M27 42q5 5 10 0" fill="none" stroke="#a75e57" stroke-width="2"/>',
+    hammock: '<path d="M8 12v40M56 12v40" stroke="#8a6547" stroke-width="4"/><path d="M9 19q22 36 46 0" fill="none" stroke="#d58a59" stroke-width="6"/>',
+    needle: '<path d="M13 49 48 14" stroke="#93a9b5" stroke-width="5" stroke-linecap="round"/><path d="m45 10 8-5-4 9" fill="none" stroke="#587b91" stroke-width="3"/><circle cx="13" cy="49" r="4" fill="#e2b65d"/>',
+    apple: '<path d="M32 20c-18-12-29 5-21 25 8 20 20 12 21 10 2 2 15 10 22-10 8-20-4-37-22-25z" fill="#e45f55" stroke="#a83e45" stroke-width="3"/><path d="M32 20q-1-12 8-15" stroke="#6b8c43" stroke-width="4" fill="none"/><path d="M37 10q11-8 16 0-8 8-16 0z" fill="#69ad62"/>',
+    cat: '<path d="m14 25 2-15 14 10 18-10 2 16" fill="#a8aeb5" stroke="#626d78" stroke-width="3"/><circle cx="32" cy="35" r="22" fill="#d9dde0" stroke="#7b858d" stroke-width="3"/><circle cx="24" cy="34" r="2.5" fill="#34434a"/><circle cx="40" cy="34" r="2.5" fill="#34434a"/><path d="m29 42 3 3 3-3" fill="#e48c9a"/>',
+    doll: '<circle cx="32" cy="17" r="10" fill="#e8b58c"/><path d="M22 28h20l8 27H14z" fill="#c47bb0" stroke="#88527e" stroke-width="3"/><path d="M22 31 9 44m33-13 13 13" stroke="#e8b58c" stroke-width="5" stroke-linecap="round"/>',
+    boat: '<path d="M8 43h48L46 55H19z" fill="#a96c42" stroke="#70482e" stroke-width="3"/><path d="M31 8v34" stroke="#805b40" stroke-width="3"/><path d="M28 12 10 37h18z" fill="#f4e4ae"/><path d="M34 17 51 37H34z" fill="#e37c63"/>',
+    person: '<circle cx="32" cy="15" r="10" fill="#e9b88e"/><path d="M17 56V37q0-12 15-12t15 12v19z" fill="#6aa7c5"/><path d="M22 36 9 49m33-13 13 13" stroke="#e9b88e" stroke-width="6" stroke-linecap="round"/>',
+    nose: '<path d="M28 8q-2 19-13 34-4 9 8 11h20q12-3 3-13Q35 24 36 8z" fill="#e7ad91" stroke="#b87c69" stroke-width="3"/><path d="M24 45q8 6 16 0" fill="none" stroke="#bd7e72" stroke-width="2"/>',
+    horse: '<path d="M16 53 12 22 27 9l18 7 7 16-10 4-2 17h-9l-3-15-5 15z" fill="#b98254" stroke="#815438" stroke-width="3"/><path d="m15 22-7-9 13 3m25 5 9-7-3 15" fill="#815438"/><circle cx="40" cy="27" r="2.5" fill="#2c3b3d"/>',
+    eye: '<path d="M5 32q27-30 54 0Q32 62 5 32z" fill="#fff" stroke="#6a9ba1" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="#69aeb6"/><circle cx="32" cy="32" r="6" fill="#263c48"/>',
+    eight: '<text x="32" y="49" text-anchor="middle" font-size="48" font-weight="900" fill="#6c83c5">8</text>',
+    ball: '<circle cx="32" cy="32" r="25" fill="#f0f3f2" stroke="#5d899b" stroke-width="3"/><path d="M8 25q24 15 48 0M22 9q18 22 0 46m20-46q-18 22 0 46" fill="none" stroke="#e46d63" stroke-width="3"/>',
+    fish: '<path d="M8 32q22-25 43 0-21 25-43 0z" fill="#6db9d3" stroke="#4387a2" stroke-width="3"/><path d="m49 32 12-12v24z" fill="#edaa59"/><circle cx="20" cy="29" r="3" fill="#243f4b"/>',
+    juice: '<path d="M16 16h32l-4 40H20z" fill="#e9a74e" stroke="#b87636" stroke-width="3"/><path d="M21 33h22l-2 19H23z" fill="#ed6f53"/><path d="m37 16 9-11" stroke="#6c9a73" stroke-width="3"/>',
+    snail: '<path d="M9 48h45q-4-15-20-15H18z" fill="#e8c68a"/><circle cx="29" cy="32" r="15" fill="#c88a59" stroke="#8d5d40" stroke-width="3"/><path d="M29 22q12 9 0 19-9-4-4-12 4-5 4-7z" fill="none" stroke="#f1d29a" stroke-width="3"/><path d="M47 31V16m8 15V16" stroke="#8baf75" stroke-width="3"/><circle cx="47" cy="14" r="3" fill="#344a43"/><circle cx="55" cy="14" r="3" fill="#344a43"/>',
+    hive: '<path d="M32 7 51 18v27L32 57 13 45V18z" fill="#e9bd50" stroke="#ae8437" stroke-width="3"/><path d="M19 23h26M19 32h26M19 41h26" stroke="#fff0b0" stroke-width="3"/>',
+    drop: '<path d="M32 5Q8 34 14 45a19 19 0 0 0 36 0Q56 34 32 5z" fill="#69c5df" stroke="#398ba9" stroke-width="3"/><path d="M23 43q2 8 10 9" fill="none" stroke="#e4fbff" stroke-width="4" stroke-linecap="round"/>',
+    mountain: '<path d="m5 54 19-33 10 15 9-24 16 42z" fill="#8bb6a0" stroke="#527c70" stroke-width="3"/><path d="m36 24 7-12 8 14-7-3-4 5z" fill="#fff"/>',
+    zebra: '<path d="M16 53 12 22 27 9l18 7 7 16-10 4-2 17h-9l-3-15-5 15z" fill="#f4f1df" stroke="#59656a" stroke-width="3"/><path d="m18 22 9 8m-3-16 8 9m9-3 6 9m-17 8 7 7" stroke="#333f43" stroke-width="4"/><circle cx="40" cy="27" r="2.5" fill="#263c43"/>',
+    frog: '<ellipse cx="32" cy="39" rx="23" ry="15" fill="#72bd68" stroke="#438b4d" stroke-width="3"/><circle cx="19" cy="22" r="9" fill="#8bd879"/><circle cx="45" cy="22" r="9" fill="#8bd879"/><circle cx="19" cy="22" r="3" fill="#243f38"/><circle cx="45" cy="22" r="3" fill="#243f38"/><path d="M23 42q9 8 18 0" fill="none" stroke="#315f3b" stroke-width="3"/>'
+  };
+
+  function createLetterIcon(key, label) {
+    const icon = document.createElement("span");
+    icon.className = "letter-pictogram";
+    icon.setAttribute("role", "img");
+    icon.setAttribute("aria-label", label || "Ilustracja");
+    icon.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="#fff1c8"/>' +
+      (iconShapes[key] || iconShapes.head) + '</svg>';
+    return icon;
+  }
 
   function collectLetters() {
     if (!state.owlMet || state.mode !== "playing" || state.activeLetter) return;
@@ -1069,7 +1113,7 @@
     state.player.vy = 0;
     const [word, icon] = letterLessons[letter.char];
     ui.letterSymbol.textContent = letter.char;
-    ui.letterExample.textContent = icon + "  " + word;
+    ui.letterExample.replaceChildren(createLetterIcon(icon, word), document.createTextNode(word));
     ui.letterPrompt.textContent = "Posłuchaj, powiedz razem z Leo i znajdź taką samą literę.";
     ui.letterFeedback.textContent = "";
     ui.letterAnswers.replaceChildren();
@@ -1096,7 +1140,15 @@
       button.className = "answer letter-answer";
       button.type = "button";
       button.dataset.answer = choice.value;
-      button.textContent = choice.label;
+      if (state.lessonType === 1) {
+        const [choiceWord, choiceIcon] = letterLessons[choice.value];
+        button.append(createLetterIcon(choiceIcon, choiceWord));
+        const label = document.createElement("span");
+        label.textContent = choiceWord;
+        button.append(label);
+      } else {
+        button.textContent = choice.label;
+      }
       button.setAttribute("aria-label", state.lessonType === 1
         ? choice.label : "Wybierz " + choice.label);
       button.addEventListener("click", () => answerLetter(choice.value, button));
@@ -1879,12 +1931,14 @@
     }
     ui.mapDetail.textContent = "Wybierz odkrytą wyspę, aby usłyszeć jej literę.";
     ui.mapDialog.hidden = false;
+    ui.mapClose.focus();
   }
 
   function closeWorldMap() {
     if (state.mode !== "map") return;
     ui.mapDialog.hidden = true;
     state.mode = "playing";
+    ui.mapToggle.focus();
   }
 
   function openDiscoveryAlbum() {
@@ -1904,8 +1958,10 @@
         : "Litera " + letter + ", jeszcze nieodkryta");
       const symbol = document.createElement("strong");
       symbol.textContent = known ? letter : "·";
-      const picture = document.createElement("span");
-      picture.textContent = known ? icon : "🔒";
+      const picture = known
+        ? createLetterIcon(icon, word)
+        : document.createElement("span");
+      if (!known) picture.textContent = "DO ODKRYCIA";
       const caption = document.createElement("small");
       caption.textContent = known ? word : "DO ODKRYCIA";
       button.append(symbol, picture, caption);
@@ -1973,6 +2029,7 @@
         mode: state.mode,
         owlMet: state.owlMet,
         lessonType: state.lessonType,
+        iconCount: document.querySelectorAll(".letter-pictogram svg").length,
         livingWorldDecor: true,
         player: { ...state.player },
         cameraY: state.cameraY,
