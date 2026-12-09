@@ -241,10 +241,18 @@ const path = require("node:path");
     assert.ok(Math.abs(stageSize - 0.8) < 0.04,
       "level 2 must display as a tall vertical game viewport");
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
-    assert.equal(verticalState.platformCount, 5, "level 2 must have a ground platform and four ascending islands");
+    assert.equal(verticalState.platformCount, 9, "level 2 must have a ground platform and eight ascending islands");
+    assert.equal(verticalState.cardCount, 8, "level 2 must contain eight picture-and-syllable learning cards");
+    assert.equal(verticalState.enemyCount, 4, "four new friendly guardians should patrol level 2");
+    assert.deepEqual(verticalState.controls, { joystick: true, jump: true, fire: true },
+      "level 2 must use the same joystick, jump and rainbow controls as level 1");
     assert.deepEqual([verticalState.player.w, verticalState.player.h], [42, 48], "Leo must keep the same gameplay proportions as level 1");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
       "the first picture-and-syllable challenge must open");
+    assert.equal(await levelTwoPage.locator("#rainbow-button").count(), 1,
+      "the first-level rainbow action button must be present in level 2");
+    assert.equal(await levelTwoPage.locator("#jump-zone").count(), 1,
+      "the first-level jump and slow-fall touch zone must be present in level 2");
     assert.equal(await levelTwoPage.locator("#answers .answer").count(), 2,
       "both picture-choice cards must be rendered");
     assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
