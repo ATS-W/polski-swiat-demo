@@ -66,6 +66,28 @@ const path = require("node:path");
     await page.locator("#owl-close").click();
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.owlMet, true, "the first Owl Ola encounter must unlock the alphabet");
+    assert.equal(state.livingWorldDecor, true, "the forest must include animated ambient life");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenAlbum()), true,
+      "the discovery album must open from the HUD");
+    assert.equal(await page.locator("#album-grid .album-entry").count(), 32,
+      "the album must contain one entry for every Polish letter");
+    assert.equal(await page.locator("#album-grid .album-entry.known").count(), 0,
+      "undiscovered letters must not appear as completed album entries");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestCloseAlbum()), true);
+    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("A")), true);
+    assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 0,
+      "the first letter lesson must use listening and letter recognition");
+    await page.evaluate(() => window.__smokLeoTestCloseLetter());
+    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("Ą")), true);
+    assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 1,
+      "the second lesson must use picture recognition");
+    assert.equal(await page.locator("#letter-answers button").count(), 3);
+    await page.evaluate(() => window.__smokLeoTestCloseLetter());
+    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("B")), true);
+    assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 2,
+      "the third lesson must use prepared syllable choices instead of text input");
+    assert.equal(await page.locator("#letter-answers button").count(), 3);
+    await page.evaluate(() => window.__smokLeoTestCloseLetter());
 
     await page.keyboard.press("q");
     await page.waitForFunction(() => window.__smokLeoDebug().fireballCount > 0, { timeout: 1500 });
