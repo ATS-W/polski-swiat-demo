@@ -87,3 +87,5 @@ const path = require("node:path");
   console.error(error);
   process.exitCode = 1;
 });
+
+// CI runner: Ubuntu 24.04 with Chromium.
