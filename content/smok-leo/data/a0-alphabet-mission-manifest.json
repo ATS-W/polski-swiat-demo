@@ -1386,7 +1386,7 @@
     },
     {
       "option_id": "opt-letter-e",
-      "label_pl": null,
+      "label_pl": "E",
       "status": "planned",
       "visual_pl": "🔤"
     },
@@ -1397,7 +1397,7 @@
     },
     {
       "option_id": "opt-letter-i",
-      "label_pl": null,
+      "label_pl": "I",
       "status": "planned",
       "visual_pl": "🔤"
     },
@@ -1419,7 +1419,7 @@
     },
     {
       "option_id": "opt-letter-u",
-      "label_pl": null,
+      "label_pl": "U",
       "status": "planned",
       "visual_pl": "🔤"
     },
@@ -1430,7 +1430,7 @@
     },
     {
       "option_id": "opt-letter-y",
-      "label_pl": null,
+      "label_pl": "Y",
       "status": "planned",
       "visual_pl": "🔤"
     },
@@ -1555,13 +1555,13 @@
     },
     {
       "option_id": "opt-letter-m",
-      "label_pl": null,
+      "label_pl": "M",
       "status": "planned",
       "visual_pl": "🔤"
     },
     {
       "option_id": "opt-letter-t",
-      "label_pl": null,
+      "label_pl": "T",
       "status": "planned",
       "visual_pl": "🔤"
     },
