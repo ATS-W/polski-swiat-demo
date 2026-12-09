@@ -5,21 +5,21 @@
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const WORLD = 6900;
+  const WORLD = 960;
   const GROUND = 456;
   const OWL_X = 250;
-  const CAT_X = 6150;
+  const CAT_X = 400;
   const STORAGE_KEY = "smokLeoVerticalProgressV1";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
-  const TOP_TIER_Y = -310;
+  const TOP_TIER_Y = -1750;
   const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
   const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
-  const MAX_CAMERA_Y = 660;
+  const MAX_CAMERA_Y = 2100;
   const wordTokens = [
-    { id: "mama", x: 6500, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
-    { id: "tata", x: 6590, y: GATE_PLATFORM_Y - 28, icon: "👨", label: "TATA" },
-    { id: "las", x: 6680, y: GATE_PLATFORM_Y - 28, icon: "🌲", label: "LAS" },
-    { id: "sok", x: 6770, y: GATE_PLATFORM_Y - 28, icon: "🧃", label: "SOK" }
+    { id: "mama", x: 205, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
+    { id: "tata", x: 295, y: GATE_PLATFORM_Y - 28, icon: "👨", label: "TATA" },
+    { id: "las", x: 385, y: GATE_PLATFORM_Y - 28, icon: "🌲", label: "LAS" },
+    { id: "sok", x: 475, y: GATE_PLATFORM_Y - 28, icon: "🧃", label: "SOK" }
   ];
 
   const ui = {
@@ -59,40 +59,46 @@
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
-  // Eleven ascending canopy tiers: three letters per tier, with a final two-letter summit.
-  const heightPattern = [390, 320, 250, 180, 110, 40, -30, -100, -170, -240, TOP_TIER_Y];
-  // Letters float above each island at staggered heights. A child must jump to reach
-  // them, while the double jump keeps every letter comfortably reachable.
+  // Eleven broad islands are stacked from the forest floor to the summit.
+  // Their small alternating horizontal offsets keep the route climbable on a phone.
+  const heightPattern = Array.from({ length: 11 }, (_, index) => 250 - index * 200);
+  const islandX = index => index % 2 === 0 ? 140 : 300;
+  const islandWidth = 520;
+  // Three letters float at staggered heights above each island; the final island has two.
   const letterJumpOffsets = [68, 90, 82];
-  const letters = alphabet.map((char, index) => ({
-    char,
-    x: 500 + index * 190,
-    y: heightPattern[Math.floor(index / 3)] - letterJumpOffsets[index % 3]
-  }));
-  const platformTopAtX = x => {
-    const index = Math.max(0, Math.min(letters.length - 1, Math.round((x - 500) / 190)));
-    return letters[index].y + 43;
-  };
+  const letters = alphabet.map((char, index) => {
+    const tier = Math.floor(index / 3);
+    return {
+      char,
+      x: islandX(tier) + 85 + (index % 3) * 175,
+      y: heightPattern[tier] - letterJumpOffsets[index % 3]
+    };
+  });
 
-  // The forest floor is only the starting clearing; the rest of the route must be climbed.
-  const platforms = [{ x: 0, y: GROUND, w: 620, h: 100 }];
-  // Friendly platforming challenge: thorn patches can be crossed with a well-timed jump.
-  const thornPatches = [900, 1700, 2600, 3500, 4400, 5300, 5950].map((x, i) => ({
-    x, y: platformTopAtX(x), w: i % 2 ? 76 : 92
-  }));
-  // Three exploration stations now teach letter recognition; no hidden bridges are unlocked.
-  const forestSwitches = [
-    { id: "sun", x: 1380, label: "WYSPA LITER", color: "#f6cf62" },
-    { id: "leaf", x: 3260, label: "LEŚNA WYSPA", color: "#82d68c" },
-    { id: "moon", x: 5120, label: "WYSPA ZNAKÓW", color: "#a9a2f5" }
-  ].map(item => ({ ...item, platformY: platformTopAtX(item.x) }));
-  // Eleven broad, separated canopy islands replace the narrow hidden-path chain.
+  // The forest floor is the starting clearing. All progression after the owl is upward.
+  const platforms = [{ x: 0, y: GROUND, w: WORLD, h: 100 }];
   const canopyIslands = heightPattern.map((y, index) => ({
-    x: 400 + index * 570, y: y + 43, w: 520, h: 26, island: true
+    x: islandX(index), y: y + 43, w: islandWidth, h: 26, island: true
   }));
   platforms.push(...canopyIslands);
-  // Final canopy deck carries the vocabulary tokens and the exit gate.
-  platforms.push({ x: 6430, y: GATE_PLATFORM_Y, w: WORLD - 6430, h: 18 });
+
+  // Hazards remain on selected islands; each can be avoided with a well-timed jump.
+  const thornPatches = [1, 2, 4, 5, 7, 8, 10].map((tier, index) => ({
+    x: islandX(tier) + (index % 2 ? 390 : 35),
+    y: heightPattern[tier] + 43,
+    w: 62
+  }));
+
+  // Three letter-search stations are placed at increasing heights.
+  const forestSwitches = [
+    { id: "sun", tier: 2, label: "WYSPA LITER", color: "#f6cf62" },
+    { id: "leaf", tier: 5, label: "LEŚNA WYSPA", color: "#82d68c" },
+    { id: "moon", tier: 8, label: "WYSPA ZNAKÓW", color: "#a9a2f5" }
+  ].map(item => ({
+    ...item,
+    x: islandX(item.tier) + islandWidth / 2,
+    platformY: heightPattern[item.tier] + 43
+  }));
 
   const quizzes = [
     {
@@ -599,7 +605,7 @@
   }
 
   function drawGate() {
-    const x = WORLD - 95 - state.camera;
+    const x = islandX(10) + islandWidth - 80 - state.camera;
     if (x < -50 || x > W + 50) return;
     ctx.fillStyle = "#d9a64e";
     ctx.fillRect(x, GATE_PLATFORM_Y - 112, 58, 112);
@@ -714,7 +720,10 @@
     // Kropka's conversation must be available before the K-question starts.
     if (!nearCat) checkQuizTrigger();
 
-    if (player.x > WORLD - 145 && state.collected.size === letters.length) {
+    if (player.y < TOP_TIER_Y + 120 &&
+        player.x + player.w / 2 > islandX(10) + 170 &&
+        player.x + player.w / 2 < islandX(10) + islandWidth &&
+        state.collected.size === letters.length) {
       finish();
     }
   }
@@ -883,7 +892,9 @@
       state.checkpointX = Number.isFinite(checkpoint)
         ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70;
       const savedY = Number(saved.checkpointY);
-      state.checkpointY = Number.isFinite(savedY) ? Math.max(80, Math.min(GROUND - 48, savedY)) : GROUND - 48;
+      state.checkpointY = Number.isFinite(savedY)
+        ? Math.max(TOP_TIER_Y - 100, Math.min(GROUND - 48, savedY))
+        : GROUND - 48;
       if (!state.owlMet) {
         state.player = createPlayer(70, GROUND - 48);
         state.checkpointX = 70;
@@ -1489,6 +1500,9 @@
         collected: state.collected.size,
         tiers: [...new Set(letters.map(letter => letter.y))],
         letterCount: letters.length,
+        worldWidth: WORLD,
+        topTierY: TOP_TIER_Y,
+        islandXs: canopyIslands.map(platform => platform.x),
         platforms: platforms.map(platform => ({ ...platform })),
         switches: [...state.activatedSwitches]
       })
@@ -1499,7 +1513,7 @@
       state.player.x = item.x - state.player.w / 2;
       state.player.y = item.platformY - state.player.h;
       state.player.onGround = true;
-      state.camera = Math.max(0, Math.min(WORLD - W, item.x - W / 2));
+      state.camera = 0;
       state.cameraY = Math.max(-MAX_CAMERA_Y, Math.min(0,
         state.player.y + state.player.h / 2 - H * 0.58));
       return activateNearbySwitch();
