@@ -7,7 +7,9 @@ Oddzielny prototyp oparty na sprawdzonych mechanikach gry bazowej. Oryginalny `g
 - Podwójny skok: dwa skoki przed kolejnym lądowaniem.
 - Kontrolowane opadanie: przytrzymanie przycisku skoku podczas spadania zmniejsza prędkość opadania.
 - Osobny zapis `smokLeoVerticalProgressV1`, niezależny od postępu wersji stabilnej.
-- Zachowane dialogi Sowy Oli i Kropki, nauka 32 liter, zbieranie słów, przełączniki, tajne platformy, tęczowy most i punkty kontrolne.
+- Zachowane dialogi Sowy Oli i Kropki, nauka 32 liter, zbieranie słów, tęczowy most i punkty kontrolne.
+- Trzy leśne stacje zamiast pustych przełączników: w każdej trzeba połączyć trzy polskie litery z właściwymi obrazkami. Po ukończeniu otwiera się tajna ścieżka.
+- Zagadki działają na dotyku i myszce; błędna para nie blokuje postępu, można próbować ponownie.
 
 ## Kontrola jakości
 - GitHub Actions uruchamia testy Chromium na komputerze i w widoku mobilnym.
