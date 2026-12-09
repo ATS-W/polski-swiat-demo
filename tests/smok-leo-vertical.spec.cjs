@@ -53,16 +53,24 @@ const path = require("node:path");
     await page.waitForFunction(() => window.__smokLeoDebug().fireballCount > 0, { timeout: 1500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.ok(state.fireballCount > 0, "Q must fire a forward rainbow shot after meeting Ola");
-    assert.equal(await page.evaluate(() => window.__smokLeoTestHitEnemy(0, 1)), true);
+    assert.equal(await page.evaluate(() => window.__smokLeoTestFireAtEnemy(0)), true);
+    await page.waitForFunction(() => window.__smokLeoDebug().enemyHits[0] === 1, { timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
-    assert.equal(state.defeatedEnemies, 0, "one hit must only stun a guardian");
-    assert.equal(await page.evaluate(() => window.__smokLeoTestHitEnemy(0, 2)), true);
+    assert.equal(state.defeatedEnemies, 0, "one real projectile hit must only stun a guardian");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestFireAtEnemy(0)), true);
+    await page.waitForFunction(() => window.__smokLeoDebug().defeatedEnemies === 1, { timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
-    assert.equal(state.defeatedEnemies, 1, "two hits must remove a guardian");
+    assert.equal(state.enemyHits[0], 2, "a second real projectile must hit a stunned guardian");
+    assert.equal(state.defeatedEnemies, 1, "two real hits must remove a guardian");
+
+    assert.equal(await page.evaluate(() => window.__smokLeoTestTouchEnemy(1)), true);
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[0] + 43).y - state.player.h,
+      "actual guardian contact on tier three must move Leo down to tier zero");
     assert.equal(await page.evaluate(() => window.__smokLeoTestHazard(8)), true);
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[5] + 43).y - state.player.h,
-      "a hazard on tier eight must send Leo down three islands to tier five");
+      "a thorn hit on tier eight must send Leo down three islands to tier five");
 
     await page.keyboard.down("Space");
     await page.waitForTimeout(100);
