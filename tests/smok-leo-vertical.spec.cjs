@@ -81,6 +81,10 @@ const path = require("node:path");
     assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("Ą")), true);
     assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 1,
       "the second lesson must use picture recognition");
+    assert.equal(await page.locator("#letter-example .letter-pictogram svg").count(), 1,
+      "letter illustrations must use local SVGs instead of device emoji fonts");
+    assert.equal(await page.locator("#letter-answers button .letter-pictogram svg").count(), 3,
+      "all picture choices must have reliable vector illustrations");
     assert.equal(await page.locator("#letter-answers button").count(), 3);
     await page.evaluate(() => window.__smokLeoTestCloseLetter());
     assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("B")), true);
@@ -198,6 +202,18 @@ const path = require("node:path");
     await mobilePage.locator("#jump-zone").tap();
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.jumpsRemaining === 1);
     await mobilePage.screenshot({ path: path.join(artifactDir, "vertical-mobile.png"), fullPage: true });
+    await mobilePage.evaluate(() => window.__smokLeoTestOpenMap());
+    const mapReturn = mobilePage.locator("#map-close");
+    await mapReturn.waitFor({ state: "visible" });
+    const mapBox = await mapReturn.boundingBox();
+    const stageBox = await mobilePage.locator(".stage-wrap").boundingBox();
+    assert.ok(mapBox && stageBox && mapBox.y >= stageBox.y &&
+      mapBox.y + mapBox.height <= stageBox.y + stageBox.height + 1,
+      "map return button must remain visible inside the portrait game viewport");
+    assert.equal(await mobilePage.locator("#world-map-zones .map-zone").count(), 4);
+    await mapReturn.tap();
+    assert.equal(await mobilePage.locator("#map-dialog").isVisible(), false,
+      "the map return button must close the map on touch devices");
     assert.deepEqual(errors, [], "mobile browser must not produce runtime errors");
     await mobile.close();
 
