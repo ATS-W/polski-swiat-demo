@@ -72,7 +72,13 @@
     mapProgress: document.getElementById("map-progress"),
     mapZones: document.getElementById("world-map-zones"),
     mapDetail: document.getElementById("map-detail"),
-    mapClose: document.getElementById("map-close")
+    mapClose: document.getElementById("map-close"),
+    albumToggle: document.getElementById("album-toggle"),
+    albumDialog: document.getElementById("album-dialog"),
+    albumProgress: document.getElementById("album-progress"),
+    albumGrid: document.getElementById("album-grid"),
+    albumDetail: document.getElementById("album-detail"),
+    albumClose: document.getElementById("album-close")
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
@@ -176,6 +182,7 @@
     checkpointY: GROUND - 48,
     answerLocked: false,
     activeLetter: null,
+    lessonType: 0,
     owlMet: false,
     activatedSwitches: new Set(),
     activeSwitch: null,
@@ -712,6 +719,80 @@
     }
   }
 
+  function drawLivingWorld() {
+    // Birds glide between the canopy lanes; their wing beats follow the game clock.
+    for (let i = 0; i < 4; i++) {
+      const x = wrap(i * 285 + state.frame * (0.65 + i * 0.08) - state.camera * 0.18, W + 120) - 60;
+      const y = 82 + i * 31 + Math.sin(state.frame * 0.035 + i) * 9;
+      const wing = Math.sin(state.frame * 0.22 + i) * 5;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = i % 2 ? "#fff6d8" : "#f7e6a8";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-8, 0); ctx.quadraticCurveTo(-3, -wing, 0, 0);
+      ctx.quadraticCurveTo(4, -wing, 9, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Fireflies drift slowly through the forest, including in the quiet-learning mode.
+    for (let i = 0; i < 18; i++) {
+      const x = wrap(i * 61 + Math.sin(state.frame * 0.018 + i) * 24 - state.camera * 0.32, W);
+      const y = 95 + wrap(i * 47 + state.frame * (0.18 + (i % 3) * 0.04), 340);
+      const glow = 0.35 + (Math.sin(state.frame * 0.075 + i) + 1) * 0.3;
+      ctx.save();
+      ctx.globalAlpha = glow;
+      ctx.fillStyle = i % 3 ? "#fff3a6" : "#b9ffd1";
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + (i % 2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Four small waterfalls mark the transitions between themed forest zones.
+    for (const tier of [6, 14, 22, 30]) {
+      const platform = canopyIslands[tier];
+      const x = platform.x + platform.w - 24 - state.camera;
+      const y = platform.y + 16;
+      if (x < -40 || x > W + 40) continue;
+      const flow = (state.frame * 2.2) % 18;
+      const gradient = ctx.createLinearGradient(x, y, x + 24, y + 78);
+      gradient.addColorStop(0, "#b8f5f0cc");
+      gradient.addColorStop(1, "#62c9d088");
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 13, y + 20, x + 7, y + 42);
+      ctx.lineTo(x + 18, y + 78); ctx.lineTo(x + 29, y + 78);
+      ctx.quadraticCurveTo(x + 18, y + 30, x + 24, y);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#e7ffffaa"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 8, y + flow); ctx.lineTo(x + 13, y + flow + 16);
+      ctx.moveTo(x + 20, y + flow - 8); ctx.lineTo(x + 23, y + flow + 7);
+      ctx.stroke();
+    }
+
+    // Leaves gently sway on selected islands to make the platforms feel alive.
+    for (let tier = 1; tier < canopyIslands.length; tier += 3) {
+      const p = canopyIslands[tier];
+      const x = p.x + 42 - state.camera;
+      const y = p.y - 2;
+      if (x < -20 || x > W + 20) continue;
+      const sway = Math.sin(state.frame * 0.045 + tier) * 0.22;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(sway);
+      ctx.fillStyle = "#a8dc78";
+      ctx.beginPath(); ctx.ellipse(0, -7, 5, 11, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(9, -4, 4, 8, 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawOwl() {
     const x = OWL_X - state.camera;
     if (x < -55 || x > W + 55) return;
@@ -789,6 +870,7 @@
     ctx.save();
     ctx.translate(0, -state.cameraY);
     drawDecor();
+    drawLivingWorld();
     drawPlatforms();
     drawRainbowPlatforms();
     drawRainbowShots();
@@ -992,15 +1074,32 @@
     ui.letterFeedback.textContent = "";
     ui.letterAnswers.replaceChildren();
     const index = alphabet.indexOf(letter.char);
-    const options = [letter.char, alphabet[(index + 7) % alphabet.length], alphabet[(index + 1) % alphabet.length]];
-    // Rotate the choices so the correct answer appears in different positions.
-    for (let i = 0; i < index % 3; i++) options.push(options.shift());
-    for (const char of options) {
+    state.lessonType = index % 3;
+    const distractors = [alphabet[(index + 7) % alphabet.length], alphabet[(index + 1) % alphabet.length]];
+    const choices = state.lessonType === 0
+      ? [letter.char, ...distractors].map(value => ({ value, label: value }))
+      : state.lessonType === 1
+        ? [letter.char, ...distractors].map(value => ({
+            value, label: letterLessons[value][1] + " " + letterLessons[value][0]
+          }))
+        : [letter.char, ...distractors].map(value => ({
+            value, label: letterLessons[value][0].slice(0, 2)
+          }));
+    for (let i = 0; i < index % 3; i++) choices.push(choices.shift());
+    ui.letterPrompt.textContent = state.lessonType === 0
+      ? "Posłuchaj, powiedz razem z Leo i znajdź taką samą literę."
+      : state.lessonType === 1
+        ? "Wybierz obrazek, którego nazwa zaczyna się na tę literę."
+        : "Wybierz sylabę, od której zaczyna się słowo.";
+    for (const choice of choices) {
       const button = document.createElement("button");
       button.className = "answer letter-answer";
       button.type = "button";
-      button.textContent = char;
-      button.addEventListener("click", () => answerLetter(char, button));
+      button.dataset.answer = choice.value;
+      button.textContent = choice.label;
+      button.setAttribute("aria-label", state.lessonType === 1
+        ? choice.label : "Wybierz " + choice.label);
+      button.addEventListener("click", () => answerLetter(choice.value, button));
       ui.letterAnswers.appendChild(button);
     }
     ui.letterDialog.hidden = false;
@@ -1011,7 +1110,7 @@
   function answerLetter(char, button) {
     if (state.mode !== "letter-task" || !state.activeLetter) return;
     const letter = state.activeLetter;
-    if (char !== letter.char) {
+    if ((button.dataset.answer || char) !== letter.char) {
       button.classList.add("wrong");
       ui.letterFeedback.textContent = "Znajdź taką samą literę. Leo powtórzy dźwięk!";
       speakPolish(letter.char + ". " + letterLessons[letter.char][0], 0.72);
@@ -1415,7 +1514,7 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.catLine.textContent = "Miau, Leo! Udało ci się dotrzeć na moją wyspę! Jestem Kropka. Jeśli zgubisz drogę, wypatruj świecących liter i słuchaj podpowiedzi Sowy Oli. A teraz łap oddech — przed nami jeszcze wiele wysp!";
+    ui.catLine.textContent = "Miau, Leo! Jestem Kropka. Zgubiłam ślady prowadzące do księżycowej wyspy. Na leśnej stacji czeka zagadka z literami — pomożesz mi je odnaleźć? Potem pokażę ci bezpieczną drogę dalej!";
     ui.catQuiz.textContent = "Dalej, na kolejną wyspę! 🐾";
     ui.catDialog.hidden = false;
     speakPolish(ui.catLine.textContent, 0.8);
@@ -1434,7 +1533,7 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     ui.catDialog.hidden = true;
     state.mode = "playing";
-    ui.mission.textContent = "Kropka kibicuje Leo! Ruszaj na kolejną wyspę po nową literę.";
+    ui.mission.textContent = "Misja Kropki: odnajdź leśne znaki i odkryj drogę do księżycowej wyspy!";
   }
 
   const letterSearchChallenges = {
@@ -1456,7 +1555,12 @@
     state.held.jump = false;
     state.jumpQueued = false;
     ui.talk.hidden = true;
-    ui.matchTitle.textContent = "Leśna misja";
+    const storyTitles = {
+      sun: "Leśna misja",
+      leaf: "Trop Kropki",
+      moon: "Tajemnica księżycowej wyspy"
+    };
+    ui.matchTitle.textContent = storyTitles[item.id] || "Leśna misja";
     ui.matchCards.replaceChildren();
     showLetterSearchStep();
     ui.matchDialog.hidden = false;
@@ -1470,7 +1574,12 @@
       .filter(letter => letter !== target)
       .sort(() => Math.random() - 0.5).slice(0, 5)])]
       .sort(() => Math.random() - 0.5);
-    ui.matchPrompt.textContent = "Szukamy: " + target;
+    const storyPrompts = {
+      sun: "Szukamy: " + target,
+      leaf: "Pomóż Kropce odnaleźć: " + target,
+      moon: "Odkryj tajemniczy znak: " + target
+    };
+    ui.matchPrompt.textContent = storyPrompts[state.activeSwitch.id] || "Szukamy: " + target;
     ui.matchFeedback.textContent = "Znaleziono " + state.matchCount + " z 3";
     ui.matchCards.replaceChildren();
     for (const letter of choices) {
@@ -1493,7 +1602,11 @@
     const target = letterSearchChallenges[state.activeSwitch.id][state.matchCount];
     if (button.dataset.letter !== target) {
       button.classList.add("wrong");
-      ui.matchFeedback.textContent = "To nie ten znak. Spróbuj jeszcze raz!";
+      ui.matchFeedback.textContent = state.activeSwitch.id === "leaf"
+        ? "Ślad prowadzi dalej. Poszukaj innej litery!"
+        : state.activeSwitch.id === "moon"
+          ? "Tajemnica jeszcze nie odkryta. Spróbuj ponownie!"
+          : "To nie ten znak. Spróbuj jeszcze raz!";
       playTone(190);
       window.setTimeout(() => {
         button.classList.remove("wrong");
@@ -1534,9 +1647,14 @@
     const remaining = forestSwitches.filter(candidate =>
       !state.activatedSwitches.has(candidate.id)
     ).length;
-    ui.mission.textContent = remaining
+    const storyMissions = {
+      sun: "Ola dziękuje! Pierwsza leśna wskazówka jest już bezpieczna.",
+      leaf: "Kropka odzyskała swoje ślady! Ruszaj ku księżycowej wyspie.",
+      moon: "Tajemnica odkryta! Wszystkie trzy przygody leśne ukończone."
+    };
+    ui.mission.textContent = storyMissions[item.id] || (remaining
       ? "Brawo! Litery odnalezione. Ruszaj na kolejną wyspę!"
-      : "Wszystkie litery odnalezione! Wielki Las odkryty!";
+      : "Wszystkie litery odnalezione! Wielki Las odkryty!");
     speakPolish(remaining ? "Brawo! Litery odnalezione. Na następną wyspę!" :
       "Wspaniale! Wszystkie wyspy zbadane!", 0.78);
   }
@@ -1769,6 +1887,45 @@
     state.mode = "playing";
   }
 
+  function openDiscoveryAlbum() {
+    if (state.mode !== "playing") return;
+    state.mode = "album";
+    ui.albumProgress.textContent = "Poznane litery: " + state.collected.size + "/32 · Słowa: " + state.collectedWords.size + "/4";
+    ui.albumGrid.replaceChildren();
+    for (const letter of alphabet) {
+      const known = state.collected.has(letter);
+      const [word, icon] = letterLessons[letter];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "album-entry " + (known ? "known" : "unknown");
+      button.disabled = !known;
+      button.setAttribute("aria-label", known
+        ? letter + " jak " + word + ", odkryta"
+        : "Litera " + letter + ", jeszcze nieodkryta");
+      const symbol = document.createElement("strong");
+      symbol.textContent = known ? letter : "·";
+      const picture = document.createElement("span");
+      picture.textContent = known ? icon : "🔒";
+      const caption = document.createElement("small");
+      caption.textContent = known ? word : "DO ODKRYCIA";
+      button.append(symbol, picture, caption);
+      button.addEventListener("click", () => {
+        ui.albumDetail.textContent = letter + " — " + word + ". Posłuchaj i powtórz!";
+        speakPolish(letter + ". " + word, 0.72);
+      });
+      ui.albumGrid.appendChild(button);
+    }
+    ui.albumDetail.textContent = "Odkrywaj litery, aby zapełniać strony albumu.";
+    ui.albumDialog.hidden = false;
+  }
+
+  function closeDiscoveryAlbum() {
+    if (state.mode !== "album") return;
+    ui.albumDialog.hidden = true;
+    state.mode = "playing";
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
   function handleTalk() {
     if (state.mode !== "playing") return;
     const playerCenter = state.player.x + state.player.w / 2;
@@ -1782,6 +1939,8 @@
   // Support mouse, touch and keyboard-generated clicks.
   ui.talk.addEventListener("click", handleTalk);
   ui.mapToggle.addEventListener("click", openWorldMap);
+  ui.albumToggle.addEventListener("click", openDiscoveryAlbum);
+  ui.albumClose.addEventListener("click", closeDiscoveryAlbum);
   ui.mapClose.addEventListener("click", closeWorldMap);
   // Tapping the playfield near an NPC is an additional touch-friendly interaction.
   canvas.addEventListener("pointerup", () => {
@@ -1813,6 +1972,8 @@
       value: () => ({
         mode: state.mode,
         owlMet: state.owlMet,
+        lessonType: state.lessonType,
+        livingWorldDecor: true,
         player: { ...state.player },
         cameraY: state.cameraY,
         collected: state.collected.size,
@@ -1849,6 +2010,22 @@
     });
     window.__smokLeoTestQueueJump = () => { state.mode = "playing"; state.enemyHitCooldown = 600; state.hazardGrace = 600; state.player.x = 20; if (state.player.jumpsRemaining <= 0) return false; state.player.vy = -10.4; state.player.onGround = false; state.player.jumpsRemaining -= 1; state.jumpQueued = false; return true; };
     window.__smokLeoTestOpenMap = () => { openWorldMap(); return !ui.mapDialog.hidden; };
+    window.__smokLeoTestOpenAlbum = () => { openDiscoveryAlbum(); return !ui.albumDialog.hidden; };
+    window.__smokLeoTestCloseAlbum = () => { closeDiscoveryAlbum(); return ui.albumDialog.hidden; };
+    window.__smokLeoTestOpenLetter = char => {
+      const letter = letters.find(item => item.char === char);
+      if (!letter) return false;
+      state.mode = "playing";
+      state.owlMet = true;
+      openLetterTask(letter);
+      return state.mode === "letter-task";
+    };
+    window.__smokLeoTestCloseLetter = () => {
+      ui.letterDialog.hidden = true;
+      state.activeLetter = null;
+      state.mode = "playing";
+      return true;
+    };
     window.__smokLeoTestCloseMap = () => { closeWorldMap(); return ui.mapDialog.hidden; };
     window.__smokLeoTestHitEnemy = (enemyIndex, hits = 1) => {
       const enemy = state.enemies[enemyIndex];
