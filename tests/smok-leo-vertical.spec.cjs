@@ -30,7 +30,7 @@ const path = require("node:path");
       const current = route[i];
       assert.ok(current.x <= previous.x + previous.w + 42,
         "every next platform must be reachable without a horizontal gap");
-      assert.ok(Math.abs(current.y - previous.y) <= 90,
+      assert.ok(Math.abs(current.y - previous.y) <= 70,
         "the vertical step between neighboring platforms must remain jumpable");
     }
 
