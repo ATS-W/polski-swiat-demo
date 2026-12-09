@@ -217,7 +217,35 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "mobile browser must not produce runtime errors");
     await mobile.close();
 
-    console.log("PASS: 32 vertical islands, four-zone world map, one letter per island, rainbow fire, Leśny Glutek two-hit challenge, red-dragon guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
+    const levelTwo = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const levelTwoPage = await levelTwo.newPage();
+    levelTwoPage.on("pageerror", error => errors.push(error.message));
+    await levelTwoPage.addInitScript(() => {
+      localStorage.clear();
+      localStorage.setItem("smokLeoLevelProgressV1", JSON.stringify({ level1Completed: true, unlockedLevel: 2 }));
+    });
+    await levelTwoPage.goto("http://127.0.0.1:4173/games/platformer/prototype/level2.html");
+    await levelTwoPage.waitForFunction(() => typeof window.__smokLeoLevel2Test === "object");
+    await levelTwoPage.locator("#intro").waitFor({ state: "visible" });
+    assert.equal(await levelTwoPage.locator("#word-count").count(), 0,
+      "the four end-of-level word cards and their counter must be removed");
+    await levelTwoPage.locator("#intro-start").tap();
+    assert.equal(await levelTwoPage.locator("#intro").isVisible(), false,
+      "the second-level story introduction must start the adventure");
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
+      "the first picture-and-syllable challenge must open");
+    await levelTwoPage.getByRole("button", { name: "ekran" }).click();
+    await levelTwoPage.waitForFunction(() => document.querySelector("#quiz-prompt").textContent === "Ułóż słowo: EKRAN");
+    await levelTwoPage.getByRole("button", { name: "E", exact: true }).click();
+    await levelTwoPage.getByRole("button", { name: "KRAN", exact: true }).click();
+    await levelTwoPage.waitForFunction(() => document.querySelector("#quiz").hidden);
+    const levelTwoState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
+    assert.equal(levelTwoState.completed, 1, "the first syllable word must be completed from prepared choices");
+    await levelTwoPage.screenshot({ path: path.join(artifactDir, "level-two-mobile.png"), fullPage: true });
+    assert.deepEqual(errors, [], "the second level must not produce browser runtime errors");
+    await levelTwo.close();
+
+    console.log("PASS: 32 vertical islands, four-zone world map, letter SVGs, mobile map return, level 2 story intro, no end word cards, and picture-to-syllable word assembly.");
   } finally {
     await browser.close();
   }
