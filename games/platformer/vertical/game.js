@@ -477,7 +477,7 @@
   }
 
   function fireRainbowShot() {
-    if (!state.owlMet || state.fireCooldown > 0) return;
+    if (!state.owlMet || state.gameMode !== "adventure" || state.fireCooldown > 0) return;
     const player = state.player, direction = player.face || 1;
     state.fireballs.push({
       x: player.x + (direction > 0 ? player.w + 3 : -19),
