@@ -19,16 +19,19 @@ const path = require("node:path");
     await page.waitForFunction(() => window.__smokLeoDebug().player.onGround);
 
     let state = await page.evaluate(() => window.__smokLeoDebug());
-    assert.equal(state.tiers.length, 16, "the route must have sixteen distinct vertical tiers");
+    assert.equal(state.tiers.length, 32, "the route must have thirty-two distinct vertical tiers");
     assert.equal(state.letterCount, 32, "the climb must retain the full Polish alphabet");
-    assert.ok(state.lettersPerTier.every(count => count <= 2), "no island may carry more than two letters");
+    assert.ok(state.lettersPerTier.every(count => count === 1), "each island must carry exactly one letter");
     assert.equal(state.lettersPerTier.reduce((sum, count) => sum + count, 0), 32);
+    assert.equal(state.islandCount, 32, "each Polish letter must have its own island");
+    assert.equal(state.zoneCount, 4, "the alphabet route must have four themed zones");
+    assert.deepEqual([0,1,2,3].map(zone => state.letterZones.filter(value => value === zone).length), [8,8,8,8]);
     assert.equal(state.enemyCount, 8, "red dragon guardians should protect selected islands");
     assert.equal(state.defeatedEnemies, 0, "guardians begin undefeated");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
-    assert.equal(state.platforms.filter(platform => platform.island).length, 16, "the world must contain eleven broad canopy islands");
-    assert.ok(state.platforms.length < 20, "old narrow secret-path platform chains must be removed");
+    assert.equal(state.platforms.filter(platform => platform.island).length, 32, "the world must contain thirty-two broad canopy islands");
+    assert.ok(state.platforms.length < 40, "the route should use broad islands, not narrow secret-path chains");
     assert.equal(state.worldWidth, 960, "the route should stay within one screen horizontally");
     assert.ok(state.topTierY < -2500, "the route must climb through a tall vertical world");
     assert.ok(state.islandXs.some((x, i, a) => i > 0 && x !== a[i - 1]),
@@ -65,8 +68,8 @@ const path = require("node:path");
 
     assert.equal(await page.evaluate(() => window.__smokLeoTestTouchEnemy(1)), true);
     state = await page.evaluate(() => window.__smokLeoDebug());
-    assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[0] + 43).y - state.player.h,
-      "actual guardian contact on tier three must move Leo down to tier zero");
+    assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[3] + 43).y - state.player.h,
+      "actual guardian contact on tier six must move Leo down three islands to tier three");
     assert.equal(await page.evaluate(() => window.__smokLeoTestHazard(8)), true);
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[5] + 43).y - state.player.h,
@@ -140,7 +143,7 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "mobile browser must not produce runtime errors");
     await mobile.close();
 
-    console.log("PASS: 16 vertical islands, max two letters per island, rainbow fire, guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
+    console.log("PASS: 32 vertical islands, exactly one letter per island, four themed zones, rainbow fire, guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
   } finally {
     await browser.close();
   }
