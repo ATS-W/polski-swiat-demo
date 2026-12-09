@@ -152,7 +152,8 @@
     activatedSwitches: new Set(),
     rainbowPlatforms: [],
     rainbowQueued: false,
-    rainbowCooldown: 0
+    rainbowCooldown: 0,
+    lastRainbowLanding: 0
   };
 
   function createPlayer(x, y) {
@@ -204,6 +205,13 @@
 
   function wrap(value, range) {
     return ((value % range) + range) % range;
+  }
+
+  function getSolidPlatforms() {
+    const activeSecrets = secretPlatforms.filter((platform, index) =>
+      state.activatedSwitches.has(forestSwitches[Math.floor(index / 3)].id)
+    );
+    return platforms.concat(activeSecrets, state.rainbowPlatforms);
   }
 
   function drawPlatforms() {
@@ -423,7 +431,7 @@
     if (!state.owlMet || state.rainbowCooldown > 0) return;
     const player = state.player;
     const direction = player.face || 1;
-    const baseY = player.y - 12;
+    const baseY = player.y + 10;
     const heights = [0, 34, 62, 62, 34, 0];
     const startX = player.x + (direction > 0 ? player.w + 8 : -6);
     heights.forEach((rise, index) => {
@@ -431,7 +439,7 @@
       state.rainbowPlatforms.push({
         x: Math.max(0, Math.min(WORLD - 66, x)),
         y: Math.max(74, baseY - rise), w: 66, h: 14,
-        life: 480, color: index % 6
+        life: 720, color: index % 6, rainbow: true
       });
     });
     state.rainbowCooldown = 48;
@@ -640,16 +648,25 @@
     player.y += player.vy * delta;
     player.onGround = false;
 
-    for (const platform of platforms.concat(state.rainbowPlatforms)) {
-      const overlapsX = player.x + player.w > platform.x &&
-        player.x < platform.x + platform.w;
-      const crossedTop = previousBottom <= platform.y + 4 &&
-        player.y + player.h >= platform.y;
-      if (overlapsX && crossedTop && player.vy >= 0) {
-        player.y = platform.y - player.h;
-        player.vy = 0;
-        player.onGround = true;
+    // One-way platform physics: Leo can jump up through a platform, then land on it.
+    // Include activated secret routes as well as temporary rainbow steps.
+    let landingPlatform = null;
+    for (const platform of getSolidPlatforms()) {
+      const overlapsX = player.x + player.w - 5 > platform.x &&
+        player.x + 5 < platform.x + platform.w;
+      const currentBottom = player.y + player.h;
+      const crossedTop = previousBottom <= platform.y + 5 &&
+        currentBottom >= platform.y && player.vy >= 0;
+      if (overlapsX && crossedTop &&
+          (!landingPlatform || platform.y < landingPlatform.y)) {
+        landingPlatform = platform;
       }
+    }
+    if (landingPlatform) {
+      player.y = landingPlatform.y - player.h;
+      player.vy = 0;
+      player.onGround = true;
+      if (landingPlatform.rainbow) state.lastRainbowLanding = state.frame;
     }
 
     if (state.jumpQueued && player.onGround) {
@@ -1009,6 +1026,7 @@
     state.rainbowPlatforms = [];
     state.rainbowCooldown = 0;
     state.rainbowQueued = false;
+    state.lastRainbowLanding = 0;
     ui.letterDialog.hidden = true;
     updateCounters();
     ui.finish.hidden = true;
