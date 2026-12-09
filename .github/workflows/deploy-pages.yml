@@ -43,7 +43,8 @@ jobs:
           node --check games/platformer/vertical/game.js
           test -s games/platformer/vertical/index.html
           grep -q 'id="match-dialog"' games/platformer/vertical/index.html
-          grep -q 'const matchingChallenges' games/platformer/vertical/game.js
+          grep -q 'const letterSearchChallenges' games/platformer/vertical/game.js
+          grep -q 'const canopyIslands' games/platformer/vertical/game.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload demo site
