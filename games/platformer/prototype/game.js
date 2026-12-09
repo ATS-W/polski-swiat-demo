@@ -231,7 +231,7 @@
 
   function drawPlatforms() {
     const activePlatforms = platforms.concat(secretPlatforms.filter((platform, index) =>
-      state.activatedSwitches.has(forestSwitches[Math.floor(index / 3)].id)
+      state.activatedSwitches.has(forestSwitches[Math.floor(index / 4)].id)
     ));
     for (const platform of activePlatforms) {
       const x = platform.x - state.camera;
