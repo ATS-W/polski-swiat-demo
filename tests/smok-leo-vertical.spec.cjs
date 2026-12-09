@@ -29,7 +29,9 @@ const path = require("node:path");
     assert.ok(state.letterPositions.every(letter =>
       Math.abs(letter.y - (state.tiers[letter.tier] + 5)) < 0.01),
       "each collectible must float directly above its own island, not between islands");
-    assert.equal(state.enemyCount, 8, "red dragon guardians should protect selected islands");
+    assert.equal(state.enemyCount, 8, "guardians should protect selected islands");
+    assert.equal(state.enemyTypes[0], "glutek", "the first forest guardian must be the new Leśny Glutek");
+    assert.ok(state.enemyTypes.slice(1).every(type => type === "smok"), "other guardians should retain their existing red-dragon behavior");
     assert.equal(state.defeatedEnemies, 0, "guardians begin undefeated");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
@@ -63,11 +65,15 @@ const path = require("node:path");
     await page.waitForFunction(() => window.__smokLeoDebug().enemyHits[0] === 1, { timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.defeatedEnemies, 0, "one real projectile hit must only stun a guardian");
+    assert.match(await page.locator("#mission").textContent(), /Glutek jest oszołomiony/,
+      "the first hit on Leśny Glutek must show its own Polish feedback");
     assert.equal(await page.evaluate(() => window.__smokLeoTestFireAtEnemy(0)), true);
     await page.waitForFunction(() => window.__smokLeoDebug().defeatedEnemies === 1, { timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.enemyHits[0], 2, "a second real projectile must hit a stunned guardian");
     assert.equal(state.defeatedEnemies, 1, "two real hits must remove a guardian");
+    assert.match(await page.locator("#mission").textContent(), /Leśny Glutek rozpłynął się/,
+      "the second hit must remove Leśny Glutek with its own feedback");
 
     assert.equal(await page.evaluate(() => window.__smokLeoTestTouchEnemy(1)), true);
     state = await page.evaluate(() => window.__smokLeoDebug());
@@ -151,7 +157,7 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "mobile browser must not produce runtime errors");
     await mobile.close();
 
-    console.log("PASS: 32 vertical islands, four-zone world map, one letter per island, rainbow fire, guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
+    console.log("PASS: 32 vertical islands, four-zone world map, one letter per island, rainbow fire, Leśny Glutek two-hit challenge, red-dragon guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
   } finally {
     await browser.close();
   }
