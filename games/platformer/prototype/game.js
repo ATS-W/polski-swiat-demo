@@ -64,6 +64,21 @@
   const thornPatches = [900, 1700, 2600, 3500, 4400, 5300, 5950].map((x, i) => ({
     x, w: i % 2 ? 76 : 92
   }));
+  // Three forest mechanisms reveal optional elevated routes and secret viewpoints.
+  const forestSwitches = [
+    { id: "sun", x: 1380, label: "SŁONECZNY MOST", color: "#f6cf62" },
+    { id: "leaf", x: 3260, label: "LEŚNA ŚCIEŻKA", color: "#82d68c" },
+    { id: "moon", x: 5120, label: "GWIEZDNY SKRÓT", color: "#a9a2f5" }
+  ];
+  const secretPlatforms = forestSwitches.flatMap((item, index) => {
+    const x = item.x + 70;
+    const baseY = [365, 345, 365][index];
+    return [
+      { x, y: baseY, w: 105, h: 16 },
+      { x: x + 112, y: baseY - 38, w: 105, h: 16 },
+      { x: x + 224, y: baseY, w: 105, h: 16 }
+    ];
+  });
   letters.forEach((letter, index) => {
     const top = letter.y + 43;
     platforms.push({ x: letter.x - 60, y: top, w: 120, h: 18 });
@@ -133,7 +148,8 @@
     checkpointY: GROUND - 48,
     answerLocked: false,
     activeLetter: null,
-    owlMet: false
+    owlMet: false,
+    activatedSwitches: new Set()
   };
 
   function createPlayer(x, y) {
@@ -188,7 +204,10 @@
   }
 
   function drawPlatforms() {
-    for (const platform of platforms) {
+    const activePlatforms = platforms.concat(secretPlatforms.filter((platform, index) =>
+      state.activatedSwitches.has(forestSwitches[Math.floor(index / 3)].id)
+    ));
+    for (const platform of activePlatforms) {
       const x = platform.x - state.camera;
       if (x + platform.w < 0 || x > W) continue;
       rounded(x, platform.y, platform.w, platform.h, 12,
@@ -355,6 +374,50 @@
     }
   }
 
+  function drawForestSwitches() {
+    for (const item of forestSwitches) {
+      const x = item.x - state.camera;
+      if (x < -55 || x > W + 55) continue;
+      const active = state.activatedSwitches.has(item.id);
+      ctx.save();
+      ctx.translate(x, GROUND - 26);
+      ctx.fillStyle = "#72533b";
+      ctx.fillRect(-5, -2, 10, 25);
+      ctx.fillStyle = active ? "#fff2a1" : item.color;
+      ctx.shadowColor = item.color;
+      ctx.shadowBlur = active ? 20 : 8;
+      ctx.beginPath();
+      ctx.arc(0, -13 + Math.sin(state.frame * 0.06) * 2, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#4d3b2a";
+      ctx.font = "bold 10px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(active ? "✓" : "✦", 0, -9);
+      ctx.fillStyle = "#173a32";
+      ctx.font = "900 9px system-ui";
+      ctx.fillText(active ? "AKTYWNY" : "E", 0, 17);
+      ctx.restore();
+    }
+  }
+
+  function drawSecretPlatforms() {
+    for (const item of forestSwitches) {
+      if (!state.activatedSwitches.has(item.id)) continue;
+      const start = forestSwitches.indexOf(item) * 3;
+      for (const platform of secretPlatforms.slice(start, start + 3)) {
+        const x = platform.x - state.camera;
+        if (x + platform.w < 0 || x > W) continue;
+        ctx.save();
+        ctx.shadowColor = item.color;
+        ctx.shadowBlur = 15;
+        rounded(x, platform.y, platform.w, platform.h, 8, "#725b9c");
+        rounded(x + 5, platform.y + 2, platform.w - 10, 5, 4, item.color);
+        ctx.restore();
+      }
+    }
+  }
+
   function drawThornPatches() {
     for (const patch of thornPatches) {
       const x = patch.x - state.camera;
@@ -506,6 +569,8 @@
     ctx.translate(0, -state.cameraY);
     drawDecor();
     drawPlatforms();
+    drawSecretPlatforms();
+    drawForestSwitches();
     drawThornPatches();
     drawLetters();
     drawWordTokens();
@@ -572,8 +637,12 @@
     const nearGround = Math.abs(player.y + player.h - GROUND) < 115;
     const nearOwl = nearGround && Math.abs(playerCenter - OWL_X) < 155;
     const nearCat = nearGround && Math.abs(playerCenter - CAT_X) < 115;
-    ui.talk.hidden = !(nearOwl || nearCat);
-    ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
+    const nearbySwitch = forestSwitches.find(item =>
+      !state.activatedSwitches.has(item.id) && nearGround && Math.abs(playerCenter - item.x) < 82
+    );
+    ui.talk.hidden = !(nearOwl || nearCat || nearbySwitch);
+    ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" :
+      nearbySwitch ? "✨ URUCHOM MECHANIZM (E)" : "💬 POROZMAWIAJ Z OLĄ (E)";
     // Kropka's conversation must be available before the K-question starts.
     if (!nearCat) checkQuizTrigger();
 
@@ -714,6 +783,7 @@
         checkpointX: state.checkpointX,
         checkpointY: state.checkpointY,
         owlMet: state.owlMet,
+        switches: [...state.activatedSwitches],
         finished
       }));
     } catch (_) {
@@ -734,6 +804,9 @@
         if (validWords.has(word)) state.collectedWords.add(word);
       });
       state.owlMet = saved.owlMet === true;
+      if (Array.isArray(saved.switches)) saved.switches.forEach(id => {
+        if (forestSwitches.some(item => item.id === id)) state.activatedSwitches.add(id);
+      });
       state.completed = Math.max(0, Math.min(quizzes.length,
         Number.isInteger(saved.quizzes) ? saved.quizzes : 0));
       state.quizIndex = state.completed;
@@ -889,6 +962,7 @@
     state.answerLocked = false;
     state.activeLetter = null;
     state.owlMet = false;
+    state.activatedSwitches.clear();
     ui.letterDialog.hidden = true;
     updateCounters();
     ui.finish.hidden = true;
@@ -1003,8 +1077,33 @@
     ui.mission.textContent = "Powodzenia! Zbierz wszystkie litery alfabetu!";
   }
 
+  function activateNearbySwitch() {
+    const player = state.player;
+    const playerCenter = player.x + player.w / 2;
+    const nearGround = Math.abs(player.y + player.h - GROUND) < 90;
+    const item = forestSwitches.find(candidate =>
+      !state.activatedSwitches.has(candidate.id) && nearGround &&
+      Math.abs(playerCenter - candidate.x) < 82
+    );
+    if (!item) return false;
+    state.activatedSwitches.add(item.id);
+    state.checkpointX = Math.max(70, player.x);
+    state.checkpointY = GROUND - player.h;
+    saveProgress();
+    playTone(1040);
+    const remaining = forestSwitches.filter(candidate =>
+      !state.activatedSwitches.has(candidate.id)
+    ).length;
+    ui.mission.textContent = remaining
+      ? "Mechanizm uruchomiony! Odkryto tajną ścieżkę. Znajdź kolejny leśny przełącznik."
+      : "Wszystkie mechanizmy działają! Odkryłeś trzy tajne ścieżki Wielkiego Lasu!";
+    speakPolish(remaining ? "Świetnie! Tajna ścieżka jest otwarta!" : "Wspaniale! Wszystkie leśne ścieżki są otwarte!", 0.78);
+    return true;
+  }
+
   function interact() {
     if (state.mode !== "playing") return;
+    if (activateNearbySwitch()) return;
     const playerCenter = state.player.x + state.player.w / 2;
     if (Math.abs(playerCenter - CAT_X) < 115) {
       openCatDialog();
@@ -1146,6 +1245,7 @@
       openCatDialog();
       return;
     }
+    if (activateNearbySwitch()) return;
     if (Math.abs(playerCenter - OWL_X) < 155) openOwlDialog();
   }
   // Support mouse, touch and keyboard-generated clicks.
@@ -1155,6 +1255,7 @@
     if (state.mode !== "playing") return;
     const playerCenter = state.player.x + state.player.w / 2;
     if (Math.abs(playerCenter - CAT_X) < 150) openCatDialog();
+    else if (activateNearbySwitch()) return;
     else if (Math.abs(playerCenter - OWL_X) < 155) openOwlDialog();
   });
   ui.owlListen.addEventListener("click", speakOwl);
