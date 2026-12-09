@@ -232,10 +232,26 @@ const path = require("node:path");
     await levelTwoPage.locator("#intro-start").tap();
     assert.equal(await levelTwoPage.locator("#intro").isVisible(), false,
       "the second-level story introduction must start the adventure");
+    const levelTwoCanvas = await levelTwoPage.locator("#game").evaluate(el => [el.width, el.height]);
+    assert.deepEqual(levelTwoCanvas, [720, 900], "level 2 must use a portrait canvas");
+    assert.equal(await levelTwoPage.locator(".stage-wrap").evaluate(el => getComputedStyle(el).aspectRatio), "0.8",
+      "level 2 must display as a tall vertical game viewport");
+    const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
+    assert.equal(verticalState.platformCount, 5, "level 2 must have a ground platform and four ascending islands");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
       "the first picture-and-syllable challenge must open");
+    assert.equal(await levelTwoPage.locator("#answers .answer").count(), 2,
+      "both picture-choice cards must be rendered");
+    assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
+      "picture cards must show their vector illustrations");
+    assert.equal(await levelTwoPage.locator("#answers .answer").first().isVisible(), true,
+      "picture cards must be visible above the game canvas");
     await levelTwoPage.getByRole("button", { name: "ekran", exact: true }).click();
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz-prompt").textContent === "Ułóż słowo: EKRAN");
+    assert.equal(await levelTwoPage.locator("#answers .answer").count(), 4,
+      "the syllable stage must render all four prepared syllable cards");
+    assert.equal(await levelTwoPage.locator("#answers .answer").first().isVisible(), true,
+      "syllable cards must remain visible on the portrait screen");
     await levelTwoPage.getByRole("button", { name: "E", exact: true }).click();
     await levelTwoPage.getByRole("button", { name: "KRAN", exact: true }).click();
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz").hidden);
