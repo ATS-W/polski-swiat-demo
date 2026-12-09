@@ -14,7 +14,7 @@
   const TOP_TIER_Y = -100;
   const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
   const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
-  const MAX_CAMERA_Y = 420;
+  const MAX_CAMERA_Y = 660;
   const wordTokens = [
     { id: "mama", x: 6500, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
     { id: "tata", x: 6590, y: GATE_PLATFORM_Y - 28, icon: "👨", label: "TATA" },
@@ -59,12 +59,14 @@
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
-  // Eight ascending canopy tiers: four letters per tier, ending high above the forest floor.
-  const heightPattern = [390, 320, 250, 180, 110, 40, -30, TOP_TIER_Y];
+  // Eleven ascending canopy tiers: three letters per tier, with a final two-letter summit.
+  // Small height offsets make each tier feel like an exploration space, not a straight row.
+  const heightPattern = [390, 320, 250, 180, 110, 40, -30, -100, -170, -240, -310];
+  const letterOffsets = [0, -10, 8];
   const letters = alphabet.map((char, index) => ({
     char,
     x: 500 + index * 190,
-    y: heightPattern[Math.floor(index / 4)]
+    y: heightPattern[Math.floor(index / 3)] + letterOffsets[index % 3]
   }));
   const platformTopAtX = x => {
     const index = Math.max(0, Math.min(letters.length - 1, Math.round((x - 500) / 190)));
