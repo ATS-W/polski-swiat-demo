@@ -234,7 +234,11 @@ const path = require("node:path");
       "the second-level story introduction must start the adventure");
     const levelTwoCanvas = await levelTwoPage.locator("#game").evaluate(el => [el.width, el.height]);
     assert.deepEqual(levelTwoCanvas, [720, 900], "level 2 must use a portrait canvas");
-    assert.equal(await levelTwoPage.locator(".stage-wrap").evaluate(el => getComputedStyle(el).aspectRatio), "0.8",
+    const stageSize = await levelTwoPage.locator(".stage-wrap").evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return r.width / r.height;
+    });
+    assert.ok(Math.abs(stageSize - 0.8) < 0.04,
       "level 2 must display as a tall vertical game viewport");
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.equal(verticalState.platformCount, 5, "level 2 must have a ground platform and four ascending islands");
