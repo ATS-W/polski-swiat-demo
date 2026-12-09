@@ -68,7 +68,7 @@ const path = require("node:path");
     assert.equal(await page.locator("#match-cards .match-card").count(), 6,
       "each letter-search station must offer six letter choices");
     assert.equal(await page.locator("#match-prompt").textContent(), "Znajdź literę: A");
-    await page.locator('.match-card[data-letter="Z"]').click();
+    await page.locator('.match-card:not([data-letter="A"])').first().click();
     await page.waitForFunction(() => document.querySelector("#match-feedback").textContent.includes("inna litera"));
     await page.locator('.match-card[data-letter="A"]').click();
     await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Znajdź literę: B");
