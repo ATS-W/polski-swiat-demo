@@ -176,6 +176,9 @@
     fireQueued: false,
     fireCooldown: 0,
     fireballs: [],
+    sparkles: [],
+    leafTokens: 0,
+    rewardText: null,
     enemies: enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 })),
     enemyHitCooldown: 0,
     hitPush: 0,
@@ -491,6 +494,55 @@
     }
   }
 
+  function drawEnemyEffects() {
+    for (const particle of state.sparkles) {
+      const alpha = Math.max(0, particle.life / particle.maxLife);
+      const x = particle.x - state.camera;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = particle.color;
+      ctx.shadowColor = "#b9ff91";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(x, particle.y, particle.size * (0.45 + alpha * 0.55), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (state.rewardText) {
+      const reward = state.rewardText;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, reward.life / 18);
+      ctx.textAlign = "center";
+      ctx.font = "900 17px system-ui";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#285c35";
+      ctx.fillStyle = "#fff4a8";
+      ctx.strokeText("🍃 LIŚĆ ODWAGI +1", reward.x - state.camera, reward.y - reward.life * 0.45);
+      ctx.fillText("🍃 LIŚĆ ODWAGI +1", reward.x - state.camera, reward.y - reward.life * 0.45);
+      ctx.restore();
+    }
+  }
+
+  function createGlutekReward(enemy) {
+    const colors = ["#b8f078", "#7ee36f", "#e4ff9a", "#fff3a6"];
+    for (let i = 0; i < 22; i++) {
+      const angle = Math.PI * 2 * i / 22 + Math.random() * 0.22;
+      const speed = 1.1 + Math.random() * 2.2;
+      state.sparkles.push({
+        x: enemy.x + Math.cos(angle) * 8,
+        y: enemy.y + Math.sin(angle) * 7,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.7,
+        life: 34 + Math.random() * 16,
+        maxLife: 50,
+        size: 2.5 + Math.random() * 2.5,
+        color: colors[i % colors.length]
+      });
+    }
+    state.leafTokens += 1;
+    state.rewardText = { x: enemy.x, y: enemy.y - 30, life: 65 };
+  }
+
   function drawRedDragons() {
     for (const enemy of state.enemies) {
       if (enemy.defeated) continue;
@@ -719,6 +771,7 @@
     drawRainbowPlatforms();
     drawRainbowShots();
     drawRedDragons();
+    drawEnemyEffects();
     drawForestSwitches();
     drawThornPatches();
     drawLetters();
@@ -739,6 +792,15 @@
     state.enemyHitCooldown = Math.max(0, state.enemyHitCooldown - delta);
     state.hazardGrace = Math.max(0, state.hazardGrace - delta);
     state.rainbowPlatforms = state.rainbowPlatforms.filter(platform => (platform.life -= delta) > 0);
+    for (const particle of state.sparkles) {
+      particle.x += particle.vx * delta;
+      particle.y += particle.vy * delta;
+      particle.vx *= Math.pow(0.97, delta);
+      particle.vy = particle.vy * Math.pow(0.97, delta) + 0.035 * delta;
+      particle.life -= delta;
+    }
+    state.sparkles = state.sparkles.filter(particle => particle.life > 0);
+    if (state.rewardText && (state.rewardText.life -= delta) <= 0) state.rewardText = null;
     if (state.fireQueued) fireRainbowShot();
     state.fireQueued = false;
     for (const shot of state.fireballs) {
@@ -757,8 +819,14 @@
           if (enemy.hits >= 2) {
             enemy.defeated = true;
             enemy.stunned = 0;
-            playTone(980);
-            ui.mission.textContent = enemy.type === "glutek" ? "Brawo! Leśny Glutek rozpłynął się w zielone iskierki. Droga wolna!" : "Dwa trafienia! Czerwony smok zniknął. Droga do litery wolna!";
+            if (enemy.type === "glutek") {
+              createGlutekReward(enemy);
+              playTone(1040);
+              ui.mission.textContent = "Brawo! Glutek rozpłynął się w zielone iskierki. Liść odwagi +1! Droga wolna!";
+            } else {
+              playTone(980);
+              ui.mission.textContent = "Dwa trafienia! Czerwony smok zniknął. Droga do litery wolna!";
+            }
           } else {
             enemy.stunned = 240;
             playTone(620);
@@ -1735,6 +1803,8 @@
         enemyTypes: state.enemies.map(enemy => enemy.type),
         stunnedEnemies: state.enemies.filter(enemy => enemy.stunned > 0).length,
         defeatedEnemies: state.enemies.filter(enemy => enemy.defeated).length,
+        sparkleCount: state.sparkles.length,
+        leafTokens: state.leafTokens,
         enemyHits: state.enemies.map(enemy => enemy.hits),
         fireballCount: state.fireballs.length,
         hazardGrace: state.hazardGrace,
