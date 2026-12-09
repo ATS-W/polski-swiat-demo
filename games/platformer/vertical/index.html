@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153d38">
   <title>Smok Leo — Wspinaczka przez Wielki Las</title>
-  <link rel="stylesheet" href="./styles.css?v=vertical-11">
+  <link rel="stylesheet" href="./styles.css?v=vertical-12">
 </head>
 <body>
   <main class="game-shell">
@@ -25,11 +25,11 @@
 <div class="touch-layer" id="touch-layer" aria-label="Sterowanie dotykowe">
         <div class="joystick-zone" id="joystick-zone" aria-label="Przesuwaj palec, aby sterować Leo">
           <div class="joystick-base"><div class="joystick-thumb" id="joystick-thumb"></div></div>
-          <span class="touch-caption">RUCH</span>
+          
         </div>
-        <button class="rainbow-button" id="rainbow-button" type="button" aria-label="Wystrzel tęczowy ogień">🔥<span>OGIEŃ</span></button>
+        <button class="rainbow-button" id="rainbow-button" type="button" aria-label="Wystrzel tęczowy ogień">🔥</button>
         <div class="jump-zone" id="jump-zone" aria-label="Dotknij, przytrzymaj, aby opaść wolniej">
-          <span class="jump-orbit">⬆</span><span class="jump-label">SKOK</span><span class="jump-hint">Przytrzymaj, aby szybować</span>
+          <span class="jump-orbit" aria-hidden="true"></span>
         </div>
       </div>
       <div id="owl-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="owl-title"><div class="quiz-card"><div class="quiz-spark">🦉</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="owl-title">Sowa Ola</h2><p id="owl-line" class="prompt">Witaj! Posłuchaj wskazówki.</p><button id="owl-listen" class="listen-button" type="button">🔊 Posłuchaj</button><button id="owl-close" class="primary-button" type="button">Dziękuję, Olu!</button></div></div>
@@ -44,7 +44,7 @@
           <button id="map-close" class="primary-button" type="button">Wróć do przygody</button>
         </div>
       </div>
-      <div id="cat-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="cat-title"><div class="quiz-card"><div class="quiz-spark">🐱</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="cat-title">Kropka</h2><p id="cat-line" class="prompt">Miau! Razem zbieramy litery alfabetu!</p><button id="cat-listen" class="listen-button" type="button">🔊 Posłuchaj Kropki</button><button id="cat-quiz" class="primary-button" type="button">Dziękuję! 🐾</button><button id="cat-close" class="secondary-dialog-button" type="button">Do zobaczenia</button></div></div>
+      <div id="cat-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="cat-title"><div class="quiz-card"><div class="quiz-spark">🐱</div><p class="eyebrow">NOWA PRZYJACIÓŁKA</p><h2 id="cat-title">Kropka</h2><p id="cat-line" class="prompt">Miau! Razem zbieramy litery alfabetu!</p><button id="cat-listen" class="listen-button" type="button">🔊 Posłuchaj Kropki</button><button id="cat-quiz" class="primary-button" type="button">Dalej, na kolejną wyspę! 🐾</button><button id="cat-close" class="secondary-dialog-button" type="button">Do zobaczenia, Kropko</button></div></div>
       <div id="letter-dialog" class="quiz-panel" hidden role="dialog" aria-modal="true" aria-labelledby="letter-title">
         <div class="quiz-card letter-card">
           <div class="quiz-spark">📖✨</div>
@@ -95,6 +95,6 @@
     </section>
     <footer class="controls"><p>Na komputerze: ← → / A-D, spacja — skok; naciśnij ponownie w powietrzu, aby wykonać drugi skok. Przytrzymaj skok podczas opadania, by spadać wolniej. Q — tęczowy ogień (ogłusza strażników). Na telefonie: joystick, skok i przycisk ognia.</p></footer>
   </main>
-  <script src="./game.js?v=vertical-11" defer></script>
+  <script src="./game.js?v=vertical-12" defer></script>
 </body>
 </html>
