@@ -77,35 +77,17 @@
   const thornPatches = [900, 1700, 2600, 3500, 4400, 5300, 5950].map((x, i) => ({
     x, y: platformTopAtX(x), w: i % 2 ? 76 : 92
   }));
-  // Three forest mechanisms reveal optional elevated routes and secret viewpoints.
+  // Three exploration stations now teach letter recognition; no hidden bridges are unlocked.
   const forestSwitches = [
-    { id: "sun", x: 1380, label: "SŁONECZNY MOST", color: "#f6cf62" },
-    { id: "leaf", x: 3260, label: "LEŚNA ŚCIEŻKA", color: "#82d68c" },
-    { id: "moon", x: 5120, label: "GWIEZDNY SKRÓT", color: "#a9a2f5" }
+    { id: "sun", x: 1380, label: "WYSPA LITER", color: "#f6cf62" },
+    { id: "leaf", x: 3260, label: "LEŚNA WYSPA", color: "#82d68c" },
+    { id: "moon", x: 5120, label: "WYSPA ZNAKÓW", color: "#a9a2f5" }
   ].map(item => ({ ...item, platformY: platformTopAtX(item.x) }));
-  const secretPlatforms = forestSwitches.flatMap((item, index) => {
-    const x = item.x + 70;
-    const baseY = platformTopAtX(item.x) - 42;
-    return [
-      { x, y: baseY, w: 105, h: 16 },
-      { x: x + 112, y: baseY - 38, w: 105, h: 16 },
-      { x: x + 224, y: baseY, w: 105, h: 16 }
-    ];
-  });
-  letters.forEach((letter, index) => {
-    const top = letter.y + 43;
-    platforms.push({ x: letter.x - 60, y: top, w: 120, h: 18 });
-    const next = letters[index + 1];
-    if (next) {
-      const nextTop = next.y + 43;
-      platforms.push({
-        x: letter.x + 95 - 46,
-        y: (top + nextTop) / 2,
-        w: 92,
-        h: 16
-      });
-    }
-  });
+  // Eleven broad, separated canopy islands replace the narrow hidden-path chain.
+  const canopyIslands = heightPattern.map((y, index) => ({
+    x: 400 + index * 570, y: y + 43, w: 520, h: 26, island: true
+  }));
+  platforms.push(...canopyIslands);
   // Final canopy deck carries the vocabulary tokens and the exit gate.
   platforms.push({ x: 6430, y: GATE_PLATFORM_Y, w: WORLD - 6430, h: 18 });
 
@@ -227,22 +209,30 @@
   }
 
   function getSolidPlatforms() {
-    const activeSecrets = secretPlatforms.filter((platform, index) =>
-      state.activatedSwitches.has(forestSwitches[Math.floor(index / 3)].id)
-    );
-    return platforms.concat(activeSecrets, state.rainbowPlatforms);
+    return platforms.concat(state.rainbowPlatforms);
   }
 
   function drawPlatforms() {
-    const activePlatforms = platforms.concat(secretPlatforms.filter((platform, index) =>
-      state.activatedSwitches.has(forestSwitches[Math.floor(index / 3)].id)
-    ));
+    const activePlatforms = platforms;
     for (const platform of activePlatforms) {
       const x = platform.x - state.camera;
       if (x + platform.w < 0 || x > W) continue;
-      rounded(x, platform.y, platform.w, platform.h, 12,
-        platform.h > 20 ? "#7a563b" : "#8a603e");
-      rounded(x, platform.y, platform.w, 10, 7, "#54a85e");
+      if (platform.island) {
+        ctx.fillStyle = "#79563d";
+        ctx.beginPath();
+        ctx.moveTo(x + 24, platform.y + 12);
+        ctx.lineTo(x + 48, platform.y + platform.h + 30);
+        ctx.lineTo(x + platform.w - 48, platform.y + platform.h + 30);
+        ctx.lineTo(x + platform.w - 24, platform.y + 12);
+        ctx.closePath();
+        ctx.fill();
+        rounded(x, platform.y, platform.w, 18, 12, "#54a85e");
+        rounded(x + 8, platform.y + 7, platform.w - 16, 8, 6, "#83c96d");
+      } else {
+        rounded(x, platform.y, platform.w, platform.h, 12,
+          platform.h > 20 ? "#7a563b" : "#8a603e");
+        rounded(x, platform.y, platform.w, 10, 7, "#54a85e");
+      }
       if (platform.h <= 20) {
         ctx.strokeStyle = "#d6b77a";
         ctx.lineWidth = 3;
@@ -424,10 +414,10 @@
       ctx.font = "900 25px system-ui";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(active ? "✓" : "🧩", 0, -1);
+      ctx.fillText(active ? "✓" : "🔎", 0, -1);
       ctx.fillStyle = "#173a32";
       ctx.font = "900 9px system-ui";
-      ctx.fillText(active ? "GOTOWE" : "ZNAJDŹ PARĘ", 0, 31);
+      ctx.fillText(active ? "GOTOWE" : "SZUKAJ LITER", 0, 31);
       ctx.restore();
     }
   }
@@ -465,23 +455,6 @@
     state.rainbowCooldown = 48;
     playTone(740);
     ui.mission.textContent = "Tęczowy most! Wskocz na kolorowe stopnie i ruszaj wyżej.";
-  }
-
-  function drawSecretPlatforms() {
-    for (const item of forestSwitches) {
-      if (!state.activatedSwitches.has(item.id)) continue;
-      const start = forestSwitches.indexOf(item) * 3;
-      for (const platform of secretPlatforms.slice(start, start + 3)) {
-        const x = platform.x - state.camera;
-        if (x + platform.w < 0 || x > W) continue;
-        ctx.save();
-        ctx.shadowColor = item.color;
-        ctx.shadowBlur = 15;
-        rounded(x, platform.y, platform.w, platform.h, 8, "#725b9c");
-        rounded(x + 5, platform.y + 2, platform.w - 10, 5, 4, item.color);
-        ctx.restore();
-      }
-    }
   }
 
   function drawThornPatches() {
@@ -641,7 +614,6 @@
     ctx.translate(0, -state.cameraY);
     drawDecor();
     drawPlatforms();
-    drawSecretPlatforms();
     drawRainbowPlatforms();
     drawForestSwitches();
     drawThornPatches();
@@ -677,7 +649,7 @@
     player.onGround = false;
 
     // One-way platform physics: Leo can jump up through a platform, then land on it.
-    // Include activated secret routes as well as temporary rainbow steps.
+    // Solid island platforms and temporary rainbow steps share the same collision path.
     let landingPlatform = null;
     for (const platform of getSolidPlatforms()) {
       const overlapsX = player.x + player.w - 5 > platform.x &&
@@ -876,7 +848,7 @@
         checkpointX: state.checkpointX,
         checkpointY: state.checkpointY,
         owlMet: state.owlMet,
-        switches: [...state.activatedSwitches],
+        switches: [...state.activatedSwitches],\n        islands: platforms.filter(platform => platform.island).length,
         finished
       }));
     } catch (_) {
@@ -1184,23 +1156,12 @@
     ui.mission.textContent = "Powodzenia! Zbierz wszystkie litery alfabetu!";
   }
 
-  const matchingChallenges = {
-    sun: [
-      { pair: "A", letter: "A", word: "AUTO", image: "🚗" },
-      { pair: "B", letter: "B", word: "BUT", image: "👢" },
-      { pair: "C", letter: "C", word: "CYTRYNA", image: "🍋" }
-    ],
-    leaf: [
-      { pair: "K", letter: "K", word: "KOT", image: "🐱" },
-      { pair: "M", letter: "M", word: "MAMA", image: "👩" },
-      { pair: "O", letter: "O", word: "OKO", image: "👁️" }
-    ],
-    moon: [
-      { pair: "S", letter: "S", word: "SOK", image: "🧃" },
-      { pair: "W", letter: "W", word: "WODA", image: "💧" },
-      { pair: "Ż", letter: "Ż", word: "ŻABA", image: "🐸" }
-    ]
+  const letterSearchChallenges = {
+    sun: ["A", "B", "C"],
+    leaf: ["K", "M", "O"],
+    moon: ["S", "W", "Ż"]
   };
+  const letterDistractors = ["D", "E", "F", "L", "P", "R", "T", "U", "Y", "Z"];
 
   function openMatchingGame(item) {
     if (state.mode !== "playing" || !item) return;
@@ -1214,85 +1175,68 @@
     state.held.jump = false;
     state.jumpQueued = false;
     ui.talk.hidden = true;
-    ui.matchTitle.textContent = item.id === "sun" ? "Leśna zagadka" :
-      item.id === "leaf" ? "Zabawa w pary" : "Ostatnia układanka";
-    ui.matchPrompt.textContent = "Połącz każdą literę z obrazkiem, który zaczyna się na tę literę.";
-    ui.matchFeedback.textContent = "Znajdź trzy pary!";
+    ui.matchTitle.textContent = "Poszukiwacz liter";
     ui.matchCards.replaceChildren();
+    showLetterSearchStep();
+    ui.matchDialog.hidden = false;
+    speakPolish("Znajdź wskazaną literę na wyspie!", 0.82);
+  }
 
-    const cards = matchingChallenges[item.id].flatMap(pair => [
-      { pair: pair.pair, kind: "letter", face: pair.letter, label: "LITERA" },
-      { pair: pair.pair, kind: "picture", face: pair.image, label: pair.word }
-    ]);
-    for (let i = cards.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [cards[i], cards[j]] = [cards[j], cards[i]];
-    }
-    for (const card of cards) {
+  function showLetterSearchStep() {
+    const targets = letterSearchChallenges[state.activeSwitch.id];
+    const target = targets[state.matchCount];
+    const choices = [...new Set([target, ...letterDistractors
+      .filter(letter => letter !== target)
+      .sort(() => Math.random() - 0.5).slice(0, 5)])]
+      .sort(() => Math.random() - 0.5);
+    ui.matchPrompt.textContent = "Znajdź literę: " + target;
+    ui.matchFeedback.textContent = "Litera " + (state.matchCount + 1) + " z 3";
+    ui.matchCards.replaceChildren();
+    for (const letter of choices) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "match-card";
-      button.dataset.pair = card.pair;
-      button.dataset.kind = card.kind;
-      button.setAttribute("aria-label", card.kind === "letter"
-        ? "Litera " + card.face
-        : card.label);
+      button.dataset.letter = letter;
+      button.setAttribute("aria-label", "Litera " + letter);
       const face = document.createElement("span");
       face.className = "match-face";
-      face.textContent = card.face;
+      face.textContent = letter;
       const label = document.createElement("small");
-      label.textContent = card.label;
+      label.textContent = "LITERA";
       button.append(face, label);
-      button.addEventListener("click", () => chooseMatchCard(button));
+      button.addEventListener("click", () => chooseSearchLetter(button));
       ui.matchCards.appendChild(button);
     }
-    ui.matchDialog.hidden = false;
-    const first = ui.matchCards.querySelector("button");
-    if (first) first.focus();
-    speakPolish("Znajdź pary! Połącz literę z obrazkiem.", 0.82);
   }
 
-  function chooseMatchCard(button) {
-    if (state.mode !== "matching" || state.matchLocked || button.disabled ||
-        state.matchSelected.includes(button)) return;
-    button.classList.add("selected");
-    state.matchSelected.push(button);
-    if (state.matchSelected.length < 2) return;
-
-    const [first, second] = state.matchSelected;
-    if (first.dataset.pair === second.dataset.pair && first.dataset.kind !== second.dataset.kind) {
-      state.matchCount++;
-      first.classList.remove("selected");
-      second.classList.remove("selected");
-      first.classList.add("matched");
-      second.classList.add("matched");
-      first.disabled = true;
-      second.disabled = true;
-      state.matchSelected = [];
-      playTone(880);
-      ui.matchFeedback.textContent = state.matchCount === 3
-        ? "Wszystkie pary znalezione! Brawo!"
-        : "Świetnie! Jeszcze jedna para.";
-      if (state.matchCount === 3) {
-        state.matchLocked = true;
-        window.setTimeout(completeMatchingGame, 550);
-      }
+  function chooseSearchLetter(button) {
+    if (state.mode !== "matching" || state.matchLocked || button.disabled) return;
+    const target = letterSearchChallenges[state.activeSwitch.id][state.matchCount];
+    if (button.dataset.letter !== target) {
+      button.classList.add("wrong");
+      ui.matchFeedback.textContent = "To inna litera. Poszukaj jeszcze raz!";
+      playTone(190);
+      window.setTimeout(() => {
+        button.classList.remove("wrong");
+        if (state.mode === "matching") ui.matchFeedback.textContent =
+          "Znajdź literę " + target + ".";
+      }, 550);
       return;
     }
-
-    state.matchLocked = true;
-    first.classList.add("wrong");
-    second.classList.add("wrong");
-    ui.matchFeedback.textContent = "To nie para. Spróbuj jeszcze raz!";
-    playTone(190);
-    window.setTimeout(() => {
-      if (state.mode !== "matching") return;
-      first.classList.remove("selected", "wrong");
-      second.classList.remove("selected", "wrong");
-      state.matchSelected = [];
-      state.matchLocked = false;
-      ui.matchFeedback.textContent = "Poszukaj pasujących liter i obrazków.";
-    }, 650);
+    button.classList.add("matched");
+    button.disabled = true;
+    state.matchCount++;
+    playTone(880);
+    if (state.matchCount === 3) {
+      state.matchLocked = true;
+      ui.matchFeedback.textContent = "Wszystkie litery znalezione! Brawo!";
+      window.setTimeout(completeMatchingGame, 550);
+    } else {
+      ui.matchFeedback.textContent = "Świetnie! Następna litera.";
+      window.setTimeout(() => {
+        if (state.mode === "matching") showLetterSearchStep();
+      }, 450);
+    }
   }
 
   function completeMatchingGame() {
@@ -1312,10 +1256,10 @@
       !state.activatedSwitches.has(candidate.id)
     ).length;
     ui.mission.textContent = remaining
-      ? "Brawo! Otworzyła się tajna ścieżka. Wspinaj się do następnej zagadki."
-      : "Wszystkie pary znalezione! Trzy leśne ścieżki są już otwarte!";
-    speakPolish(remaining ? "Brawo! Otworzyła się tajna ścieżka!" :
-      "Wspaniale! Wszystkie leśne ścieżki są otwarte!", 0.78);
+      ? "Brawo! Litery odnalezione. Ruszaj na kolejną wyspę!"
+      : "Wszystkie litery odnalezione! Wielki Las odkryty!";
+    speakPolish(remaining ? "Brawo! Litery odnalezione. Na następną wyspę!" :
+      "Wspaniale! Wszystkie wyspy zbadane!", 0.78);
   }
 
   function closeMatchingGame() {
