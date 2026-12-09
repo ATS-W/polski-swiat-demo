@@ -157,7 +157,8 @@
   ];
 
   const state = {
-    mode: "playing",
+    mode: "menu",
+    gameMode: "adventure",
     player: createPlayer(70, GROUND - 48),
     camera: 0,
     cameraY: 0,
@@ -186,8 +187,6 @@
     fireCooldown: 0,
     fireballs: [],
     sparkles: [],
-    leafTokens: 0,
-    rewardText: null,
     enemies: enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 })),
     enemyHitCooldown: 0,
     hitPush: 0,
@@ -517,19 +516,6 @@
       ctx.fill();
       ctx.restore();
     }
-    if (state.rewardText) {
-      const reward = state.rewardText;
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, reward.life / 18);
-      ctx.textAlign = "center";
-      ctx.font = "900 17px system-ui";
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#285c35";
-      ctx.fillStyle = "#fff4a8";
-      ctx.strokeText("🍃 LIŚĆ ODWAGI +1", reward.x - state.camera, reward.y - reward.life * 0.45);
-      ctx.fillText("🍃 LIŚĆ ODWAGI +1", reward.x - state.camera, reward.y - reward.life * 0.45);
-      ctx.restore();
-    }
   }
 
   function createBurst(enemy, colors, count, glow) {
@@ -551,17 +537,12 @@
     }
   }
 
-  function createGlutekReward(enemy) {
-    createBurst(enemy, ["#b8f078", "#7ee36f", "#e4ff9a", "#fff3a6"], 22, "#b9ff91");
-    state.leafTokens += 1;
-    state.rewardText = { x: enemy.x, y: enemy.y - 30, life: 65 };
-  }
-
   function createGuardianExplosion(enemy) {
     createBurst(enemy, ["#ff674d", "#ff9b4a", "#ffd45c", "#fff2b0"], 30, "#ff9b4a");
   }
 
   function drawRedDragons() {
+    if (state.gameMode !== "adventure") return;
     for (const enemy of state.enemies) {
       if (enemy.defeated) continue;
       const x = enemy.x - state.camera;
@@ -614,7 +595,7 @@
   }
 
   function updateGuardians(delta) {
-    if (!state.owlMet) return false;
+    if (!state.owlMet || state.gameMode !== "adventure") return false;
     const player = state.player;
     for (const enemy of state.enemies) {
       if (enemy.defeated) continue;
@@ -652,6 +633,7 @@
   }
 
   function drawThornPatches() {
+    if (state.gameMode !== "adventure") return;
     for (const patch of thornPatches) {
       const x = patch.x - state.camera;
       if (x + patch.w < -10 || x > W + 10) continue;
@@ -840,7 +822,6 @@
       particle.life -= delta;
     }
     state.sparkles = state.sparkles.filter(particle => particle.life > 0);
-    if (state.rewardText && (state.rewardText.life -= delta) <= 0) state.rewardText = null;
     if (state.fireQueued) fireRainbowShot();
     state.fireQueued = false;
     for (const shot of state.fireballs) {
@@ -861,9 +842,9 @@
             enemy.defeated = true;
             enemy.stunned = 0;
             if (enemy.type === "glutek") {
-              createGlutekReward(enemy);
+              createBurst(enemy, ["#b8f078", "#7ee36f", "#e4ff9a", "#fff3a6"], 22, "#b9ff91");
               playTone(1040);
-              ui.mission.textContent = "Brawo! Glutek rozpłynął się w zielone iskierki. Liść odwagi +1! Droga wolna!";
+              ui.mission.textContent = "Brawo! Glutek rozpłynął się w zielone iskierki. Droga wolna!";
             } else {
               createGuardianExplosion(enemy);
               playTone(980);
@@ -928,7 +909,7 @@
     state.jumpQueued = false;
 
     if (player.y > GROUND + 220) respawn();
-    const hitThorn = state.owlMet && state.hazardGrace <= 0 && thornPatches.find(patch =>
+    const hitThorn = state.gameMode === "adventure" && state.owlMet && state.hazardGrace <= 0 && thornPatches.find(patch =>
       player.x + player.w > patch.x && player.x < patch.x + patch.w &&
       player.y + player.h > patch.y - 25 && player.y + player.h < patch.y + 12 && player.vy >= 0
     );
@@ -1309,6 +1290,7 @@
 
   function reset() {
     state.mode = "playing";
+    state.gameMode = "adventure";
     state.player = createPlayer(70, GROUND - 48);
     state.camera = 0;
     state.held.left = false;
@@ -1853,7 +1835,8 @@
         stunnedEnemies: state.enemies.filter(enemy => enemy.stunned > 0).length,
         defeatedEnemies: state.enemies.filter(enemy => enemy.defeated).length,
         sparkleCount: state.sparkles.length,
-        leafTokens: state.leafTokens,
+        leafTokens: 0,
+        gameMode: state.gameMode,
         enemyHits: state.enemies.map(enemy => enemy.hits),
         fireballCount: state.fireballs.length,
         hazardGrace: state.hazardGrace,
@@ -1910,6 +1893,19 @@
   }
 
   restoreProgress();
+  const modeSelect = document.getElementById("mode-select");
+  modeSelect.querySelectorAll("[data-mode]").forEach(button => {
+    button.addEventListener("click", () => {
+      state.gameMode = button.dataset.mode === "practice" ? "practice" : "adventure";
+      state.mode = "playing";
+      modeSelect.hidden = true;
+      const fireButton = document.getElementById("rainbow-button");
+      if (fireButton) fireButton.hidden = state.gameMode === "practice";
+      ui.mission.textContent = state.gameMode === "practice"
+        ? "Spokojna nauka: poznawaj litery we własnym tempie."
+        : "Przygoda: znajdź Sową Olę i odkrywaj wyspy!";
+    });
+  });
 
   window.requestAnimationFrame(loop);
 })();
