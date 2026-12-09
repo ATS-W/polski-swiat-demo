@@ -8,7 +8,7 @@ Oddzielny wariant gry; stabilny prototyp pozostaje bez zmian.
 - Trzy stacje przygody zastępują dawne przełączniki i ukryte ścieżki. Zadanie brzmi **„Znajdź literę”**: dziecko wybiera wskazaną literę spośród sześciu kart.
 - Po trzech poprawnych odpowiedziach stacja zostaje zaliczona, a punkt kontrolny zapisuje postęp. Nie powstają żadne ukryte mosty ani tajne ścieżki.
 - Zachowane dialogi Sowy Oli i Kropki, zbieranie liter i słów, podwójny skok, kontrolowane opadanie i tęczowy most.
-- Postęp zapisuje się niezależnie pod kluczem `smokLeoVerticalProgressV1`.
+- Postęp zapisuje się niezależnie pod kluczem `smokLeoVerticalClimbProgressV2`.
 
 ## Sterowanie
 - Ruch: ← → / A-D lub ekranowy joystick.
