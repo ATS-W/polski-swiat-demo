@@ -24,6 +24,7 @@ const path = require("node:path");
     assert.ok(state.lettersPerTier.every(count => count <= 2), "no island may carry more than two letters");
     assert.equal(state.lettersPerTier.reduce((sum, count) => sum + count, 0), 32);
     assert.equal(state.enemyCount, 8, "red dragon guardians should protect selected islands");
+    assert.equal(state.defeatedEnemies, 0, "guardians begin undefeated");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
     assert.equal(state.platforms.filter(platform => platform.island).length, 16, "the world must contain eleven broad canopy islands");
@@ -52,6 +53,16 @@ const path = require("node:path");
     await page.waitForFunction(() => window.__smokLeoDebug().fireballCount > 0, { timeout: 1500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.ok(state.fireballCount > 0, "Q must fire a forward rainbow shot after meeting Ola");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestHitEnemy(0, 1)), true);
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.equal(state.defeatedEnemies, 0, "one hit must only stun a guardian");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestHitEnemy(0, 2)), true);
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.equal(state.defeatedEnemies, 1, "two hits must remove a guardian");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestHazard(8)), true);
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[5] + 43).y - state.player.h,
+      "a hazard on tier eight must send Leo down three islands to tier five");
 
     await page.keyboard.down("Space");
     await page.waitForTimeout(100);
