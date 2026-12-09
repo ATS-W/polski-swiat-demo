@@ -79,7 +79,7 @@
 
   // Red dragon guardians patrol selected islands and protect nearby letters.
   const enemies = [2, 6, 10, 14, 18, 22, 26, 30].map((tier, index) => ({
-    id: index, tier, x: islandX(tier) + 250, homeX: islandX(tier) + 250,
+    id: index, type: index === 0 ? "glutek" : "smok", tier, x: islandX(tier) + 250, homeX: islandX(tier) + 250,
     y: heightPattern[tier] + 5, minX: islandX(tier) + 90,
     maxX: islandX(tier) + islandWidth - 90, direction: index % 2 ? -1 : 1,
     stunned: 0, lunge: 0, hits: 0, defeated: false
@@ -496,16 +496,32 @@
       if (enemy.defeated) continue;
       const x = enemy.x - state.camera;
       if (x < -65 || x > W + 65) continue;
-      ctx.save(); ctx.translate(x, enemy.y + Math.sin(state.frame * 0.12 + enemy.id) * 2);
+      const bob = Math.sin(state.frame * (enemy.type === "glutek" ? 0.16 : 0.12) + enemy.id) * (enemy.type === "glutek" ? 3 : 2);
+      ctx.save(); ctx.translate(x, enemy.y + bob);
       if (enemy.direction < 0) ctx.scale(-1, 1);
       ctx.globalAlpha = enemy.stunned > 0 ? 0.55 : 1;
-      ctx.fillStyle = "#d94c4c"; ctx.beginPath(); ctx.ellipse(0, 0, 24, 19, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#f4a1a1"; ctx.beginPath(); ctx.ellipse(5, 8, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#b93445"; ctx.beginPath();
-      ctx.moveTo(-8,-12);ctx.lineTo(-18,-29);ctx.lineTo(-1,-20);
-      ctx.moveTo(8,-13);ctx.lineTo(17,-28);ctx.lineTo(19,-10);ctx.fill();
-      ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(10,-5,5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#382d35";ctx.beginPath();ctx.arc(12,-5,2,0,Math.PI*2);ctx.fill();
+      if (enemy.type === "glutek") {
+        // Friendly forest slime: soft rounded body, leaf-like crest and expressive eyes.
+        const squash = enemy.stunned > 0 ? 0.78 : 1 + Math.sin(state.frame * 0.18) * 0.05;
+        ctx.scale(1, squash);
+        ctx.fillStyle = enemy.hits > 0 ? "#a7d86b" : "#62bd69";
+        ctx.beginPath(); ctx.moveTo(-25, 12); ctx.quadraticCurveTo(-31, -5, -17, -19);
+        ctx.quadraticCurveTo(-7, -31, 2, -19); ctx.quadraticCurveTo(20, -27, 25, -7);
+        ctx.quadraticCurveTo(31, 12, 16, 17); ctx.quadraticCurveTo(-7, 23, -25, 12); ctx.fill();
+        ctx.fillStyle = "#3e9857"; ctx.beginPath(); ctx.ellipse(-4, -20, 7, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#eaf7d7"; ctx.beginPath(); ctx.ellipse(-8, -3, 5, 7, 0, 0, Math.PI * 2); ctx.ellipse(8, -3, 5, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#294b36"; ctx.beginPath(); ctx.arc(-7, -2, 2, 0, Math.PI * 2); ctx.arc(9, -2, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#326e43"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(1, 5, 5, 0.15, Math.PI - 0.15); ctx.stroke();
+        if (enemy.hits > 0) { ctx.fillStyle = "#fff4b8"; ctx.beginPath(); ctx.arc(-20, -18, 3, 0, Math.PI * 2); ctx.arc(21, -16, 2, 0, Math.PI * 2); ctx.fill(); }
+      } else {
+        ctx.fillStyle = "#d94c4c"; ctx.beginPath(); ctx.ellipse(0, 0, 24, 19, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f4a1a1"; ctx.beginPath(); ctx.ellipse(5, 8, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#b93445"; ctx.beginPath();
+        ctx.moveTo(-8,-12);ctx.lineTo(-18,-29);ctx.lineTo(-1,-20);
+        ctx.moveTo(8,-13);ctx.lineTo(17,-28);ctx.lineTo(19,-10);ctx.fill();
+        ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(10,-5,5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#382d35";ctx.beginPath();ctx.arc(12,-5,2,0,Math.PI*2);ctx.fill();
+      }
       if(enemy.stunned>0){ctx.fillStyle="#fff3a6";ctx.font="bold 17px system-ui";ctx.textAlign="center";ctx.fillText("✦",0,-31);}
       ctx.restore();
     }
@@ -519,7 +535,12 @@
       if (enemy.stunned > 0) { enemy.stunned = Math.max(0, enemy.stunned - delta); continue; }
       const dx = player.x + player.w / 2 - enemy.x;
       const dy = player.y + player.h / 2 - enemy.y;
-      if (Math.abs(dy) < 70 && Math.abs(dx) < 175) {
+      if (enemy.type === "glutek") {
+        // The first enemy is a gentle patrol challenge; it never lunges at the child.
+        enemy.lunge = 0;
+        enemy.x += enemy.direction * 0.9 * delta;
+        if (enemy.x < enemy.minX || enemy.x > enemy.maxX) enemy.direction *= -1;
+      } else if (Math.abs(dy) < 70 && Math.abs(dx) < 175) {
         enemy.lunge = Math.min(1, enemy.lunge + 0.08 * delta);
         enemy.direction = dx < 0 ? -1 : 1;
         enemy.x += enemy.direction * (1.2 + enemy.lunge * 2.2) * delta;
@@ -737,11 +758,11 @@
             enemy.defeated = true;
             enemy.stunned = 0;
             playTone(980);
-            ui.mission.textContent = "Dwa trafienia! Czerwony smok zniknął. Droga do litery wolna!";
+            ui.mission.textContent = enemy.type === "glutek" ? "Brawo! Leśny Glutek rozpłynął się w zielone iskierki. Droga wolna!" : "Dwa trafienia! Czerwony smok zniknął. Droga do litery wolna!";
           } else {
             enemy.stunned = 240;
             playTone(620);
-            ui.mission.textContent = "Trafienie 1 z 2! Smok odpoczywa. Traf go jeszcze raz!";
+            ui.mission.textContent = enemy.type === "glutek" ? "Glutek jest oszołomiony! Jeszcze jedno trafienie i droga będzie wolna." : "Trafienie 1 z 2! Smok odpoczywa. Traf go jeszcze raz!";
           }
           break;
         }
@@ -1711,6 +1732,7 @@
         letterZones: letters.map(letter => letter.zone),
         letterPositions: letters.map(letter => ({ char: letter.char, tier: letter.tier, y: letter.y })),
         enemyCount: state.enemies.length,
+        enemyTypes: state.enemies.map(enemy => enemy.type),
         stunnedEnemies: state.enemies.filter(enemy => enemy.stunned > 0).length,
         defeatedEnemies: state.enemies.filter(enemy => enemy.defeated).length,
         enemyHits: state.enemies.map(enemy => enemy.hits),
