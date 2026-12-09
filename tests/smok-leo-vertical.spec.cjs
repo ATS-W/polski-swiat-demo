@@ -26,6 +26,9 @@ const path = require("node:path");
     assert.equal(state.islandCount, 32, "each Polish letter must have its own island");
     assert.equal(state.zoneCount, 4, "the alphabet route must have four themed zones");
     assert.deepEqual([0,1,2,3].map(zone => state.letterZones.filter(value => value === zone).length), [8,8,8,8]);
+    assert.ok(state.letterPositions.every(letter =>
+      Math.abs(letter.y - (state.tiers[letter.tier] + 5)) < 0.01),
+      "each collectible must float directly above its own island, not between islands");
     assert.equal(state.enemyCount, 8, "red dragon guardians should protect selected islands");
     assert.equal(state.defeatedEnemies, 0, "guardians begin undefeated");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
