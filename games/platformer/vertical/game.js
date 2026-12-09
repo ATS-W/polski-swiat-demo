@@ -55,7 +55,13 @@
     matchPrompt: document.getElementById("match-prompt"),
     matchCards: document.getElementById("match-cards"),
     matchFeedback: document.getElementById("match-feedback"),
-    matchClose: document.getElementById("match-close")
+    matchClose: document.getElementById("match-close"),
+    mapToggle: document.getElementById("map-toggle"),
+    mapDialog: document.getElementById("map-dialog"),
+    mapProgress: document.getElementById("map-progress"),
+    mapZones: document.getElementById("world-map-zones"),
+    mapDetail: document.getElementById("map-detail"),
+    mapClose: document.getElementById("map-close")
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
@@ -960,6 +966,7 @@
         checkpointY: state.checkpointY,
         owlMet: state.owlMet,
         switches: [...state.activatedSwitches],
+        currentTier: getCurrentTier(),
         islands: platforms.filter(platform => platform.island).length,
         finished
       }));
@@ -1594,6 +1601,61 @@
   }
 
   ui.speak.addEventListener("click", speak);
+  const zoneNames = ["Zielony Las", "Kraina Słońca", "Błękitne Góry", "Tęczowe Niebo"];
+  function getCurrentTier() {
+    const feet = state.player.y + state.player.h;
+    let closest = 0, distance = Infinity;
+    for (let tier = 0; tier < heightPattern.length; tier++) {
+      const next = Math.abs(feet - (heightPattern[tier] + 43));
+      if (next < distance) { distance = next; closest = tier; }
+    }
+    return closest;
+  }
+
+  function openWorldMap() {
+    if (state.mode !== "playing") return;
+    state.mode = "map";
+    const currentTier = getCurrentTier();
+    const collectedTiers = letters.filter(letter => state.collected.has(letter.char)).map(letter => letter.tier);
+    const highestUnlocked = Math.max(currentTier, ...collectedTiers, 0);
+    ui.mapProgress.textContent = "Poznane litery: " + state.collected.size + "/32 · Odkryта wyspa: " + (highestUnlocked + 1) + "/32";
+    ui.mapZones.replaceChildren();
+    for (let zone = 0; zone < 4; zone++) {
+      const section = document.createElement("section");
+      section.className = "map-zone zone-" + zone;
+      const heading = document.createElement("h3");
+      heading.textContent = zoneNames[zone];
+      const islands = document.createElement("div");
+      islands.className = "map-islands";
+      for (let tier = zone * 8; tier < zone * 8 + 8; tier++) {
+        const letter = alphabet[tier];
+        const collected = state.collected.has(letter);
+        const unlocked = tier <= highestUnlocked;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "map-island " + (collected ? "completed" : tier === currentTier ? "current" : unlocked ? "open" : "locked");
+        button.disabled = !unlocked;
+        button.setAttribute("aria-label", "Wyspa " + (tier + 1) + ", litera " + letter + (collected ? ", poznana" : unlocked ? ", odkryta" : ", zablokowana"));
+        button.innerHTML = "<span class=\"map-island-number\">" + (tier + 1) + "</span><strong>" + letter + "</strong><small>" + (collected ? "POZNANA" : tier === currentTier ? "LEO TUTAJ" : unlocked ? "ODKRYTA" : "ZAMKNIĘTA") + "</small>";
+        button.addEventListener("click", () => {
+          ui.mapDetail.textContent = letter + " — " + letterLessons[letter][0] + ". " + (collected ? "Tę literę Leo już poznał!" : "To kolejna litera do odkrycia.");
+          speakPolish(letter + ". " + letterLessons[letter][0], 0.72);
+        });
+        islands.appendChild(button);
+      }
+      section.append(heading, islands);
+      ui.mapZones.appendChild(section);
+    }
+    ui.mapDetail.textContent = "Wybierz odkrytą wyspę, aby usłyszeć jej literę.";
+    ui.mapDialog.hidden = false;
+  }
+
+  function closeWorldMap() {
+    if (state.mode !== "map") return;
+    ui.mapDialog.hidden = true;
+    state.mode = "playing";
+  }
+
   function handleTalk() {
     if (state.mode !== "playing") return;
     const playerCenter = state.player.x + state.player.w / 2;
@@ -1606,6 +1668,8 @@
   }
   // Support mouse, touch and keyboard-generated clicks.
   ui.talk.addEventListener("click", handleTalk);
+  ui.mapToggle.addEventListener("click", openWorldMap);
+  ui.mapClose.addEventListener("click", closeWorldMap);
   // Tapping the playfield near an NPC is an additional touch-friendly interaction.
   canvas.addEventListener("pointerup", () => {
     if (state.mode !== "playing") return;
@@ -1659,6 +1723,9 @@
         switches: [...state.activatedSwitches]
       })
     });
+    window.__smokLeoTestQueueJump = () => { if (state.mode !== "playing") return false; state.jumpQueued = true; return true; };
+    window.__smokLeoTestOpenMap = () => { openWorldMap(); return !ui.mapDialog.hidden; };
+    window.__smokLeoTestCloseMap = () => { closeWorldMap(); return ui.mapDialog.hidden; };
     window.__smokLeoTestHitEnemy = (enemyIndex, hits = 1) => {
       const enemy = state.enemies[enemyIndex];
       if (!enemy) return false;
