@@ -1,18 +1,19 @@
-name: Deploy Smok Leo vertical preview to GitHub Pages
+name: Deploy Smok Leo demo to GitHub Pages
 
 on:
   push:
     branches:
-      - feature/smok-leo-vertical-climb
+      - main
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: github-pages-vertical-preview
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
@@ -22,17 +23,34 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout vertical preview branch
+      - name: Checkout stable demo
         uses: actions/checkout@v4
-      - name: Validate vertical game JavaScript
+      - name: Checkout vertical game branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/smok-leo-vertical-climb
+          path: vertical-source
+      - name: Add isolated vertical game to published site
         run: |
+          mkdir -p games/platformer/vertical
+          cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
+          rm -rf vertical-source
+      - name: Validate current island letter-search game
+        run: |
+          node --check games/platformer/prototype/game.js
+          node --check games/platformer/prototype/level2.js
+          node --check games/platformer/prototype/levels.js
           node --check games/platformer/vertical/game.js
+          test -s games/platformer/vertical/index.html
+          grep -q 'id="match-dialog"' games/platformer/vertical/index.html
+          grep -q 'const letterSearchChallenges' games/platformer/vertical/game.js
+          grep -q 'const canopyIslands' games/platformer/vertical/game.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload preview site
+      - name: Upload demo site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy preview
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
