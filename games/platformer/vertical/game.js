@@ -1371,6 +1371,8 @@
     if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
       event.preventDefault();
     }
+    // A modal puzzle must never queue movement or jumps behind its overlay.
+    if (state.mode !== "playing") return;
     if (key === "arrowleft" || key === "a") state.held.left = true;
     if (key === "arrowright" || key === "d") state.held.right = true;
     if (key === " " || key === "arrowup" || key === "w") {
