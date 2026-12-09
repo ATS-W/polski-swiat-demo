@@ -10,12 +10,12 @@
   const OWL_X = 720;
   const CAT_X = 5880;
   const STORAGE_KEY = "smokLeoAlphabetProgressV5";
+  const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
   const wordTokens = [
-    { id: "auto", x: 1680, y: GROUND - 48, icon: "🚗", label: "AUTO" },
-    { id: "oko", x: 1760, y: GROUND - 48, icon: "👁️", label: "OKO" },
-    { id: "mama", x: 1840, y: GROUND - 48, icon: "👩", label: "MAMA" },
-    { id: "kot", x: 1920, y: GROUND - 48, icon: "🐱", label: "KOT" },
-    { id: "dom", x: 2000, y: GROUND - 48, icon: "🏠", label: "DOM" }
+    { id: "mama", x: 5480, y: GROUND - 48, icon: "👩", label: "MAMA" },
+    { id: "tata", x: 5580, y: GROUND - 48, icon: "👨", label: "TATA" },
+    { id: "las", x: 5680, y: GROUND - 48, icon: "🌲", label: "LAS" },
+    { id: "sok", x: 5780, y: GROUND - 48, icon: "🧃", label: "SOK" }
   ];
 
   const ui = {
@@ -322,8 +322,8 @@
   }
 
   function drawWordTokens() {
-    // Words unlock only after the child has collected every learning letter.
-    if (state.collected.size < letters.length) return;
+    // First words unlock after the 11 core letters needed to build them.
+    if (!CORE_LETTERS.every(char => state.collected.has(char))) return;
     for (const token of wordTokens) {
       if (state.collectedWords.has(token.id)) continue;
       const x = token.x - state.camera;
@@ -478,6 +478,7 @@
     drawDecor();
     drawPlatforms();
     drawLetters();
+    drawWordTokens();
     drawOwl();
     drawCat();
     drawLearningMarkers();
@@ -525,6 +526,7 @@
     state.cameraY += (targetCameraY - state.cameraY) * 0.14;
 
     collectLetters();
+    collectWordTokens();
     const playerCenter = player.x + player.w / 2;
     const nearGround = Math.abs(player.y + player.h - GROUND) < 115;
     const nearOwl = nearGround && Math.abs(playerCenter - OWL_X) < 155;
@@ -636,8 +638,8 @@
   }
 
   function collectWordTokens() {
-    // Keep vocabulary hidden until the alphabet stage is complete.
-    if (state.collected.size < letters.length) return;
+    // Vocabulary becomes part of the platform adventure after the core letters.
+    if (!CORE_LETTERS.every(char => state.collected.has(char))) return;
     const player = state.player;
     for (const token of wordTokens) {
       if (state.collectedWords.has(token.id)) continue;
@@ -650,13 +652,15 @@
         updateCounters();
         saveProgress();
         playTone(1040);
-        ui.mission.textContent = "Świetnie! Zebrano słowo: " + token.label + "!";
+        ui.mission.textContent = "Brawo! Znalazłeś słowo: " + token.label + ". Posłuchaj!";
+        speakPolish(token.label, 0.78);
       }
     }
   }
 
   function updateCounters() {
     ui.collected.textContent = String(state.collected.size);
+    if (ui.wordCount) ui.wordCount.textContent = String(state.collectedWords.size);
   }
 
   function saveProgress(finished = false) {
