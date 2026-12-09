@@ -10,7 +10,8 @@
   const OWL_X = 250;
   const STORAGE_KEY = "smokLeoVerticalClimbProgressV3";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
-  const CAT_TIER = 24;
+  const CAT_TIER = 5;
+  const ENEMY_SPEED_MULTIPLIER = 0.6;
   const TIER_GAPS = [84,126,98,138,90,116,82,132,108,88,142,100,120,84,136,94,110,128,86,118,96,140,88,108,126,82,134,102,114,92,126];
   const heightPattern = [250];
   for (const gap of TIER_GAPS) heightPattern.push(heightPattern[heightPattern.length - 1] - gap);
@@ -625,17 +626,17 @@
         enemy.lunge = Math.min(1, enemy.lunge + 0.075 * delta);
         enemy.direction = dx < 0 ? -1 : 1;
         const speed = enemy.type === "glutek" ? 1.65 : 1.2;
-        enemy.x += enemy.direction * (speed + enemy.lunge * 2.1) * delta;
+        enemy.x += enemy.direction * (speed + enemy.lunge * 2.1) * delta * ENEMY_SPEED_MULTIPLIER;
       } else {
         enemy.lunge = Math.max(0, enemy.lunge - 0.08 * delta);
-        enemy.x += enemy.direction * (enemy.type === "glutek" ? 0.85 : 0.65) * delta;
+        enemy.x += enemy.direction * (enemy.type === "glutek" ? 0.85 : 0.65) * delta * ENEMY_SPEED_MULTIPLIER;
         if (enemy.x < enemy.minX || enemy.x > enemy.maxX) enemy.direction *= -1;
       }
       if (enemy.type === "nietoperz") {
-        enemy.y = enemy.homeY + Math.sin(state.frame * 0.075 + enemy.id) * 18;
-        if (Math.abs(dx) < 190 && Math.abs(dy) < 145) enemy.y += Math.sign(dy) * 0.55 * delta;
+        enemy.y = enemy.homeY + Math.sin(state.frame * 0.045 + enemy.id) * 18;
+        if (Math.abs(dx) < 190 && Math.abs(dy) < 145) enemy.y += Math.sign(dy) * 0.55 * delta * ENEMY_SPEED_MULTIPLIER;
       } else if (enemy.type === "pszczola") {
-        enemy.y = enemy.homeY + Math.sin(state.frame * 0.14 + enemy.id) * 13;
+        enemy.y = enemy.homeY + Math.sin(state.frame * 0.084 + enemy.id) * 13;
       } else {
         enemy.y = enemy.homeY;
       }
@@ -1839,6 +1840,7 @@
         tiers: [...heightPattern],
         tierGaps: [...TIER_GAPS],
         catTier: CAT_TIER,
+        enemySpeedMultiplier: ENEMY_SPEED_MULTIPLIER,
         catPlatformY: CAT_PLATFORM_Y,
         gatePlatformY: GATE_PLATFORM_Y,
         letterCount: letters.length,
