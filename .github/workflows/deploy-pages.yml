@@ -32,7 +32,7 @@ jobs:
         with:
           ref: feature/smok-leo-vertical-climb
           path: vertical-source
-      # Package the latest vertical climb branch beside the unchanged stable prototype.
+      # Publish the latest tested vertical climb branch beside the unchanged stable prototype.
       - name: Publish latest vertical game without replacing stable prototype
         run: |
           mkdir -p games/platformer/vertical
