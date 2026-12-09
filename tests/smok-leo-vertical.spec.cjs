@@ -23,16 +23,8 @@ const path = require("node:path");
     assert.equal(state.letterCount, 32, "the climb must retain the full Polish alphabet");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
-    assert.equal(state.platforms.length >= 60, true, "the route should contain a continuous platform chain");
-    const route = state.platforms.filter(platform => platform.h <= 20).sort((a, b) => a.x - b.x);
-    for (let i = 1; i < route.length; i++) {
-      const previous = route[i - 1];
-      const current = route[i];
-      assert.ok(current.x <= previous.x + previous.w + 42,
-        "every next platform must be reachable without a horizontal gap");
-      assert.ok(Math.abs(current.y - previous.y) <= 70,
-        "the vertical step between neighboring platforms must remain jumpable");
-    }
+    assert.equal(state.islands, 11, "the world must contain eleven broad canopy islands");
+    assert.ok(state.platforms.length < 20, "old narrow secret-path platform chains must be removed");
 
     await page.keyboard.down("ArrowRight");
     await page.waitForTimeout(900);
@@ -70,20 +62,19 @@ const path = require("node:path");
       "approaching a forest station must open its matching challenge");
     await page.locator("#match-dialog").waitFor({ state: "visible" });
     assert.equal(await page.locator("#match-cards .match-card").count(), 6,
-      "each forest challenge must contain three letter-picture pairs");
-    await page.locator('.match-card[data-pair="A"]').first().click();
-    await page.locator('.match-card[data-pair="B"]').last().click();
-    await page.waitForFunction(() => document.querySelector("#match-feedback").textContent.includes("Spróbuj"),
-      { timeout: 1500 });
-    await page.waitForTimeout(700);
-    for (const pair of ["A", "B", "C"]) {
-      await page.locator('.match-card[data-pair="' + pair + '"][data-kind="letter"]').click();
-      await page.locator('.match-card[data-pair="' + pair + '"][data-kind="picture"]').click();
-    }
+      "each letter-search station must offer six letter choices");
+    assert.equal(await page.locator("#match-prompt").textContent(), "Znajdź literę: A");
+    await page.locator('.match-card[data-letter="Z"]').click();
+    await page.waitForFunction(() => document.querySelector("#match-feedback").textContent.includes("inna litera"));
+    await page.locator('.match-card[data-letter="A"]').click();
+    await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Znajdź literę: B");
+    await page.locator('.match-card[data-letter="B"]').click();
+    await page.waitForFunction(() => document.querySelector("#match-prompt").textContent === "Znajdź literę: C");
+    await page.locator('.match-card[data-letter="C"]').click();
     await page.locator("#match-dialog").waitFor({ state: "hidden", timeout: 2500 });
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.ok(state.switches.includes("sun"),
-      "the secret forest route must unlock only after all three pairs are matched");
+      "the island station must register completion only after all three letters are found");
 
     await page.screenshot({ path: path.join(artifactDir, "vertical-desktop.png"), fullPage: true });
     assert.deepEqual(errors, [], "the game must not produce browser runtime errors");
