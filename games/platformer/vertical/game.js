@@ -1345,7 +1345,7 @@
   function handleTalk() {
     if (state.mode !== "playing") return;
     const playerCenter = state.player.x + state.player.w / 2;
-    if (Math.abs(playerCenter - CAT_X) < 155) {
+    if (isNearCat()) {
       openCatDialog();
       return;
     }
