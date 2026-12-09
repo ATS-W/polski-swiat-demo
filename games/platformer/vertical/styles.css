@@ -202,7 +202,7 @@
 .mode-choice:active{transform:translateY(2px);box-shadow:0 2px 0 #c6dfcb}
 .adventure-choice{border-color:#e4c36e}
 .practice-choice{border-color:#8ec9a3}
-@media(max-width:600px){.stage-wrap{aspect-ratio:3/4;min-height:min(70dvh,680px)}.mode-card{width:min(390px,96%);padding:14px}.mode-choice{padding:10px}.mode-choice>span{font-size:26px}}
+@media(max-width:600px){.mode-card{width:min(390px,96%);padding:14px}.mode-choice{padding:10px}.mode-choice>span{font-size:26px}}
 .game-shell:fullscreen .mode-select{padding:clamp(8px,2vmin,20px)}
 .game-shell:fullscreen .mode-card{width:min(420px,92vw);max-height:90dvh}
 @media(orientation:landscape) and (max-height:520px){.mode-card{width:min(560px,92vw);padding:8px 14px}.mode-dragon{font-size:24px}.mode-card h2{font-size:18px}.mode-card>p:not(.eyebrow){margin-bottom:5px}.mode-choice{display:inline-grid;width:48%;vertical-align:top;padding:8px;margin:4px 1%}.mode-choice>span{font-size:22px}.mode-choice strong{font-size:13px}.mode-choice small{font-size:10px}}
