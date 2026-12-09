@@ -11,10 +11,10 @@
   const CAT_X = 400;
   const STORAGE_KEY = "smokLeoVerticalClimbProgressV2";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
-  const TOP_TIER_Y = -1750;
+  const TOP_TIER_Y = -2750;
   const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
   const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
-  const MAX_CAMERA_Y = 2100;
+  const MAX_CAMERA_Y = 3100;
   const wordTokens = [
     { id: "mama", x: 205, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
     { id: "tata", x: 295, y: GATE_PLATFORM_Y - 28, icon: "👨", label: "TATA" },
@@ -59,21 +59,28 @@
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
-  // Eleven broad islands are stacked from the forest floor to the summit.
-  // Their small alternating horizontal offsets keep the route climbable on a phone.
-  const heightPattern = Array.from({ length: 11 }, (_, index) => 250 - index * 200);
+  // Sixteen broad islands carry exactly two letters each.
+  const heightPattern = Array.from({ length: 16 }, (_, index) => 250 - index * 200);
   const islandX = index => index % 2 === 0 ? 140 : 300;
   const islandWidth = 520;
-  // Three letters float at staggered heights above each island; the final island has two.
-  const letterJumpOffsets = [68, 90, 82];
   const letters = alphabet.map((char, index) => {
-    const tier = Math.floor(index / 3);
+    const tier = Math.floor(index / 2);
+    const slot = index % 2;
     return {
       char,
-      x: islandX(tier) + 85 + (index % 3) * 175,
-      y: heightPattern[tier] - letterJumpOffsets[index % 3]
+      x: islandX(tier) + (slot === 0 ? 150 : 370),
+      y: heightPattern[tier] - (slot === 0 ? 72 : 98),
+      tier
     };
   });
+
+  // Red dragon guardians patrol selected islands and protect nearby letters.
+  const enemies = [1, 3, 5, 7, 9, 11, 13, 15].map((tier, index) => ({
+    id: index, tier, x: islandX(tier) + 250, homeX: islandX(tier) + 250,
+    y: heightPattern[tier] + 5, minX: islandX(tier) + 90,
+    maxX: islandX(tier) + islandWidth - 90, direction: index % 2 ? -1 : 1,
+    stunned: 0, lunge: 0
+  }));
 
   // The forest floor is the starting clearing. All progression after the owl is upward.
   const platforms = [{ x: 0, y: GROUND, w: WORLD, h: 100 }];
@@ -161,9 +168,11 @@
     matchCount: 0,
     matchLocked: false,
     rainbowPlatforms: [],
-    rainbowQueued: false,
-    rainbowCooldown: 0,
-    lastRainbowLanding: 0
+    fireQueued: false,
+    fireCooldown: 0,
+    fireballs: [],
+    enemies: [],
+    enemyHitCooldown: 0
   };
 
   function createPlayer(x, y) {
@@ -446,24 +455,76 @@
     }
   }
 
-  function createRainbowBridge() {
-    if (!state.owlMet || state.rainbowCooldown > 0) return;
-    const player = state.player;
-    const direction = player.face || 1;
-    const baseY = player.y + 10;
-    const heights = [0, 34, 62, 62, 34, 0];
-    const startX = player.x + (direction > 0 ? player.w + 8 : -6);
-    heights.forEach((rise, index) => {
-      const x = startX + direction * index * 58;
-      state.rainbowPlatforms.push({
-        x: Math.max(0, Math.min(WORLD - 66, x)),
-        y: Math.max(74, baseY - rise), w: 66, h: 14,
-        life: 720, color: index % 6, rainbow: true
-      });
+  function fireRainbowShot() {
+    if (!state.owlMet || state.fireCooldown > 0) return;
+    const player = state.player, direction = player.face || 1;
+    state.fireballs.push({
+      x: player.x + (direction > 0 ? player.w + 3 : -19),
+      y: player.y + 18, vx: direction * 8.5, life: 78
     });
-    state.rainbowCooldown = 48;
-    playTone(740);
-    ui.mission.textContent = "Tęczowy most! Wskocz na kolorowe stopnie i ruszaj wyżej.";
+    state.fireCooldown = 34;
+    playTone(820);
+    ui.mission.textContent = "Tęczowy ogień! Traf czerwonego smoka, aby na chwilę go uśpić.";
+  }
+
+  function drawRainbowShots() {
+    const colors = ["#ff5265", "#ffae42", "#ffe45b", "#54d889", "#4db9ff", "#a477ff"];
+    for (const shot of state.fireballs) {
+      const x = shot.x - state.camera;
+      ctx.save(); ctx.shadowColor = "#fff4a8"; ctx.shadowBlur = 18;
+      colors.forEach((color, i) => {
+        ctx.fillStyle = color; ctx.beginPath();
+        ctx.arc(x - i * 4 * Math.sign(shot.vx), shot.y, 8 - i * 0.55, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = "#fff8d8"; ctx.beginPath(); ctx.arc(x, shot.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawRedDragons() {
+    for (const enemy of state.enemies) {
+      const x = enemy.x - state.camera;
+      if (x < -65 || x > W + 65) continue;
+      ctx.save(); ctx.translate(x, enemy.y + Math.sin(state.frame * 0.12 + enemy.id) * 2);
+      if (enemy.direction < 0) ctx.scale(-1, 1);
+      ctx.globalAlpha = enemy.stunned > 0 ? 0.55 : 1;
+      ctx.fillStyle = "#d94c4c"; ctx.beginPath(); ctx.ellipse(0, 0, 24, 19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f4a1a1"; ctx.beginPath(); ctx.ellipse(5, 8, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#b93445"; ctx.beginPath();
+      ctx.moveTo(-8,-12);ctx.lineTo(-18,-29);ctx.lineTo(-1,-20);
+      ctx.moveTo(8,-13);ctx.lineTo(17,-28);ctx.lineTo(19,-10);ctx.fill();
+      ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(10,-5,5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#382d35";ctx.beginPath();ctx.arc(12,-5,2,0,Math.PI*2);ctx.fill();
+      if(enemy.stunned>0){ctx.fillStyle="#fff3a6";ctx.font="bold 17px system-ui";ctx.textAlign="center";ctx.fillText("✦",0,-31);}
+      ctx.restore();
+    }
+  }
+
+  function updateGuardians(delta) {
+    const player = state.player;
+    for (const enemy of state.enemies) {
+      if (enemy.stunned > 0) { enemy.stunned = Math.max(0, enemy.stunned - delta); continue; }
+      const dx = player.x + player.w / 2 - enemy.x;
+      const dy = player.y + player.h / 2 - enemy.y;
+      if (Math.abs(dy) < 70 && Math.abs(dx) < 175) {
+        enemy.lunge = Math.min(1, enemy.lunge + 0.08 * delta);
+        enemy.direction = dx < 0 ? -1 : 1;
+        enemy.x += enemy.direction * (1.2 + enemy.lunge * 2.2) * delta;
+      } else {
+        enemy.lunge = 0; enemy.x += enemy.direction * 0.65 * delta;
+        if (enemy.x < enemy.minX || enemy.x > enemy.maxX) enemy.direction *= -1;
+      }
+      enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.x));
+      const touching = player.x + player.w > enemy.x - 19 && player.x < enemy.x + 19 &&
+        player.y + player.h > enemy.y - 17 && player.y < enemy.y + 17;
+      if (touching && state.enemyHitCooldown <= 0) {
+        state.enemyHitCooldown = 75;
+        player.vx = (dx < 0 ? -1 : 1) * 5.2; player.vy = -5.2;
+        player.onGround = false; player.jumpsRemaining = Math.max(1, player.jumpsRemaining);
+        playTone(190);
+        ui.mission.textContent = "Ojej! Czerwony smok odepchnął Leo. Użyj tęczowego ognia, aby go ogłuszyć!";
+      }
+    }
   }
 
   function drawThornPatches() {
@@ -624,6 +685,8 @@
     drawDecor();
     drawPlatforms();
     drawRainbowPlatforms();
+    drawRainbowShots();
+    drawRedDragons();
     drawForestSwitches();
     drawThornPatches();
     drawLetters();
@@ -640,10 +703,24 @@
     if (state.mode !== "playing") return;
     state.frame++;
     const player = state.player;
-    state.rainbowCooldown = Math.max(0, state.rainbowCooldown - delta);
+    state.fireCooldown = Math.max(0, state.fireCooldown - delta);
+    state.enemyHitCooldown = Math.max(0, state.enemyHitCooldown - delta);
     state.rainbowPlatforms = state.rainbowPlatforms.filter(platform => (platform.life -= delta) > 0);
-    if (state.rainbowQueued) createRainbowBridge();
-    state.rainbowQueued = false;
+    if (state.fireQueued) fireRainbowShot();
+    state.fireQueued = false;
+    for (const shot of state.fireballs) {
+      shot.x += shot.vx * delta; shot.life -= delta;
+      for (const enemy of state.enemies) {
+        if (enemy.stunned > 0) continue;
+        if (Math.abs(shot.x - enemy.x) < 27 && Math.abs(shot.y - enemy.y) < 27) {
+          enemy.stunned = 240; shot.life = 0; playTone(620);
+          ui.mission.textContent = "Brawo! Czerwony smok zasnął. Zbierz chronioną literę!";
+          break;
+        }
+      }
+    }
+    state.fireballs = state.fireballs.filter(shot => shot.life > 0 && shot.x > -30 && shot.x < WORLD + 30);
+    updateGuardians(delta);
     const target = (state.held.right ? 1 : 0) - (state.held.left ? 1 : 0);
     player.vx = target * 3.1;
     if (target) player.face = target;
@@ -721,8 +798,8 @@
     if (!nearCat) checkQuizTrigger();
 
     if (player.y < TOP_TIER_Y + 120 &&
-        player.x + player.w / 2 > islandX(10) + 170 &&
-        player.x + player.w / 2 < islandX(10) + islandWidth &&
+        player.x + player.w / 2 > islandX(15) + 170 &&
+        player.x + player.w / 2 < islandX(15) + islandWidth &&
         state.collected.size === letters.length) {
       finish();
     }
@@ -1053,9 +1130,11 @@
     state.matchLocked = false;
     ui.matchDialog.hidden = true;
     state.rainbowPlatforms = [];
-    state.rainbowCooldown = 0;
-    state.rainbowQueued = false;
-    state.lastRainbowLanding = 0;
+    state.fireballs = [];
+    state.fireCooldown = 0;
+    state.fireQueued = false;
+    state.enemyHitCooldown = 0;
+    state.enemies = enemies.map(enemy => ({ ...enemy, stunned: 0, lunge: 0 }));
     ui.letterDialog.hidden = true;
     updateCounters();
     ui.finish.hidden = true;
@@ -1336,7 +1415,7 @@
       if (!event.repeat) state.jumpQueued = true;
       state.held.jump = true;
     }
-    if (key === "q" || key === "x") state.rainbowQueued = true;
+    if (key === "q" || key === "x") state.fireQueued = true;
     if (key === "enter" || key === "e") interact();
   });
 
@@ -1360,7 +1439,7 @@
   const rainbowButton = document.getElementById("rainbow-button");
   if (rainbowButton) rainbowButton.addEventListener("pointerdown", event => {
     event.preventDefault();
-    state.rainbowQueued = true;
+    state.fireQueued = true;
   });
   let joystickPointer = null;
   let jumpPointers = new Map();
@@ -1498,6 +1577,10 @@
         collected: state.collected.size,
         tiers: [...heightPattern],
         letterCount: letters.length,
+        lettersPerTier: heightPattern.map((_, tier) => letters.filter(letter => letter.tier === tier).length),
+        enemyCount: state.enemies.length,
+        stunnedEnemies: state.enemies.filter(enemy => enemy.stunned > 0).length,
+        fireballCount: state.fireballs.length,
         worldWidth: WORLD,
         topTierY: TOP_TIER_Y,
         islandXs: canopyIslands.map(platform => platform.x),
