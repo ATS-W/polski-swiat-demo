@@ -47,3 +47,12 @@ button,a{-webkit-tap-highlight-color:transparent}.lesson-shell{width:min(900px,1
 .mission-button{cursor:pointer;min-height:54px}
 .mission-button:focus-visible,.audio-chip:focus-visible,.option-button:focus-visible{outline:3px solid #e4b94f;outline-offset:2px}
 @media(min-width:700px){.chapter-card.world-card{padding:20px}.world-icon{flex-basis:64px;height:64px;font-size:34px}}
+
+
+/* Clear visual-first choices for children who are not reading yet. */
+.option-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:104px}
+.option-visual{font-size:clamp(28px,8vw,42px);line-height:1.05}
+.option-label{font-size:17px;line-height:1.2}
+.world-step{color:#4d765d}
+.mission-button small{line-height:1.35}
+@media(max-width:520px){.option-button{min-height:90px}.option-visual{font-size:34px}}
