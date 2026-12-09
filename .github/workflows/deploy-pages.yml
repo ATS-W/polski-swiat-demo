@@ -1,5 +1,5 @@
 name: Deploy Smok Leo demo and vertical climb to GitHub Pages
-# Publish the tested 32-island vertical game with updated guardians from feature/smok-leo-vertical-climb; deploy from main so GitHub Pages environment permissions are respected.
+# Publish the browser-tested slower guardians, relocated Kropka and refreshed touch controls from feature/smok-leo-vertical-climb; deploy from main so GitHub Pages environment permissions are respected.
 
 on:
   push:
@@ -49,6 +49,9 @@ jobs:
           grep -q 'id="match-dialog"' games/platformer/vertical/index.html
           grep -q 'const letterSearchChallenges' games/platformer/vertical/game.js
           grep -q 'const canopyIslands' games/platformer/vertical/game.js
+          grep -q 'const CAT_TIER = 5' games/platformer/vertical/game.js
+          grep -q 'const ENEMY_SPEED_MULTIPLIER = 0.6' games/platformer/vertical/game.js
+          grep -q 'jump-label' games/platformer/vertical/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload demo site
