@@ -122,6 +122,11 @@
     });
   }
   ui.speak.addEventListener("click",()=>speak(state.active?.say));document.getElementById("sound-toggle").addEventListener("click",e=>{state.muted=!state.muted;e.currentTarget.textContent=state.muted?"🔇":"🔊";if(state.muted&&"speechSynthesis"in window)speechSynthesis.cancel();});document.getElementById("restart").addEventListener("click",reset);document.getElementById("levels-button").addEventListener("click",()=>location.href="./levels.html");
+  window.__smokLeoLevel2Test = {
+    debug: () => ({ mode: state.mode, collectedLetters: [...state.letters], quizIndex: state.quizIndex, completed: state.completed, camera: state.camera }),
+    start: () => { if (state.mode !== "intro") return false; ui.intro.hidden = true; state.mode = "playing"; return true; },
+    openQuiz: index => { if (!Number.isInteger(index) || index < 0 || index >= quizzes.length) return false; state.quizIndex = index; state.mode = "playing"; openQuiz(); return state.mode === "quiz"; }
+  };
   function loop(t){const d=state.last?Math.min((t-state.last)/16.667,2.5):1;state.last=t;update(d);render();requestAnimationFrame(loop);}
   let unlocked=false;try{const p=JSON.parse(localStorage.getItem(GLOBAL_KEY)||"{}");unlocked=!!p.level1Completed;}catch(_){}
   if(!unlocked){state.mode="locked";ui.locked.hidden=false;}else{load();state.mode="intro";ui.intro.hidden=false;ui.introStart.addEventListener("click",()=>{ui.intro.hidden=true;state.mode="playing";speak("Witaj w Dolinie Samogłosek! Pomóż mi odzyskać cztery słowa. Najpierw znajdź literę, potem wybierz obrazek i ułóż słowo z sylab.");});requestAnimationFrame(loop);}
