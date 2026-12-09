@@ -241,9 +241,20 @@ const path = require("node:path");
     assert.ok(Math.abs(stageSize - 0.8) < 0.04,
       "level 2 must display as a tall vertical game viewport");
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
-    assert.equal(verticalState.platformCount, 9, "level 2 must have a ground platform and eight ascending islands");
+    assert.equal(verticalState.platformCount, 11, "level 2 must have a ground platform, eight main islands and two secret side islands");
+    assert.equal(verticalState.secretIslandCount, 2, "two optional secret islands must be available for Kropka's side quest");
     assert.equal(verticalState.cardCount, 8, "level 2 must contain eight picture-and-syllable learning cards");
     assert.equal(verticalState.enemyCount, 4, "four new friendly guardians should patrol level 2");
+    assert.equal(await levelTwoPage.locator("#talk-button").count(), 1, "Kropka interaction button must be present");
+    assert.equal(await levelTwoPage.locator("#cat-dialog").count(), 1, "Kropka side-quest dialogue must be present");
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.talkToKropka()), true, "Leo must be able to start Kropka's side quest");
+    assert.match(await levelTwoPage.locator("#cat-text").textContent(), /trzy magiczne nutki/);
+    await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.closeCatDialog());
+    for (const noteIndex of [0,1,2]) assert.equal(await levelTwoPage.evaluate(index => window.__smokLeoLevel2Test.collectSecretNote(index), noteIndex), true);
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.talkToKropka()), true);
+    assert.match(await levelTwoPage.locator("#cat-text").textContent(), /wszystkie trzy nutki/);
+    await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.closeCatDialog());
+    assert.equal((await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug())).catReward, true, "Kropka must grant the side-quest reward after all notes are returned");
     assert.deepEqual(verticalState.controls, { joystick: true, jump: true, fire: true },
       "level 2 must use the same joystick, jump and rainbow controls as level 1");
     assert.deepEqual([verticalState.player.w, verticalState.player.h], [42, 48], "Leo must keep the same gameplay proportions as level 1");
@@ -281,7 +292,7 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "the second level must not produce browser runtime errors");
     await levelTwo.close();
 
-    console.log("PASS: level 1 regression checks, portrait level 2, shared joystick/jump/rainbow controls, eight picture-and-syllable cards, four guardians, and mobile card visibility.");
+    console.log("PASS: level 1 regression checks, portrait level 2, shared controls, eight learning cards, four guardians, Kropka side quest and secret islands.");
   } finally {
     await browser.close();
   }
