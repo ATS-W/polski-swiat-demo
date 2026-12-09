@@ -485,7 +485,7 @@
     });
     state.fireCooldown = 34;
     playTone(820);
-    ui.mission.textContent = "Tęczowy ogień! Traf czerwonego smoka, aby na chwilę go uśpić.";
+    ui.mission.textContent = "Tęczowy ogień! Traf strażnika, aby go oszołomić.";
   }
 
   function drawRainbowShots() {
