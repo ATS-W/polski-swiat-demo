@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
-  const WORLD=720,GROUND=820,KEY="smokLeoLevel2ProgressV1",GLOBAL_KEY="smokLeoLevelProgressV1";
+  const WORLD=720,GROUND=820,KEY="smokLeoLevel2ProgressV2",GLOBAL_KEY="smokLeoLevelProgressV1";
   const letters=[{x:245,y:665,char:"E",tier:1},{x:475,y:555,char:"I",tier:2},{x:245,y:445,char:"U",tier:3},{x:475,y:335,char:"Y",tier:4}];
 
   const quizzes=[
