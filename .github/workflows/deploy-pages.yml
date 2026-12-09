@@ -1,4 +1,5 @@
 name: Deploy Smok Leo demo and vertical climb to GitHub Pages
+# Publish the latest collision fixes from feature/smok-leo-vertical-climb.
 
 on:
   push:
