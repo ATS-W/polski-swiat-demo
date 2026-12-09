@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -20,19 +21,28 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
+      - name: Checkout stable demo
         uses: actions/checkout@v4
+      - name: Checkout vertical game branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/smok-leo-vertical-climb
+          path: vertical-source
+      - name: Add isolated vertical game to published site
+        run: |
+          mkdir -p games/platformer/vertical
+          cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
+          rm -rf vertical-source
       - name: Validate game JavaScript
         run: |
           node --check games/platformer/prototype/game.js
           node --check games/platformer/prototype/level2.js
           node --check games/platformer/prototype/levels.js
+          node --check games/platformer/vertical/game.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload demo site
         uses: actions/upload-pages-artifact@v3
         with:
