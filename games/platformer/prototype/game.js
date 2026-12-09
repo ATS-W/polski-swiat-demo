@@ -149,7 +149,10 @@
     answerLocked: false,
     activeLetter: null,
     owlMet: false,
-    activatedSwitches: new Set()
+    activatedSwitches: new Set(),
+    rainbowPlatforms: [],
+    rainbowQueued: false,
+    rainbowCooldown: 0
   };
 
   function createPlayer(x, y) {
@@ -401,6 +404,41 @@
     }
   }
 
+  function drawRainbowPlatforms() {
+    const rainbowColors = ["#ff5d65", "#ffb84d", "#ffe36e", "#69d58a", "#62b8ff", "#9a83ff"];
+    for (const platform of state.rainbowPlatforms) {
+      const x = platform.x - state.camera;
+      if (x + platform.w < 0 || x > W) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, platform.life / 24);
+      ctx.shadowColor = "#fff4b8";
+      ctx.shadowBlur = 12;
+      rounded(x, platform.y, platform.w, platform.h, 8, "#fff8dc");
+      rounded(x + 2, platform.y + 2, platform.w - 4, 5, 5, rainbowColors[platform.color]);
+      ctx.restore();
+    }
+  }
+
+  function createRainbowBridge() {
+    if (!state.owlMet || state.rainbowCooldown > 0) return;
+    const player = state.player;
+    const direction = player.face || 1;
+    const baseY = player.y + player.h - 18;
+    const heights = [0, 34, 62, 62, 34, 0];
+    const startX = player.x + (direction > 0 ? player.w + 8 : -6);
+    heights.forEach((rise, index) => {
+      const x = startX + direction * index * 58;
+      state.rainbowPlatforms.push({
+        x: Math.max(0, Math.min(WORLD - 66, x)),
+        y: Math.max(74, baseY - rise), w: 66, h: 14,
+        life: 480, color: index % 6
+      });
+    });
+    state.rainbowCooldown = 48;
+    playTone(740);
+    ui.mission.textContent = "Tęczowy most! Wskocz na kolorowe stopnie i ruszaj wyżej.";
+  }
+
   function drawSecretPlatforms() {
     for (const item of forestSwitches) {
       if (!state.activatedSwitches.has(item.id)) continue;
@@ -570,6 +608,7 @@
     drawDecor();
     drawPlatforms();
     drawSecretPlatforms();
+    drawRainbowPlatforms();
     drawForestSwitches();
     drawThornPatches();
     drawLetters();
@@ -586,6 +625,10 @@
     if (state.mode !== "playing") return;
     state.frame++;
     const player = state.player;
+    state.rainbowCooldown = Math.max(0, state.rainbowCooldown - delta);
+    state.rainbowPlatforms = state.rainbowPlatforms.filter(platform => (platform.life -= delta) > 0);
+    if (state.rainbowQueued) createRainbowBridge();
+    state.rainbowQueued = false;
     const target = (state.held.right ? 1 : 0) - (state.held.left ? 1 : 0);
     player.vx = target * 3.1;
     if (target) player.face = target;
@@ -597,7 +640,7 @@
     player.y += player.vy * delta;
     player.onGround = false;
 
-    for (const platform of platforms) {
+    for (const platform of platforms.concat(state.rainbowPlatforms)) {
       const overlapsX = player.x + player.w > platform.x &&
         player.x < platform.x + platform.w;
       const crossedTop = previousBottom <= platform.y + 4 &&
@@ -963,6 +1006,9 @@
     state.activeLetter = null;
     state.owlMet = false;
     state.activatedSwitches.clear();
+    state.rainbowPlatforms = [];
+    state.rainbowCooldown = 0;
+    state.rainbowQueued = false;
     ui.letterDialog.hidden = true;
     updateCounters();
     ui.finish.hidden = true;
@@ -1136,6 +1182,7 @@
     if (key === " " || key === "arrowup" || key === "w") {
       state.jumpQueued = true;
     }
+    if (key === "q" || key === "x") state.rainbowQueued = true;
     if (key === "enter" || key === "e") interact();
   });
 
@@ -1154,6 +1201,11 @@
   const joystickZone = document.getElementById("joystick-zone");
   const joystickThumb = document.getElementById("joystick-thumb");
   const jumpZone = document.getElementById("jump-zone");
+  const rainbowButton = document.getElementById("rainbow-button");
+  if (rainbowButton) rainbowButton.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    state.rainbowQueued = true;
+  });
   let joystickPointer = null;
   let jumpPointers = new Map();
   function releaseJoystick() {
