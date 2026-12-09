@@ -505,7 +505,7 @@
   }
 
   function updateGuardians(delta) {
-    if (!state.owlMet) return;
+    if (!state.owlMet) return false;
     const player = state.player;
     for (const enemy of state.enemies) {
       if (enemy.defeated) continue;
@@ -525,9 +525,10 @@
         player.y + player.h > enemy.y - 17 && player.y < enemy.y + 17;
       if (touching && state.enemyHitCooldown <= 0 && state.hazardGrace <= 0) {
         setbackAfterHazard(enemy.tier, "smok");
-        return;
+        return true;
       }
     }
+    return false;
   }
 
   function drawThornPatches() {
@@ -713,10 +714,16 @@
     if (state.fireQueued) fireRainbowShot();
     state.fireQueued = false;
     for (const shot of state.fireballs) {
-      shot.x += shot.vx * delta; shot.life -= delta;
+      const previousX = shot.x;
+      shot.x += shot.vx * delta;
+      shot.life -= delta;
       for (const enemy of state.enemies) {
         if (enemy.defeated) continue;
-        if (Math.abs(shot.x - enemy.x) < 27 && Math.abs(shot.y - enemy.y) < 27) {
+        // Swept collision prevents a fast rainbow shot from skipping over a small dragon between frames.
+        const left = Math.min(previousX, shot.x);
+        const right = Math.max(previousX, shot.x);
+        const crossedEnemy = right >= enemy.x - 39 && left <= enemy.x + 39;
+        if (crossedEnemy && Math.abs(shot.y - enemy.y) < 43) {
           enemy.hits += 1;
           shot.life = 0;
           if (enemy.hits >= 2) {
@@ -734,7 +741,8 @@
       }
     }
     state.fireballs = state.fireballs.filter(shot => shot.life > 0 && shot.x > -30 && shot.x < WORLD + 30);
-    updateGuardians(delta);
+    // A setback replaces state.player; stop this frame so no stale player reference can undo it.
+    if (updateGuardians(delta)) return;
     const target = (state.held.right ? 1 : 0) - (state.held.left ? 1 : 0);
     state.hitPush *= Math.pow(0.82, delta);
     player.vx = target * 3.1 + state.hitPush;
@@ -1647,6 +1655,22 @@
       enemy.hits = hits;
       enemy.defeated = hits >= 2;
       enemy.stunned = hits === 1 ? 240 : 0;
+      return true;
+    };
+    window.__smokLeoTestFireAtEnemy = enemyIndex => {
+      const enemy = state.enemies[enemyIndex];
+      if (!enemy || enemy.defeated) return false;
+      state.fireballs.push({ x: enemy.x - 55, y: enemy.y, vx: 8.5, life: 30 });
+      return true;
+    };
+    window.__smokLeoTestTouchEnemy = enemyIndex => {
+      const enemy = state.enemies[enemyIndex];
+      if (!enemy || enemy.defeated) return false;
+      state.owlMet = true;
+      state.enemyHitCooldown = 0;
+      state.hazardGrace = 0;
+      state.player = createPlayer(enemy.x - 20, enemy.y - 30);
+      updateGuardians(1);
       return true;
     };
     window.__smokLeoTestHazard = tier => {
