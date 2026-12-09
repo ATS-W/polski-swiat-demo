@@ -4,9 +4,9 @@ Publiczna wersja demonstracyjna dziecięcej gry do nauki języka polskiego.
 
 ## Co zawiera demo
 - platformową przygodę z Smokiem Leo;
-- świat przygód i cztery krainy;
-- lekcje A0 oparte na manifeście JSON;
-- wybieranie odpowiedzi, słuchanie i układanie elementów;
+- jeden świat „Wielki Las Alfabetu” z kolejnymi etapami nauki;
+- pierwszy poziom A0: 11 liter, 12 sylab, 4 słowa i misja finałowa;
+- zadania bez pisania: wybieranie, słuchanie, łączenie liter i budowanie słów;
 - lokalny zapis postępów w przeglądarce;
 - syntezę mowy pl-PL, jeśli jest dostępna w urządzeniu.
 
@@ -30,3 +30,7 @@ Demo update: Kropka now has an interactive dialogue and collectible objects disa
 
 
 Demo update: word-picture pickups (AUTO, OKO, MAMA, KOT, DOM) now disappear when collected; Kropka's dialogue button opens her conversation and starts the quiz when its prerequisites are met.
+
+
+## Pierwszy poziom — cel nauki
+Dziecko rozpoznaje litery A, E, I, O, U, Y, M, T, K, S, L; ćwiczy sylaby MA/MO/MU, TA/TO/TU, LA/LO/LU, SA/SO/SU; buduje słowa MAMA, TATA, LAS i SOK. To fundament czytania, a nie cały polski alfabet. Ą, Ę, Ó i pozostałe spółgłoski są przewidziane na następne poziomy.
