@@ -29,9 +29,17 @@ const path = require("node:path");
     assert.ok(state.letterPositions.every(letter =>
       Math.abs(letter.y - (state.tiers[letter.tier] + 5)) < 0.01),
       "each collectible must float directly above its own island, not between islands");
-    assert.equal(state.enemyCount, 8, "guardians should protect selected islands");
-    assert.equal(state.enemyTypes[0], "glutek", "the first forest guardian must be the new Leśny Glutek");
-    assert.ok(state.enemyTypes.slice(1).every(type => type === "smok"), "other guardians should retain their existing red-dragon behavior");
+    assert.equal(state.enemyCount, 12, "twelve guardians should protect the climbing route");
+    assert.equal(state.enemyTypes[0], "glutek", "the first forest guardian must be Leśny Glutek");
+    assert.equal(state.enemyTypes.filter(type => type === "smok").length, 7, "the seven classic red dragons must remain");
+    assert.equal(state.enemyTypes.filter(type => type === "nietoperz").length, 2, "two fluttering bats should guard upper islands");
+    assert.equal(state.enemyTypes.filter(type => type === "pszczola").length, 2, "two zig-zag bees should guard upper islands");
+    assert.equal(state.catTier, 24, "Kropka should be moved down from the summit to about one fifth of the level");
+    const catDepth = (state.catPlatformY - state.gatePlatformY) / (456 - state.gatePlatformY);
+    assert.ok(catDepth > 0.18 && catDepth < 0.23, "Kropka should stand about twenty percent below the top");
+    assert.ok(state.tierGaps.every((gap, i, all) => i === 0 || gap !== all[i - 1]),
+      "vertical island gaps should vary instead of repeating one fixed distance");
+    assert.ok(new Set(state.tierGaps).size >= 8, "the climb should use a visibly varied range of island spacing");
     assert.equal(state.defeatedEnemies, 0, "guardians begin undefeated");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
@@ -78,6 +86,13 @@ const path = require("node:path");
     assert.equal(state.leafTokens, 1, "defeating Glutek must award one leaf of courage");
     assert.match(await page.locator("#mission").textContent(), /Liść odwagi \+1/,
       "the reward must be announced in Polish");
+
+    assert.equal(await page.evaluate(() => window.__smokLeoTestFireAtEnemy(2)), true);
+    await page.waitForFunction(() => window.__smokLeoDebug().enemyHits[2] === 1, { timeout: 2500 });
+    assert.equal(await page.evaluate(() => window.__smokLeoTestFireAtEnemy(2)), true);
+    await page.waitForFunction(() => window.__smokLeoDebug().enemyHits[2] === 2, { timeout: 2500 });
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.ok(state.explosionParticleCount >= 30, "defeated red dragons should burst into colorful particles");
 
     assert.equal(await page.evaluate(() => window.__smokLeoTestTouchEnemy(1)), true);
     state = await page.evaluate(() => window.__smokLeoDebug());
