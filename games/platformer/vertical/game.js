@@ -11,14 +11,15 @@
   const CAT_X = 6150;
   const STORAGE_KEY = "smokLeoVerticalProgressV1";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
-  const CAT_PLATFORM_Y = 123;
-  const GATE_PLATFORM_Y = 123;
-  const MAX_CAMERA_Y = 245;
+  const TOP_TIER_Y = -100;
+  const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
+  const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
+  const MAX_CAMERA_Y = 420;
   const wordTokens = [
-    { id: "mama", x: 6500, y: 95, icon: "👩", label: "MAMA" },
-    { id: "tata", x: 6590, y: 95, icon: "👨", label: "TATA" },
-    { id: "las", x: 6680, y: 95, icon: "🌲", label: "LAS" },
-    { id: "sok", x: 6770, y: 95, icon: "🧃", label: "SOK" }
+    { id: "mama", x: 6500, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
+    { id: "tata", x: 6590, y: GATE_PLATFORM_Y - 28, icon: "👨", label: "TATA" },
+    { id: "las", x: 6680, y: GATE_PLATFORM_Y - 28, icon: "🌲", label: "LAS" },
+    { id: "sok", x: 6770, y: GATE_PLATFORM_Y - 28, icon: "🧃", label: "SOK" }
   ];
 
   const ui = {
@@ -53,7 +54,7 @@
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
   // Eight ascending canopy tiers: four letters per tier, ending high above the forest floor.
-  const heightPattern = [360, 320, 280, 240, 200, 160, 120, 80];
+  const heightPattern = [390, 320, 250, 180, 110, 40, -30, TOP_TIER_Y];
   const letters = alphabet.map((char, index) => ({
     char,
     x: 500 + index * 190,
@@ -1375,6 +1376,22 @@
     event.currentTarget.setAttribute("aria-label",
       state.muted ? "Włącz dźwięk" : "Wyłącz dźwięk");
   });
+
+  // Read-only browser-test diagnostics. Available only when explicitly opened with ?test=1.
+  if (new URLSearchParams(window.location.search).get("test") === "1") {
+    Object.defineProperty(window, "__smokLeoDebug", {
+      configurable: false,
+      value: () => ({
+        mode: state.mode,
+        owlMet: state.owlMet,
+        player: { ...state.player },
+        cameraY: state.cameraY,
+        collected: state.collected.size,
+        tiers: [...new Set(letters.map(letter => letter.y))],
+        platforms: platforms.map(platform => ({ ...platform }))
+      })
+    });
+  }
 
   restoreProgress();
 
