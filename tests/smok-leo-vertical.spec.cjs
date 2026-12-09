@@ -151,7 +151,7 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "mobile browser must not produce runtime errors");
     await mobile.close();
 
-    console.log("PASS: 32 vertical islands, exactly one letter per island, four themed zones, rainbow fire, guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
+    console.log("PASS: 32 vertical islands, four-zone world map, one letter per island, rainbow fire, guardians, Owl introduction, double jump, slow fall, and mobile jump control.");
   } finally {
     await browser.close();
   }
