@@ -99,6 +99,8 @@
       });
     }
   });
+  // Final canopy deck carries the vocabulary tokens and the exit gate.
+  platforms.push({ x: 6430, y: GATE_PLATFORM_Y, w: WORLD - 6430, h: 18 });
 
   const quizzes = [
     {
@@ -703,7 +705,7 @@
       return;
     }
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
-    // cameraY is a positive world-space offset: rising moves the scenery down on screen.
+    // Negative cameraY shifts the view upward as Leo climbs the canopy.
     const targetCameraY = Math.max(-MAX_CAMERA_Y,
       Math.min(0, player.y + player.h / 2 - H * 0.58));
     state.cameraY += (targetCameraY - state.cameraY) * 0.14;
@@ -715,7 +717,9 @@
     const nearOwl = nearGround && Math.abs(playerCenter - OWL_X) < 155;
     const nearCat = isNearCat();
     const nearbySwitch = forestSwitches.find(item =>
-      !state.activatedSwitches.has(item.id) && nearGround && Math.abs(playerCenter - item.x) < 82
+      !state.activatedSwitches.has(item.id) &&
+      Math.abs(player.y + player.h - item.platformY) < 82 &&
+      Math.abs(playerCenter - item.x) < 82
     );
     ui.talk.hidden = !(nearOwl || nearCat || nearbySwitch);
     ui.talk.textContent = nearCat ? "💬 POROZMAWIAJ Z KROPKĄ (E)" :
