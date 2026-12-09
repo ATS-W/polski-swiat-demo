@@ -270,11 +270,18 @@ const path = require("node:path");
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz").hidden);
     const levelTwoState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.equal(levelTwoState.completed, 1, "the first syllable word must be completed from prepared choices");
+    for (const extraCardIndex of [1, 3, 5, 7]) {
+      assert.equal(await levelTwoPage.evaluate(index => window.__smokLeoLevel2Test.openQuiz(index), extraCardIndex), true,
+        "each additional learning card must open");
+      assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
+        "each additional picture task must display both vector illustrations");
+      await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
+    }
     await levelTwoPage.screenshot({ path: path.join(artifactDir, "level-two-mobile.png"), fullPage: true });
     assert.deepEqual(errors, [], "the second level must not produce browser runtime errors");
     await levelTwo.close();
 
-    console.log("PASS: 32 vertical islands, four-zone world map, letter SVGs, mobile map return, level 2 story intro, no end word cards, and picture-to-syllable word assembly.");
+    console.log("PASS: level 1 regression checks, portrait level 2, shared joystick/jump/rainbow controls, eight picture-and-syllable cards, four guardians, and mobile card visibility.");
   } finally {
     await browser.close();
   }
