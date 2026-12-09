@@ -11,7 +11,7 @@
   const CAT_X = 6150;
   const STORAGE_KEY = "smokLeoVerticalProgressV1";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
-  const TOP_TIER_Y = -100;
+  const TOP_TIER_Y = -310;
   const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
   const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
   const MAX_CAMERA_Y = 660;
@@ -61,7 +61,7 @@
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
   // Eleven ascending canopy tiers: three letters per tier, with a final two-letter summit.
   // Small height offsets make each tier feel like an exploration space, not a straight row.
-  const heightPattern = [390, 320, 250, 180, 110, 40, -30, -100, -170, -240, -310];
+  const heightPattern = [390, 320, 250, 180, 110, 40, -30, -100, -170, -240, TOP_TIER_Y];
   const letterOffsets = [0, -10, 8];
   const letters = alphabet.map((char, index) => ({
     char,
