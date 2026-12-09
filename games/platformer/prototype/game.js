@@ -423,7 +423,7 @@
     if (!state.owlMet || state.rainbowCooldown > 0) return;
     const player = state.player;
     const direction = player.face || 1;
-    const baseY = player.y + player.h - 18;
+    const baseY = player.y - 12;
     const heights = [0, 34, 62, 62, 34, 0];
     const startX = player.x + (direction > 0 ? player.w + 8 : -6);
     heights.forEach((rise, index) => {
