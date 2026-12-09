@@ -158,7 +158,7 @@
   };
 
   function createPlayer(x, y) {
-    return { x, y, vx: 0, vy: 0, w: 42, h: 48, onGround: false, face: 1, jumpsRemaining: 2 };
+    return { x, y, vx: 0, vy: 0, w: 42, h: 48, onGround: true, face: 1, jumpsRemaining: 2 };
   }
 
   function rounded(x, y, w, h, r, color) {
