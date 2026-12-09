@@ -5,17 +5,17 @@
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const WORLD = 6500;
+  const WORLD = 6900;
   const GROUND = 456;
-  const OWL_X = 720;
-  const CAT_X = 5880;
+  const OWL_X = 250;
+  const CAT_X = 6150;
   const STORAGE_KEY = "smokLeoAlphabetProgressV5";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
   const wordTokens = [
-    { id: "mama", x: 5480, y: GROUND - 48, icon: "👩", label: "MAMA" },
-    { id: "tata", x: 5580, y: GROUND - 48, icon: "👨", label: "TATA" },
-    { id: "las", x: 5680, y: GROUND - 48, icon: "🌲", label: "LAS" },
-    { id: "sok", x: 5780, y: GROUND - 48, icon: "🧃", label: "SOK" }
+    { id: "mama", x: 6500, y: GROUND - 48, icon: "👩", label: "MAMA" },
+    { id: "tata", x: 6590, y: GROUND - 48, icon: "👨", label: "TATA" },
+    { id: "las", x: 6680, y: GROUND - 48, icon: "🌲", label: "LAS" },
+    { id: "sok", x: 6770, y: GROUND - 48, icon: "🧃", label: "SOK" }
   ];
 
   const ui = {
@@ -54,12 +54,16 @@
   const canopyBands = [350, 250, 150];
   const letters = alphabet.map((char, index) => ({
     char,
-    x: 180 + index * 190,
+    x: 500 + index * 190,
     y: heightPattern[index % heightPattern.length]
   }));
 
   // Wide ground plus connected stepping platforms make every letter reachable.
   const platforms = [{ x: 0, y: GROUND, w: WORLD, h: 100 }];
+  // Friendly platforming challenge: thorn patches can be crossed with a well-timed jump.
+  const thornPatches = [900, 1700, 2600, 3500, 4400, 5300, 5950].map((x, i) => ({
+    x, w: i % 2 ? 76 : 92
+  }));
   letters.forEach((letter, index) => {
     const top = letter.y + 43;
     platforms.push({ x: letter.x - 60, y: top, w: 120, h: 18 });
@@ -128,7 +132,8 @@
     checkpointX: 70,
     checkpointY: GROUND - 48,
     answerLocked: false,
-    activeLetter: null
+    activeLetter: null,
+    owlMet: false
   };
 
   function createPlayer(x, y) {
@@ -350,9 +355,33 @@
     }
   }
 
+  function drawThornPatches() {
+    for (const patch of thornPatches) {
+      const x = patch.x - state.camera;
+      if (x + patch.w < -10 || x > W + 10) continue;
+      ctx.save();
+      ctx.fillStyle = "#397d4f";
+      ctx.beginPath();
+      ctx.ellipse(x + patch.w / 2, GROUND - 8, patch.w / 2, 13, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = "#f3d16b";
+      for (let i = 0; i < 5; i++) {
+        const sx = x + 8 + i * (patch.w - 16) / 4;
+        ctx.beginPath();
+        ctx.moveTo(sx - 6, GROUND - 11);
+        ctx.lineTo(sx, GROUND - 31 - (i % 2) * 5);
+        ctx.lineTo(sx + 6, GROUND - 11);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
   function drawLetters() {
     for (const letter of letters) {
       if (state.collected.has(letter.char)) continue;
+      if (!state.owlMet) continue;
       const x = letter.x - state.camera;
       if (x < -30 || x > W + 30) continue;
       const pulse = 1 + Math.sin(state.frame * 0.09) * 0.08;
@@ -477,6 +506,7 @@
     ctx.translate(0, -state.cameraY);
     drawDecor();
     drawPlatforms();
+    drawThornPatches();
     drawLetters();
     drawWordTokens();
     drawOwl();
@@ -495,7 +525,8 @@
     player.vx = target * 3.1;
     if (target) player.face = target;
 
-    player.x = Math.max(0, Math.min(WORLD - player.w, player.x + player.vx * delta));
+    const forwardLimit = state.owlMet ? WORLD - player.w : OWL_X - 100;
+    player.x = Math.max(0, Math.min(forwardLimit, player.x + player.vx * delta));
     const previousBottom = player.y + player.h;
     player.vy = Math.min(player.vy + 0.48 * delta, 10);
     player.y += player.vy * delta;
@@ -520,6 +551,15 @@
     state.jumpQueued = false;
 
     if (player.y > H + 100) respawn();
+    const hitThorns = state.owlMet && thornPatches.some(patch =>
+      player.x + player.w > patch.x && player.x < patch.x + patch.w &&
+      player.y + player.h > GROUND - 25
+    );
+    if (hitThorns) {
+      respawn();
+      playTone(150);
+      ui.mission.textContent = "Kolce! Spróbuj przeskoczyć krzew. Leo wrócił do ostatniego punktu!";
+    }
     state.camera = Math.max(0, Math.min(WORLD - W, player.x - W * 0.36));
     // cameraY is a positive world-space offset: rising moves the scenery down on screen.
     const targetCameraY = Math.max(0, Math.min(245, H * 0.58 - (player.y + player.h / 2)));
@@ -553,7 +593,7 @@
   };
 
   function collectLetters() {
-    if (state.mode !== "playing" || state.activeLetter) return;
+    if (!state.owlMet || state.mode !== "playing" || state.activeLetter) return;
     const player = state.player;
     for (const letter of letters) {
       if (state.collected.has(letter.char)) continue;
@@ -672,6 +712,7 @@
         quizzes: state.completed,
         checkpointX: state.checkpointX,
         checkpointY: state.checkpointY,
+        owlMet: state.owlMet,
         finished
       }));
     } catch (_) {
@@ -691,6 +732,7 @@
       if (Array.isArray(saved.words)) saved.words.forEach(word => {
         if (validWords.has(word)) state.collectedWords.add(word);
       });
+      state.owlMet = saved.owlMet === true;
       state.completed = Math.max(0, Math.min(quizzes.length,
         Number.isInteger(saved.quizzes) ? saved.quizzes : 0));
       state.quizIndex = state.completed;
@@ -699,7 +741,12 @@
         ? Math.max(70, Math.min(WORLD - 180, checkpoint)) : 70;
       const savedY = Number(saved.checkpointY);
       state.checkpointY = Number.isFinite(savedY) ? Math.max(80, Math.min(GROUND - 48, savedY)) : GROUND - 48;
-      if (state.checkpointX > 70) {
+      if (!state.owlMet) {
+        state.player = createPlayer(70, GROUND - 48);
+        state.checkpointX = 70;
+        state.checkpointY = GROUND - 48;
+        ui.mission.textContent = "Pierwsze zadanie: znajdź Sową Olę!";
+      } else if (state.checkpointX > 70) {
         state.player = createPlayer(state.checkpointX, state.checkpointY);
         state.camera = Math.max(0, Math.min(WORLD - W, state.checkpointX - W * 0.36));
         state.cameraY = Math.max(0, Math.min(245, H * 0.58 - (state.player.y + state.player.h / 2)));
@@ -798,7 +845,9 @@
     state.held.left = false;
     state.held.right = false;
     state.jumpQueued = false;
-    ui.mission.textContent = "Spróbuj ponownie — Leo czeka!";
+    ui.mission.textContent = state.owlMet
+      ? "Spróbuj ponownie! Uważaj na kolczaste krzewy i szukaj bezpiecznej platformy."
+      : "Znajdź Sową Olę, aby rozpocząć przygodę!";
   }
 
   function finish() {
@@ -838,13 +887,14 @@
     state.cameraY = 0;
     state.answerLocked = false;
     state.activeLetter = null;
+    state.owlMet = false;
     ui.letterDialog.hidden = true;
     updateCounters();
     ui.finish.hidden = true;
     ui.quiz.hidden = true;
     const next = document.getElementById("next-level");
     if (next) next.hidden = true;
-    ui.mission.textContent = "Poznaj 32 litery polskiego alfabetu — jedna po drugiej!";
+    ui.mission.textContent = "Pierwsze zadanie: znajdź Sową Olę!";
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (_) {
@@ -901,7 +951,9 @@
     state.held.left = false;
     state.held.right = false;
     ui.talk.hidden = true;
-    ui.owlLine.textContent = "Cześć! Jestem sowa Ola. Litery mają swoje nazwy i dźwięki. Posłuchaj uważnie i baw się dobrze!";
+    ui.owlLine.textContent = state.owlMet
+      ? "Miło cię znów widzieć! Pamiętaj: kolczaste krzewy trzeba przeskakiwać, a litery ukryte są na leśnych platformach."
+      : "Cześć, Leo! Jestem sowa Ola. Witaj w Wielkim Lesie Alfabetu! Najpierw poznajmy się, a potem pokażę ci świecące litery ukryte na leśnych platformach. Uważaj na kolczaste krzewy — przeskakuj je!";
     ui.owlDialog.hidden = false;
     speakOwl();
     ui.owlClose.focus();
@@ -912,6 +964,14 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     ui.owlDialog.hidden = true;
     state.mode = "playing";
+    if (!state.owlMet) {
+      state.owlMet = true;
+      state.checkpointX = Math.max(70, state.player.x);
+      state.checkpointY = GROUND - 48;
+      saveProgress();
+      ui.mission.textContent = "Ola dała ci zadanie: szukaj liter na platformach i przeskakuj kolczaste krzewy!";
+      speakPolish("W drogę! Znajdź pierwszą literę!", 0.78);
+    }
   }
 
   function openCatDialog() {
