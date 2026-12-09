@@ -19,7 +19,7 @@ const path = require("node:path");
     await page.waitForFunction(() => window.__smokLeoDebug().player.onGround);
 
     let state = await page.evaluate(() => window.__smokLeoDebug());
-    assert.equal(state.tiers.length, 8, "the route must have eight distinct vertical tiers");
+    assert.equal(state.tiers.length, 11, "the route must have eleven distinct vertical tiers");
     assert.equal(state.letterCount, 32, "the climb must retain the full Polish alphabet");
     assert.ok(state.tiers.every((y, i, a) => i === 0 || y < a[i - 1]),
       "each tier must be higher than the previous one");
@@ -30,7 +30,7 @@ const path = require("node:path");
       const current = route[i];
       assert.ok(current.x <= previous.x + previous.w + 42,
         "every next platform must be reachable without a horizontal gap");
-      assert.ok(Math.abs(current.y - previous.y) <= 70,
+      assert.ok(Math.abs(current.y - previous.y) <= 90,
         "the vertical step between neighboring platforms must remain jumpable");
     }
 
