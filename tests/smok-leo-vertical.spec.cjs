@@ -85,9 +85,9 @@ const path = require("node:path");
     assert.match(await page.locator("#mission").textContent(), /Glutek rozpłynął się/,
       "the second hit must remove Leśny Glutek with its own feedback");
     assert.ok(state.sparkleCount >= 20, "defeating Glutek must create a burst of green sparkles");
-    assert.equal(state.leafTokens, 1, "defeating Glutek must award one leaf of courage");
-    assert.match(await page.locator("#mission").textContent(), /Liść odwagi \+1/,
-      "the reward must be announced in Polish");
+    assert.equal(state.leafTokens, 0, "defeating guardians must never grant collectible rewards");
+    assert.doesNotMatch(await page.locator("#mission").textContent(), /Liść odwagi|nagrod/,
+      "guardian defeat must not announce a kill reward");
 
     assert.equal(await page.evaluate(() => window.__smokLeoTestFireAtEnemy(2)), true);
     await page.waitForFunction(() => window.__smokLeoDebug().enemyHits[2] === 1, { timeout: 2500 });
