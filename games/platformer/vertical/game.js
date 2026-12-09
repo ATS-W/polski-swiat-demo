@@ -8,12 +8,22 @@
   const WORLD = 960;
   const GROUND = 456;
   const OWL_X = 250;
-  const CAT_X = 400;
   const STORAGE_KEY = "smokLeoVerticalClimbProgressV3";
   const CORE_LETTERS = ["A", "E", "I", "O", "U", "Y", "M", "T", "K", "S", "L"];
-  const TOP_TIER_Y = -3160;
-  const CAT_PLATFORM_Y = TOP_TIER_Y + 43;
-  const GATE_PLATFORM_Y = CAT_PLATFORM_Y;
+  const CAT_TIER = 24;
+  const TIER_GAPS = [84,126,98,138,90,116,82,132,108,88,142,100,120,84,136,94,110,128,86,118,96,140,88,108,126,82,134,102,114,92,126];
+  const heightPattern = [250];
+  for (const gap of TIER_GAPS) heightPattern.push(heightPattern[heightPattern.length - 1] - gap);
+  const islandX = index => index % 2 === 0 ? 140 : 300;
+  const islandWidth = 520;
+  const canopyIslands = heightPattern.map((y, index) => ({
+    x: islandX(index), y: y + 43, w: islandWidth, h: 26,
+    island: true, tier: index, zone: Math.floor(index / 8)
+  }));
+  const TOP_TIER_Y = heightPattern[31];
+  const CAT_PLATFORM_Y = canopyIslands[CAT_TIER].y;
+  const CAT_X = canopyIslands[CAT_TIER].x + islandWidth / 2;
+  const GATE_PLATFORM_Y = canopyIslands[31].y;
   const MAX_CAMERA_Y = 3600;
   const wordTokens = [
     { id: "mama", x: 205, y: GATE_PLATFORM_Y - 28, icon: "👩", label: "MAMA" },
@@ -65,10 +75,7 @@
   };
 
   const alphabet = ["A","Ą","B","C","Ć","D","E","Ę","F","G","H","I","J","K","L","Ł","M","N","Ń","O","Ó","P","R","S","Ś","T","U","W","Y","Z","Ź","Ż"];
-  // Thirty-two islands: one Polish letter is the main discovery on each island.
-  const heightPattern = Array.from({ length: 32 }, (_, index) => 250 - index * 110);
-  const islandX = index => index % 2 === 0 ? 140 : 300;
-  const islandWidth = 520;
+  // Thirty-two islands: one Polish letter per island, with varied vertical gaps.
   const letters = alphabet.map((char, tier) => ({
     char,
     x: islandX(tier) + 125,
@@ -77,20 +84,21 @@
     zone: Math.floor(tier / 8)
   }));
 
-  // Red dragon guardians patrol selected islands and protect nearby letters.
-  const enemies = [2, 6, 10, 14, 18, 22, 26, 30].map((tier, index) => ({
-    id: index, type: index === 0 ? "glutek" : "smok", tier, x: islandX(tier) + 250, homeX: islandX(tier) + 250,
-    y: heightPattern[tier] + 5, minX: islandX(tier) + 90,
-    maxX: islandX(tier) + islandWidth - 90, direction: index % 2 ? -1 : 1,
-    stunned: 0, lunge: 0, hits: 0, defeated: false
+  // Guardians use varied personalities: a chasing slime, red dragons, fluttering bats and zig-zag bees.
+  const enemyPlacements = [
+    [2, "glutek"], [6, "smok"], [10, "smok"], [14, "smok"],
+    [18, "smok"], [22, "smok"], [26, "smok"], [30, "smok"],
+    [4, "nietoperz"], [8, "pszczola"], [16, "nietoperz"], [28, "pszczola"]
+  ];
+  const enemies = enemyPlacements.map(([tier, type], index) => ({
+    id: index, type, tier, x: islandX(tier) + 250, homeX: islandX(tier) + 250,
+    y: heightPattern[tier] + 5, homeY: heightPattern[tier] + 5,
+    minX: islandX(tier) + 90, maxX: islandX(tier) + islandWidth - 90,
+    direction: index % 2 ? -1 : 1, stunned: 0, lunge: 0, hits: 0, defeated: false
   }));
 
   // The forest floor is the starting clearing. All progression after the owl is upward.
   const platforms = [{ x: 0, y: GROUND, w: WORLD, h: 100 }];
-  const canopyIslands = heightPattern.map((y, index) => ({
-    x: islandX(index), y: y + 43, w: islandWidth, h: 26,
-    island: true, tier: index, zone: Math.floor(index / 8)
-  }));
   platforms.push(...canopyIslands);
 
   // Hazards remain on selected islands; each can be avoided with a well-timed jump.
