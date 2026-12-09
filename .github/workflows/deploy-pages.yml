@@ -51,7 +51,9 @@ jobs:
           grep -q 'const canopyIslands' games/platformer/vertical/game.js
           grep -q 'const CAT_TIER = 5' games/platformer/vertical/game.js
           grep -q 'const ENEMY_SPEED_MULTIPLIER = 0.6' games/platformer/vertical/game.js
-          grep -q 'jump-label' games/platformer/vertical/index.html
+          grep -q 'Udało ci się dotrzeć na moją wyspę' games/platformer/vertical/game.js
+          ! grep -q 'screen.orientation.lock("landscape")' games/platformer/vertical/game.js
+          grep -q 'jump-orbit' games/platformer/vertical/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload demo site
