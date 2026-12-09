@@ -66,6 +66,25 @@ const path = require("node:path");
     assert.ok(state.player.y < 430, "Leo should still be airborne while gliding");
     await page.keyboard.up("Space");
 
+    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenSwitch("sun")), true,
+      "approaching a forest station must open its matching challenge");
+    await page.locator("#match-dialog").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#match-cards .match-card").count(), 6,
+      "each forest challenge must contain three letter-picture pairs");
+    await page.locator('.match-card[data-pair="A"]').first().click();
+    await page.locator('.match-card[data-pair="B"]').last().click();
+    await page.waitForFunction(() => document.querySelector("#match-feedback").textContent.includes("Spróbuj"),
+      { timeout: 1500 });
+    await page.waitForTimeout(700);
+    for (const pair of ["A", "B", "C"]) {
+      await page.locator('.match-card[data-pair="' + pair + '"][data-kind="letter"]').click();
+      await page.locator('.match-card[data-pair="' + pair + '"][data-kind="picture"]').click();
+    }
+    await page.locator("#match-dialog").waitFor({ state: "hidden", timeout: 2500 });
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.ok(state.switches.includes("sun"),
+      "the secret forest route must unlock only after all three pairs are matched");
+
     await page.screenshot({ path: path.join(artifactDir, "vertical-desktop.png"), fullPage: true });
     assert.deepEqual(errors, [], "the game must not produce browser runtime errors");
     await context.close();
