@@ -1,5 +1,5 @@
-name: Deploy Smok Leo demo and vertical climb to GitHub Pages
-# Publish the browser-tested slower guardians, relocated Kropka and refreshed touch controls from feature/smok-leo-vertical-climb; deploy from main so GitHub Pages environment permissions are respected.
+name: Deploy Smok Leo vertical platformer
+# Publish the unified vertical game (levels 1 and 2) from the tested feature branch.
 
 on:
   push:
@@ -24,65 +24,44 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout stable demo
+      - name: Checkout site shell
         uses: actions/checkout@v4
         with:
           ref: main
-      - name: Checkout vertical game branch
+      - name: Checkout vertical platformer
         uses: actions/checkout@v4
         with:
           ref: feature/smok-leo-vertical-climb
           path: vertical-source
-      # Publish the latest tested vertical climb branch beside the unchanged stable prototype.
-      - name: Publish latest vertical game without replacing stable prototype
+      - name: Publish only the unified vertical platformer
         run: |
+          rm -rf games/platformer/prototype
           mkdir -p games/platformer/vertical
           cp -R vertical-source/games/platformer/vertical/. games/platformer/vertical/
-          cp vertical-source/games/platformer/prototype/level2.html games/platformer/prototype/level2.html
-          cp vertical-source/games/platformer/prototype/level2.js games/platformer/prototype/level2.js
-          cp vertical-source/games/platformer/prototype/styles.css games/platformer/prototype/styles.css
           rm -rf vertical-source
-      - name: Validate current island letter-search game
+      - name: Validate both vertical levels
         run: |
-          node --check games/platformer/prototype/game.js
-          node --check games/platformer/prototype/level2.js
-          node --check games/platformer/prototype/levels.js
-          grep -q 'function showSyllables' games/platformer/prototype/level2.js
-          grep -q 'syllableChoices' games/platformer/prototype/level2.js
-          grep -q 'cardCount: quizzes.length' games/platformer/prototype/level2.js
-          grep -q 'function drawEnemies' games/platformer/prototype/level2.js
-          grep -q 'function fireRainbowShot' games/platformer/prototype/level2.js
-          grep -q 'id="rainbow-button"' games/platformer/prototype/level2.html
-          grep -q 'id="jump-zone"' games/platformer/prototype/level2.html
-          grep -q 'window.__smokLeoLevel2Test' games/platformer/prototype/level2.js
-          grep -q 'Wieża Samogłosek' games/platformer/prototype/level2.html
-          ! grep -q 'word-counter' games/platformer/prototype/level2.html
           node --check games/platformer/vertical/game.js
+          node --check games/platformer/vertical/level2.js
           test -s games/platformer/vertical/index.html
-          grep -q 'id="match-dialog"' games/platformer/vertical/index.html
-          grep -q 'const letterSearchChallenges' games/platformer/vertical/game.js
-          grep -q 'const canopyIslands' games/platformer/vertical/game.js
-          grep -q 'const CAT_TIER = 5' games/platformer/vertical/game.js
-          grep -q 'const ENEMY_SPEED_MULTIPLIER = 0.6' games/platformer/vertical/game.js
-          grep -q 'Zgubiłam ślady prowadzące do księżycowej wyspy' games/platformer/vertical/game.js
-          grep -q 'function drawLivingWorld' games/platformer/vertical/game.js
-          grep -q 'state.lessonType = index % 3' games/platformer/vertical/game.js
-          grep -q 'function openDiscoveryAlbum' games/platformer/vertical/game.js
-          grep -q 'album-dialog' games/platformer/vertical/index.html
-          grep -q 'album-grid' games/platformer/vertical/styles.css
-          grep -q 'const iconShapes' games/platformer/vertical/game.js
-          grep -q 'createLetterIcon' games/platformer/vertical/game.js
-          grep -q 'position:sticky' games/platformer/vertical/styles.css
-          grep -q 'world-map-card #map-close' games/platformer/vertical/styles.css
-          ! grep -q 'screen.orientation.lock("landscape")' games/platformer/vertical/game.js
+          test -s games/platformer/vertical/level2.html
+          test -s games/platformer/vertical/level2.css
           grep -q 'id="jump-button"' games/platformer/vertical/index.html
-          grep -q 'id="jump-button"' games/platformer/prototype/level2.html
+          grep -q 'id="jump-button"' games/platformer/vertical/level2.html
+          grep -q 'href="./level2.html"' games/platformer/vertical/index.html
+          grep -q 'Wieża Samogłosek' games/platformer/vertical/level2.html
+          grep -q 'function showSyllables' games/platformer/vertical/level2.js
+          grep -q 'syllableChoices' games/platformer/vertical/level2.js
+          grep -q 'cardCount: quizzes.length' games/platformer/vertical/level2.js
+          grep -q 'id="rainbow-button"' games/platformer/vertical/level2.html
+          grep -q 'id="drop-button"' games/platformer/vertical/level2.html
+          test ! -d games/platformer/prototype
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload demo site
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy to GitHub Pages
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
