@@ -2053,6 +2053,7 @@
         switches: [...state.activatedSwitches]
       })
     });
+    window.__smokLeoTestMoveJumpStick = (dx,dy) => { const rect=jumpThumb.parentElement.getBoundingClientRect(); moveJumpStick({clientX:rect.left+rect.width/2+dx,clientY:rect.top+rect.height/2+dy}); return state.jumpQueued; };
     window.__smokLeoTestQueueJump = () => { state.mode = "playing"; state.enemyHitCooldown = 600; state.hazardGrace = 600; state.player.x = 20; if (state.player.jumpsRemaining <= 0) return false; state.player.vy = -10.4; state.player.onGround = false; state.player.jumpsRemaining -= 1; state.jumpQueued = false; return true; };
     window.__smokLeoTestOpenMap = () => { openWorldMap(); return !ui.mapDialog.hidden; };
     window.__smokLeoTestOpenAlbum = () => { openDiscoveryAlbum(); return !ui.albumDialog.hidden; };
