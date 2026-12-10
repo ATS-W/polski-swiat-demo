@@ -91,6 +91,8 @@ const path = require("node:path");
     assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 2,
       "the third lesson must use prepared syllable choices instead of text input");
     assert.equal(await page.locator("#letter-answers button").count(), 3);
+    assert.ok((await page.locator("#letter-answers button").allTextContents()).includes("BUT"),
+      "syllable choices must show complete prepared syllables, not arbitrary two-letter truncations");
     await page.evaluate(() => window.__smokLeoTestCloseLetter());
 
     await page.keyboard.press("q");
@@ -298,6 +300,20 @@ const path = require("node:path");
       "picture cards must show their vector illustrations");
     assert.equal(await levelTwoPage.locator("#answers .answer").first().isVisible(), true,
       "picture cards must be visible above the game canvas");
+    assert.equal(await levelTwoPage.locator("#learning-letter .learning-letter-char").textContent(), "E",
+      "each learning card must show its target letter in a consistent letter tile");
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(6)), true);
+    assert.equal(await levelTwoPage.locator("#learning-letter .learning-letter-char").textContent(), "Y");
+    assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /Y w słowie RYBY/,
+      "Y must be taught inside the word RYBY, not incorrectly as its initial letter");
+    await levelTwoPage.getByRole("button", { name: "ryby", exact: true }).click();
+    await levelTwoPage.waitForFunction(() => document.querySelector("#quiz-prompt").textContent === "Ułóż słowo: RYBY");
+    await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(7)), true);
+    assert.equal(await levelTwoPage.locator("#learning-letter .learning-letter-char").textContent(), "Y");
+    assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /Y w środku słowa MYDŁO/);
+    await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true);
     await levelTwoPage.getByRole("button", { name: "ekran", exact: true }).click();
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz-prompt").textContent === "Ułóż słowo: EKRAN");
     assert.equal(await levelTwoPage.locator("#answers .answer").count(), 4,
