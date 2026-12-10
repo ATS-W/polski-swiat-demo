@@ -52,13 +52,14 @@ Publikacja po poprawie trybów odpowiedzi — 10.12.2026.
 
 ## Animacja otoczenia — motyle (10.12.2026)
 - Dodano animowane motyle w tle obu poziomów, poruszające się niezależnie od sterowania i postaci.
-- Źródło: [Butterfly pixel-art sprite sheet](https://pixor.art/library/creatures/butterfly/) autorstwa Pixor / Frakassets.
-- Licencja: CC0 — można używać i modyfikować без obowiązku przypisania autorstwa. W grze wykorzystano cztery klatki animacji z pierwszego kierunku sprite sheeta.
+- Motyle korzystają z lokalnego, autorskiego arkusza SVG z czterema klatkami animacji.
+- Nie są pobierane z zewnętrznego serwera.
 - Animacja jest dekoracyjna; nie wpływa na kolizje, przeciwników, karty ani fizykę.
 
 
 ### Responsywność gry (10.12.2026)
 
-- Poziom 1 zachowuje proporcje płótna 16:9 na telefonie, komputerze i w pełnym ekranie.
-- Poziom 2 zachowuje proporcje 4:5 na tych samych urządzeniach.
-- Oba poziomy dopasowują rozmiar do dostępnej wysokości i szerokości ekranu; pełny ekran nie растягивает изображение и не искажает персонажей.
+- Oba poziomy korzystają z identycznego płótna 960×540 (16:9) i wspólnego układu na telefonie.
+- Poziom 2 nadal jest pionową wspinaczką: kamera przewija wieżę w górę, ale okno gry ma taki sam format jak w Poziomie 1.
+- Sterowanie dotykowe jest identyczne: joystick po lewej, tęczowa umiejętność i skok z zejściem po prawej.
+- W Poziomie 2 usunięto tekstowe podpisy przycisków; pełny ekran zachowuje proporcje obrazu.
