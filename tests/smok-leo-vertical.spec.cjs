@@ -277,6 +277,7 @@ const path = require("node:path");
     assert.deepEqual(verticalState.zoneNames, ["Leśna Polana","Jezioro Słów","Chmurne Szczyty","Zamek Opowieści"], "level 2 must contain four visually distinct themed regions");
     assert.equal(verticalState.hazardCount, 4, "level 2 must include four avoidable obstacles");
     assert.deepEqual(verticalState.hazardTypes, ["thorns","geyser","wind","crystal"], "each themed region must use its own obstacle type");
+    assert.deepEqual(verticalState.hazardTypes, ["thorns","geyser","wind","crystal"], "each themed region must use its own obstacle type");
     assert.equal(verticalState.milestoneEvery, 6, "level 2 must schedule a milestone trial after each six completed words");
     assert.equal(verticalState.mainIslandCount, 24, "level 2 must contain twenty-four main climbing islands");
     assert.equal(verticalState.gateBaseY, verticalState.topPlatformY, "the exit gate must stand directly on the top island");
