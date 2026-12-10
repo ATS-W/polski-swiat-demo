@@ -316,8 +316,6 @@ const path = require("node:path");
         "each additional picture task must display both vector illustrations");
       await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
     }
-    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testTouchEnemy(0)), true,
-      "an enemy collision in level 2 must trigger the existing checkpoint setback");
     const hitResult = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testTouchEnemy(0));
     assert.equal(hitResult.tier, 0, "an enemy collision must send Leo back exactly three islands to the last safe checkpoint");
     const postHitState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
