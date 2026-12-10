@@ -2,10 +2,12 @@
   "use strict";
   const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
   const WORLD=720,GROUND=820,KEY="smokLeoLevel2ProgressV6",GLOBAL_KEY="smokLeoLevelProgressV1";
-  const letterData=[{id:"e-ekran",x:190,y:648,char:"E",tier:1},{id:"e-elf",x:530,y:508,char:"E",tier:2},{id:"i-igla",x:360,y:368,char:"I",tier:3},{id:"i-iskra",x:190,y:228,char:"I",tier:4},{id:"u-ul",x:530,y:88,char:"U",tier:5},{id:"u-ucho",x:360,y:-52,char:"U",tier:6},{id:"y-ryba",x:190,y:-192,char:"Y",tier:7},{id:"y-mydlo",x:530,y:-332,char:"Y",tier:8},{id:"o-oko",x:360,y:-472,char:"O",tier:9},{id:"o-osa",x:190,y:-612,char:"O",tier:10},{id:"a-auto",x:530,y:-752,char:"A",tier:11},{id:"a-ananas",x:360,y:-892,char:"A",tier:12},{id:"b-balon",x:190,y:-1032,char:"B",tier:13},{id:"b-buty",x:530,y:-1172,char:"B",tier:14},{id:"m-mama",x:360,y:-1312,char:"M",tier:15},{id:"l-lampa",x:190,y:-1452,char:"L",tier:16} ];
-  const CARD_ISLAND_TIERS=[1,2,4,5,7,8,10,11,13,14,16,17,19,20,22,23];
-  const letters=letterData.map(item=>{const tier=CARD_ISLAND_TIERS[item.tier-1],platform=platforms.find(p=>p.tier===tier);return {...item,tier,platformTier:tier,x:platform.x+platform.w/2,y:platform.y-52};});
-
+  const letterData=[
+    {id:"e-ekran",char:"E",tier:1},{id:"e-elf",char:"E",tier:2},{id:"i-igla",char:"I",tier:3},{id:"i-iskra",char:"I",tier:4},
+    {id:"u-ul",char:"U",tier:5},{id:"u-ucho",char:"U",tier:6},{id:"y-ryba",char:"Y",tier:7},{id:"y-mydlo",char:"Y",tier:8},
+    {id:"o-oko",char:"O",tier:9},{id:"o-osa",char:"O",tier:10},{id:"a-auto",char:"A",tier:11},{id:"a-ananas",char:"A",tier:12},
+    {id:"b-balon",char:"B",tier:13},{id:"b-buty",char:"B",tier:14},{id:"m-mama",char:"M",tier:15},{id:"l-lampa",char:"L",tier:16}
+  ];
   const quizzes=[
     {id:"e-ekran",letter:"E",prompt:"E jak ekran. Posłuchaj i wybierz obrazek.",say:"E jak ekran",choices:[["screen","ekran"],["radio","radio"]],answer:"ekran",syllables:["E","KRAN"],syllableChoices:["E","MA","KRAN","BA"]},
     {id:"e-elf",letter:"E",prompt:"E jak elf. Kto ukrył się w dolinie?",say:"E jak elf",choices:[["elf","elf"],["screen","ekran"]],answer:"elf",syllables:["ELF"],syllableChoices:["ELF","E","LA","KO"]},
@@ -35,6 +37,8 @@
   const secretTwo={x:5,y:mainIslands[13].y-55,w:125,h:18,tier:26,secret:true};
   platforms.push(secretOne,secretTwo);
   const TOP_PLATFORM=mainIslands[mainIslands.length-1];
+  const CARD_ISLAND_TIERS=[1,2,4,5,7,8,10,11,13,14,16,17,19,20,22,23];
+  const letters=letterData.map(item=>{const tier=CARD_ISLAND_TIERS[item.tier-1],platform=mainIslands[tier-1];return {...item,tier,platformTier:tier,x:platform.x+platform.w/2,y:platform.y-52};});
   const secretNotes=[
     {id:"note-1",x:secretOne.x+62,y:secretOne.y-32},
     {id:"note-2",x:secretTwo.x+62,y:secretTwo.y-32},
@@ -46,8 +50,6 @@
     const platform=mainIslands[tier-1],x=platform.x+platform.w/2;
     return {id:index,type:enemyTypes[index],tier,x,y:platform.y-25,minX:platform.x+55,maxX:platform.x+platform.w-55,homeX:x,homeY:platform.y-25,direction:index%2?-1:1,hits:0,stunned:0,defeated:false};
   });
-  const ui=[{id:"note-1",x:58,y:320},{id:"note-2",x:660,y:-660},{id:"note-3",x:360,y:-330}];
-  const enemies=[{id:0,type:"glutek",x:530,y:536,minX:455,maxX:605},{id:1,type:"pszczola",x:190,y:256,minX:115,maxX:265},{id:2,type:"nietoperz",x:530,y:116,minX:455,maxX:605},{id:3,type:"smok",x:360,y:-444,minX:285,maxX:435},{id:4,type:"pszczola",x:190,y:-584,minX:115,maxX:265},{id:5,type:"nietoperz",x:530,y:-1144,minX:455,maxX:605}].map(e=>({...e,homeX:e.x,homeY:e.y,direction:e.id%2?-1:1,hits:0,stunned:0,defeated:false}));
   const ui={mission:document.getElementById("mission"),collected:document.getElementById("collected"),talk:document.getElementById("talk-button"),catDialog:document.getElementById("cat-dialog"),catText:document.getElementById("cat-text"),catClose:document.getElementById("cat-close"),intro:document.getElementById("intro"),introStart:document.getElementById("intro-start"),quiz:document.getElementById("quiz"),prompt:document.getElementById("quiz-prompt"),answers:document.getElementById("answers"),feedback:document.getElementById("feedback"),speak:document.getElementById("speak"),finish:document.getElementById("finish"),score:document.getElementById("score"),locked:document.getElementById("locked")};
   const state={mode:"playing",player:{x:70,y:GROUND-48,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2},camera:0,cameraY:0,held:{left:false,right:false,jump:false},jumpQueued:false,dropQueued:false,fireQueued:false,fireCooldown:0,fireballs:[],enemyCooldown:0,enemyGrace:0,enemies:enemies.map(e=>({...e})),letters:new Set(),secretNotes:new Set(),catReward:false,catDialogOpen:false,quizIndex:0,completed:0,active:null,locked:false,frame:0,last:0,checkpointX:70,checkpointY:GROUND-48,checkpointTier:0,muted:false};
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
