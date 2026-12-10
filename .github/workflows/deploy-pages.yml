@@ -75,7 +75,7 @@ jobs:
           grep -q 'position:sticky' games/platformer/vertical/styles.css
           grep -q 'world-map-card #map-close' games/platformer/vertical/styles.css
           ! grep -q 'screen.orientation.lock("landscape")' games/platformer/vertical/game.js
-          grep -q 'jump-orbit' games/platformer/vertical/index.html
+          grep -q 'jump-thumb' games/platformer/vertical/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload demo site
