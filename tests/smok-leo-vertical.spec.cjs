@@ -255,7 +255,7 @@ const path = require("node:path");
     assert.equal(await levelTwoPage.locator("#word-count").count(), 0,
       "the four end-of-level word cards and their counter must be removed");
     const levelTwoCanvas = await levelTwoPage.locator("#game").evaluate(el => [el.width, el.height]);
-    assert.deepEqual(levelTwoCanvas, [720, 900], "level 2 must use a portrait canvas");
+    assert.deepEqual(levelTwoCanvas, [960, 540], "level 2 must use the same 16:9 canvas dimensions as level 1");
     assert.equal(await levelTwoPage.locator("#game").evaluate(el => getComputedStyle(el).objectFit), "contain",
       "level 2 must preserve its portrait canvas without stretching");
     assert.equal(await levelTwoPage.locator(".touch-caption").count(), 0,
