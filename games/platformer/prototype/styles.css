@@ -152,4 +152,4 @@
 .talk-button[hidden]{display:none}
 #cat-dialog{z-index:9}
 
-.jump-base{width:clamp(74px,12vw,108px);height:clamp(74px,12vw,108px);border:2px solid #efffe0a8;border-radius:50%;background:#c9f5d84d;display:grid;place-items:center;box-shadow:0 5px 20px #061d1a55;touch-action:none}.jump-base .joystick-thumb{width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d9,#e7a65e 72%);border:2px solid #fff;box-shadow:0 3px 8px #183d3477;pointer-events:none}.jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
+.jump-zone .jump-button{width:clamp(64px,11vw,100px);height:clamp(64px,11vw,100px);min-width:0;border:2px solid #efffe0c9;border-radius:50%;background:linear-gradient(145deg,#fff1b8,#e7a65e 72%);color:#174b3c;font-size:clamp(30px,7vw,48px);font-weight:1000;display:grid;place-items:center;box-shadow:0 5px 0 #80552f,0 8px 20px #061d1a55;touch-action:manipulation}.jump-zone .jump-button:active{transform:translateY(3px);box-shadow:0 2px 0 #80552f,0 5px 12px #061d1a55}.jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
