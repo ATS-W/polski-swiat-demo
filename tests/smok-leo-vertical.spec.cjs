@@ -297,6 +297,8 @@ const path = require("node:path");
       "picture cards must be visible above the game canvas");
     assert.equal(await levelTwoPage.locator("#learning-letter").count(), 0,
       "Level 2 must not display a letter-choice task marker");
+    assert.match(await levelTwoPage.locator(".collect-counter").textContent(), /📖/,
+      "Level 2 progress must be presented as collected words, not letters");
     assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /wybierz właściwe słowo/i);
     assert.deepEqual((await levelTwoPage.locator("#answers .answer span:not(.answer-art)").allTextContents()).sort(), ["ekran","radio"].sort(),
       "Level 2 first-stage choices must be words, not letters");
@@ -327,7 +329,14 @@ const path = require("node:path");
       assert.equal(await levelTwoPage.evaluate(index => window.__smokLeoLevel2Test.openQuiz(index), extraCardIndex), true,
         "each additional learning card must open");
       assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
-        "each additional picture task must display both vector illustrations");
+        "each additional word task must display both vector illustrations");
+      assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /wybierz właściwe słowo/i,
+        "every Level 2 card must consistently ask for a word");
+      assert.equal(await levelTwoPage.locator("#learning-letter").count(), 0,
+        "no Level 2 card may display a letter-choice marker");
+      const wordLabels = await levelTwoPage.locator("#answers .answer span:not(.answer-art)").allTextContents();
+      assert.ok(wordLabels.every(label => /^[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż]+$/.test(label.trim())),
+        "Level 2 picture choices must be complete words, never isolated letters");
       await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
     }
     const hitResult = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testTouchEnemy(0));
