@@ -257,7 +257,9 @@ const path = require("node:path");
     assert.ok(Math.abs(stageSize - 0.8) < 0.04,
       "level 2 must display as a tall vertical game viewport");
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
-    assert.equal(verticalState.platformCount, 19, "level 2 must have a ground platform, sixteen main islands and two secret side islands");
+    assert.equal(verticalState.platformCount, 27, "level 2 must have a ground platform, twenty-four main islands and two secret side islands");
+    assert.equal(verticalState.mainIslandCount, 24, "level 2 must contain twenty-four main climbing islands");
+    assert.equal(verticalState.gateBaseY, verticalState.topPlatformY, "the exit gate must stand directly on the top island");
     assert.equal(verticalState.secretIslandCount, 2, "two optional secret islands must be available for Kropka's side quest");
     assert.equal(verticalState.cardCount, 16, "level 2 must contain sixteen picture-and-syllable learning cards");
     assert.equal(verticalState.enemyCount, 6, "six friendly guardians should patrol level 2");
@@ -274,6 +276,8 @@ const path = require("node:path");
     assert.deepEqual(verticalState.controls, { joystick: true, jump: true, jumpButton: true, drop: true, fire: true },
       "level 2 must use the same joystick, jump and rainbow controls as level 1");
     assert.deepEqual([verticalState.player.w, verticalState.player.h], [42, 48], "Leo must keep the same gameplay proportions as level 1");
+    assert.equal(verticalState.jumpImpulse, -10.4, "level 2 must use the exact same jump impulse as level 1");
+    assert.equal(verticalState.gravity, 0.48, "level 2 must use the exact same gravity as level 1");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
       "the first picture-and-syllable challenge must open");
     assert.equal(await levelTwoPage.locator("#rainbow-button").count(), 1,
@@ -314,6 +318,8 @@ const path = require("node:path");
     }
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testTouchEnemy(0)), true,
       "an enemy collision in level 2 must trigger the existing checkpoint setback");
+    const hitResult = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testTouchEnemy(0));
+    assert.equal(hitResult.tier, 0, "an enemy collision must send Leo back exactly three islands to the last safe checkpoint");
     const postHitState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.ok(postHitState.enemyGrace >= 140,
       "level 2 must protect Leo after a checkpoint respawn so the same enemy cannot hit him again immediately");
