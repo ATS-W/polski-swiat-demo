@@ -1374,6 +1374,29 @@
     }, 650);
   }
 
+  function findSafeSpawnX(targetTier) {
+    const platform = canopyIslands[targetTier];
+    const candidates = [28, 82, 136, 190, 244, 298, 352, 406, 460, 478]
+      .map(offset => platform.x + offset)
+      .filter(x => x >= platform.x + 8 && x + 42 <= platform.x + platform.w - 8);
+    let bestX = platform.x + (platform.w - 42) / 2;
+    let bestClearance = -Infinity;
+    for (const x of candidates) {
+      const left = x, right = x + 42, center = x + 21;
+      let clearance = Infinity;
+      for (const patch of thornPatches) {
+        if (patch.tier !== targetTier) continue;
+        clearance = Math.min(clearance, Math.max(patch.x - right, left - (patch.x + patch.w)));
+      }
+      for (const enemy of state.enemies) {
+        if (enemy.defeated || enemy.tier !== targetTier) continue;
+        clearance = Math.min(clearance, Math.abs(center - enemy.x) - 62);
+      }
+      if (clearance > bestClearance) { bestClearance = clearance; bestX = x; }
+    }
+    return bestX;
+  }
+
   function setbackAfterHazard(hitTier, hazardName) {
     const targetTier = hitTier - 3;
     let x, y;
@@ -1382,12 +1405,7 @@
       y = GROUND - 48;
     } else {
       const platform = canopyIslands[targetTier];
-      const hazard = thornPatches.find(patch => patch.tier === hitTier);
-      x = hazard
-        ? (hazard.x < islandX(hitTier) + islandWidth / 2
-          ? islandX(targetTier) + islandWidth - 105
-          : islandX(targetTier) + 60)
-        : islandX(targetTier) + 60;
+      x = findSafeSpawnX(targetTier);
       y = platform.y - 48;
     }
     state.checkpointX = x;
@@ -1402,7 +1420,7 @@
     state.jumpQueued = false;
     state.hitPush = 0;
     state.enemyHitCooldown = 75;
-    state.hazardGrace = 100;
+    state.hazardGrace = 180;
     playTone(150);
     ui.mission.textContent = hazardName === "kolce"
       ? "Kolce! Leo cofnął się o trzy wyspy. Spróbuj ponownie!"
@@ -2101,6 +2119,12 @@
       if (!Number.isInteger(tier) || tier < 0 || tier >= heightPattern.length) return false;
       setbackAfterHazard(tier, "kolce");
       return true;
+    };
+    window.__smokLeoTestSpawnIsClear = () => {
+      const tier = getCurrentTier();
+      return !thornPatches.some(patch => patch.tier === tier &&
+        state.player.x + state.player.w > patch.x - 22 &&
+        state.player.x < patch.x + patch.w + 22);
     };
     window.__smokLeoTestOpenSwitch = id => {
       const item = forestSwitches.find(candidate => candidate.id === id);
