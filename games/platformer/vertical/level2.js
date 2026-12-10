@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
-  const butterflySprite=new Image();butterflySprite.src="https://pixor.art/library/files/butterfly/butterfly-selout-32.png";
+  const butterflySprite=new Image();butterflySprite.src="./butterfly.svg";
   const WORLD=720,GROUND=820,KEY="smokLeoLevel2ProgressV6",GLOBAL_KEY="smokLeoLevelProgressV1";
   const letterData=[
     {id:"e-ekran",char:"E",tier:1},{id:"e-elf",char:"E",tier:2},{id:"i-igla",char:"I",tier:3},{id:"i-iskra",char:"I",tier:4},
@@ -57,8 +57,8 @@
   ];
   const enemyPlacements=[[2,"glutek"],[6,"smok"],[10,"smok"],[14,"smok"],[18,"smok"],[20,"smok"],[22,"smok"],[24,"smok"],[4,"nietoperz"],[12,"nietoperz"],[8,"pszczola"],[16,"pszczola"]];
   const enemies=enemyPlacements.map(([tier,type],index)=>{const platform=mainIslands[tier-1],x=platform.x+platform.w/2;return {id:index,type,tier,x,y:platform.y-25,minX:platform.x+55,maxX:platform.x+platform.w-55,homeX:x,homeY:platform.y-25,direction:index%2?-1:1,hits:0,stunned:0,lunge:0,defeated:false};});
-  const ui={mission:document.getElementById("mission"),collected:document.getElementById("collected"),talk:document.getElementById("talk-button"),catDialog:document.getElementById("cat-dialog"),catText:document.getElementById("cat-text"),catClose:document.getElementById("cat-close"),intro:document.getElementById("intro"),introStart:document.getElementById("intro-start"),quiz:document.getElementById("quiz"),prompt:document.getElementById("quiz-prompt"),answers:document.getElementById("answers"),feedback:document.getElementById("feedback"),speak:document.getElementById("speak"),finish:document.getElementById("finish"),score:document.getElementById("score"),locked:document.getElementById("locked")};
-  const state={mode:"playing",player:{x:70,y:GROUND-48,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2},camera:0,cameraY:0,held:{left:false,right:false,jump:false},jumpQueued:false,dropQueued:false,fireQueued:false,fireCooldown:0,fireballs:[],sparkles:[],enemyCooldown:0,enemyGrace:0,enemies:enemies.map(e=>({...e})),letters:new Set(),secretNotes:new Set(),catReward:false,catDialogOpen:false,quizIndex:0,completed:0,active:null,locked:false,frame:0,last:0,checkpointX:70,checkpointY:GROUND-48,checkpointTier:0,muted:false};
+  const ui={modeSelect:document.getElementById("mode-select"),mission:document.getElementById("mission"),collected:document.getElementById("collected"),talk:document.getElementById("talk-button"),catDialog:document.getElementById("cat-dialog"),catText:document.getElementById("cat-text"),catClose:document.getElementById("cat-close"),intro:document.getElementById("intro"),introStart:document.getElementById("intro-start"),quiz:document.getElementById("quiz"),prompt:document.getElementById("quiz-prompt"),answers:document.getElementById("answers"),feedback:document.getElementById("feedback"),speak:document.getElementById("speak"),finish:document.getElementById("finish"),score:document.getElementById("score"),locked:document.getElementById("locked")};
+  const state={mode:"menu",gameMode:"adventure",player:{x:70,y:GROUND-48,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2},camera:0,cameraY:0,held:{left:false,right:false,jump:false},jumpQueued:false,dropQueued:false,fireQueued:false,fireCooldown:0,fireballs:[],sparkles:[],enemyCooldown:0,enemyGrace:0,enemies:enemies.map(e=>({...e})),letters:new Set(),secretNotes:new Set(),catReward:false,catDialogOpen:false,quizIndex:0,completed:0,active:null,locked:false,frame:0,last:0,checkpointX:70,checkpointY:GROUND-48,checkpointTier:0,muted:false};
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||"{}");(p.letters||[]).forEach(v=>letters.some(l=>l.id===v)&&state.letters.add(v));state.completed=clamp(Number(p.completed)||0,0,24);state.quizIndex=state.completed;state.checkpointX=clamp(Number(p.checkpointX)||70,0,WORLD-60);state.checkpointY=Number.isFinite(Number(p.checkpointY))?Number(p.checkpointY):GROUND-48;state.checkpointTier=clamp(Number(p.checkpointTier)||0,0,24);if(state.completed){state.player.x=state.checkpointX;state.player.y=state.checkpointY;state.cameraY=clamp(H*.42-(state.player.y+24),0,2600);} }catch(_){}updateCounters();}
   function save(done=false){try{localStorage.setItem(KEY,JSON.stringify({letters:[...state.letters],completed:state.completed,checkpointX:state.checkpointX,checkpointY:state.checkpointY,checkpointTier:state.checkpointTier,finished:done}));}catch(_){}}
@@ -190,7 +190,7 @@
   function drawCollectibles(){for(const l of letters){if(state.letters.has(l.id))continue;const y=l.y+state.cameraY;if(y<-45||y>H+45)continue;const word=(quizzes.find(q=>q.id===l.id)?.answer||"SŁOWO").toUpperCase();const pulse=1+Math.sin(state.frame*.08)*.06;ctx.save();ctx.translate(l.x,y);ctx.scale(pulse,pulse);ctx.shadowColor="#fff4a8";ctx.shadowBlur=18;rounded(-32,-27,64,54,14,"#fff0a8");ctx.shadowBlur=0;ctx.strokeStyle="#d6a83c";ctx.lineWidth=3;ctx.strokeRect(-32,-27,64,54);ctx.fillStyle="#74501e";ctx.font=`900 ${word.length>5?12:word.length>4?14:17}px system-ui`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(word,0,1);ctx.restore();}}
   function drawGate(){const x=TOP_PLATFORM.x+TOP_PLATFORM.w-82,y=TOP_PLATFORM.y+state.cameraY;rounded(x,y-86,70,86,14,"#d9a64e");rounded(x+11,y-76,48,76,10,"#5c9272");ctx.fillStyle="#fff3a4";ctx.beginPath();ctx.arc(x+35,y-42,12,0,Math.PI*2);ctx.fill();}
   function drawEnemies() {
-    
+    if (state.gameMode !== "adventure") return;
     for (const enemy of state.enemies) {
       if (enemy.defeated) continue;
       const x = enemy.x;
@@ -262,9 +262,10 @@
   function openCatDialog(){if(state.mode!=="playing")return;state.mode="cat";state.catDialogOpen=true;state.held.left=state.held.right=state.held.jump=false;state.jumpQueued=false;ui.catDialog.hidden=false;if(state.secretNotes.size>=3){ui.catText.textContent="Dziękuję, Leo! Odnalazłeś wszystkie trzy nutki. Teraz Dolina Samogłosek znów rozbrzmiewa muzyką!";ui.catClose.textContent="Odbierz niespodziankę";}else{ui.catText.textContent="Miałam trzy magiczne nutki, ale wiatr rozrzucił je po sekretnych wysepkach. Znajdź je wszystkie: "+state.secretNotes.size+"/3. Wróć do mnie, gdy je zbierzesz!";ui.catClose.textContent="Wracam na wyspy";}speak(ui.catText.textContent);}
   function closeCatDialog(){ui.catDialog.hidden=true;state.catDialogOpen=false;state.mode="playing";if(state.secretNotes.size>=3&&!state.catReward){state.catReward=true;ui.mission.textContent="Misja Kropki ukończona! Dziękujemy za pomoc.";tone(1050);}updateCatPrompt();}
   if(ui.talk)ui.talk.addEventListener("click",openCatDialog);if(ui.catClose)ui.catClose.addEventListener("click",closeCatDialog);
-  function fireRainbowShot(){if(state.fireCooldown>0||state.mode!=="playing")return;const p=state.player;state.fireballs.push({x:p.x+(p.face>0?p.w+4:-4),y:p.y+p.h/2,vx:p.face*8.5,life:80});state.fireCooldown=22;tone(520);}
+  function fireRainbowShot(){if(state.gameMode!=="adventure"||state.fireCooldown>0||state.mode!=="playing")return;const p=state.player;state.fireballs.push({x:p.x+(p.face>0?p.w+4:-4),y:p.y+p.h/2,vx:p.face*8.5,life:80});state.fireCooldown=22;tone(520);}
   function setbackThreeIslands(hitTier){const targetTier=Math.max(0,hitTier-3);const platform=targetTier===0?platforms[0]:platforms.find(pl=>pl.tier===targetTier);const x=targetTier===0?70:clamp(platform.x+platform.w/2-21,platform.x+16,platform.x+platform.w-58);const y=targetTier===0?GROUND-48:platform.y-48;state.checkpointTier=targetTier;state.checkpointX=x;state.checkpointY=y;state.player={x,y,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2};state.enemyCooldown=75;state.enemyGrace=180;state.held.left=state.held.right=state.held.jump=false;state.jumpQueued=false;state.cameraY=clamp(H*.42-(y+24),0,2600);ui.mission.textContent="Strażnik! Leo cofnął się o trzy wyspy. Spróbuj ponownie.";}
   function updateEnemies(delta) {
+    if (state.gameMode !== "adventure") return false;
     const player = state.player;
     for (const enemy of state.enemies) {
       if (enemy.defeated) continue;
@@ -350,5 +351,28 @@
   };
   function loop(t){const d=state.last?Math.min((t-state.last)/16.667,2.5):1;state.last=t;update(d);render();requestAnimationFrame(loop);}
   let unlocked=false;try{const p=JSON.parse(localStorage.getItem(GLOBAL_KEY)||"{}");unlocked=!!p.level1Completed;}catch(_){}
-  if(!unlocked){state.mode="locked";ui.locked.hidden=false;}else{load();state.mode="intro";ui.intro.hidden=false;ui.introStart.addEventListener("click",()=>{ui.intro.hidden=true;state.mode="playing";speak("Witaj w Wieży Samogłosek! Wspinaj się coraz wyżej i pomóż mi odnaleźć 24 słowa. Posłuchaj słowa, wybierz pasujący obrazek, a potem ułóż całe słowo z sylab.");});requestAnimationFrame(loop);}
+  if(!unlocked){state.mode="locked";ui.locked.hidden=false;}
+  else{
+    load();
+    state.mode="menu";
+    ui.modeSelect.hidden=false;
+    ui.intro.hidden=true;
+    ui.modeSelect.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{
+      state.gameMode=button.dataset.mode==="practice"?"practice":"adventure";
+      ui.modeSelect.hidden=true;
+      const fireButton=document.getElementById("rainbow-button");
+      if(fireButton)fireButton.hidden=state.gameMode==="practice";
+      if(state.gameMode==="adventure"){
+        state.mode="intro";
+        ui.intro.hidden=false;
+        ui.mission.textContent="Przygoda: pomóż Sowie Oli odzyskać 24 słowa!";
+      }else{
+        state.mode="playing";
+        ui.intro.hidden=true;
+        ui.mission.textContent="Spokojna nauka: poznawaj słowa i układaj sylaby we własnym tempie.";
+      }
+    }));
+    ui.introStart.addEventListener("click",()=>{if(state.mode!=="intro")return;ui.intro.hidden=true;state.mode="playing";speak("Witaj w Wieży Samogłosek! Wspinaj się coraz wyżej i pomóż mi odnaleźć 24 słowa. Posłuchaj słowa, wybierz pasujący obrazek, a potem ułóż całe słowo z sylab.");});
+    requestAnimationFrame(loop);
+  }
 })();
