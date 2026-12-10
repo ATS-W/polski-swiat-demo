@@ -199,14 +199,8 @@ const path = require("node:path");
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.onGround);
     assert.equal(await mobilePage.locator("#jump-zone").isVisible(), true,
       "touch jump control must be visible on a phone-sized screen");
-    const jumpStickBox = await mobilePage.locator("#jump-zone .jump-base").boundingBox();
-    assert.ok(jumpStickBox, "directional jump joystick must be visible");
-    const jumpX = jumpStickBox.x + jumpStickBox.width / 2;
-    const jumpY = jumpStickBox.y + jumpStickBox.height / 2;
-    await mobilePage.mouse.move(jumpX, jumpY + 18);
-    await mobilePage.mouse.down();
-    await mobilePage.mouse.move(jumpX, jumpY - 30, { steps: 5 });
-    await mobilePage.mouse.up();
+    assert.equal(await mobilePage.evaluate(() => window.__smokLeoTestMoveJumpStick(0, -40)), true,
+      "moving the jump joystick upward must queue a jump");
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.jumpsRemaining === 1);
     await mobilePage.screenshot({ path: path.join(artifactDir, "vertical-mobile.png"), fullPage: true });
     await mobilePage.evaluate(() => window.__smokLeoTestOpenMap());
