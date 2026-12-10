@@ -156,3 +156,17 @@
 
 /* Rebuilt level 2: the same movement feel as level 1, with a denser vertical route. */
 .stage-wrap{aspect-ratio:4/5;max-height:82dvh;min-height:360px}
+
+/* Shared alphabet-card visual system — matches Level 1 */
+.learning-letter{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:100%;margin:7px auto 10px;padding:7px 14px 7px 8px;border:1px solid #e4bd5b;border-radius:18px;background:linear-gradient(145deg,#fff8d9,#ffe7a0);box-shadow:0 4px 0 #e3c36f;color:#176b4c}
+.learning-letter-char{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#fffdf0;border:1px solid #f0d98f;font-size:38px;line-height:1;font-weight:1000}
+.learning-letter-name{font-size:12px;font-weight:950;letter-spacing:.7px;text-transform:uppercase;color:#765a28}
+#quiz .quiz-card{width:min(360px,92%);padding:clamp(10px,2.2vmin,16px);gap:7px}
+#quiz .quiz-card h2{margin:2px 0 4px;font-size:clamp(17px,3.8vmin,23px)}
+#quiz .quiz-card .prompt{font-size:clamp(12px,2.5vmin,15px);margin:4px 0}
+#quiz #answers .answer{min-height:clamp(54px,9vmin,68px);padding:7px;gap:7px;border-radius:14px;font-size:clamp(14px,2.8vmin,18px)}
+#quiz #answers .answer-art{width:clamp(32px,5.5vmin,44px);height:clamp(32px,5.5vmin,44px);flex-basis:clamp(32px,5.5vmin,44px)}
+#quiz #answers .answer span:not(.answer-art){min-width:0;overflow-wrap:anywhere}
+#quiz .learning-letter{margin:4px auto 6px}
+@media(max-width:600px){#quiz .quiz-card{width:min(350px,94%);padding:10px}#quiz #answers .answer{min-height:54px;padding:6px;font-size:14px}#quiz #answers .answer-art{width:34px;height:34px;flex-basis:34px}.learning-letter-char{width:46px;height:46px;font-size:34px}}
+@media(orientation:landscape) and (max-height:600px){#quiz .quiz-card{width:min(390px,86%);padding:7px 12px;gap:4px}.learning-letter{margin:2px auto;padding:4px 10px 4px 5px}.learning-letter-char{width:34px;height:34px;font-size:25px}#quiz .quiz-card .prompt{font-size:11px;margin:2px}#quiz #answers .answer{min-height:38px}}
