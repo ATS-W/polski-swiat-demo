@@ -274,6 +274,9 @@ const path = require("node:path");
     await levelTwoPage.setViewportSize({ width: 390, height: 844 });
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.equal(verticalState.platformCount, 27, "level 2 must have a ground platform, twenty-four main islands and two secret side islands");
+    assert.deepEqual(verticalState.zoneNames, ["Leśna Polana","Jezioro Słów","Chmurne Szczyty","Zamek Opowieści"], "level 2 must contain four visually distinct themed regions");
+    assert.equal(verticalState.hazardCount, 4, "level 2 must include four avoidable thorn obstacles");
+    assert.equal(verticalState.milestoneEvery, 6, "level 2 must schedule a milestone trial after each six completed words");
     assert.equal(verticalState.mainIslandCount, 24, "level 2 must contain twenty-four main climbing islands");
     assert.equal(verticalState.gateBaseY, verticalState.topPlatformY, "the exit gate must stand directly on the top island");
     assert.equal(verticalState.secretIslandCount, 2, "two optional secret islands must be available for Kropka's side quest");
@@ -362,6 +365,14 @@ const path = require("node:path");
         "Level 2 picture choices must be complete words, never isolated letters");
       await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
     }
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.startMilestone()), true, "the six-word milestone trial must open");
+    assert.equal(await levelTwoPage.locator("#answers .answer").count(), 3, "each milestone step must show three illustrated word choices");
+    for (const word of ["elf","iskra","ucho"]) {
+      await levelTwoPage.getByRole("button", { name: word, exact: true }).click();
+      if (word !== "ucho") await levelTwoPage.waitForTimeout(400);
+    }
+    await levelTwoPage.getByRole("button", { name: /Kontynuuj wyprawę/ }).click();
+    assert.equal((await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug())).mode, "playing", "passing the milestone must resume the adventure");
     const hitResult = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testTouchEnemy(0));
     assert.equal(hitResult.tier, 0, "an enemy collision must send Leo back exactly three islands to the last safe checkpoint");
     const postHitState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
