@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="32" viewBox="0 0 128 32">
+  <title>Smok Leo ambient butterfly sprite sheet — four wing-flap frames</title>
+  <g transform="translate(0 0)">
+    <path d="M16 13 C12 3 3 2 3 10 C3 16 10 18 15 17 C9 21 9 28 14 27 C17 25 17 20 16 17 C15 20 15 25 18 27 C23 28 23 21 17 17 C23 18 29 16 29 10 C29 2 20 3 16 13Z" fill="#f3a64f" stroke="#9b5b32" stroke-width="1.2"/>
+    <path d="M16 11 L16 24" stroke="#513e35" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M15 12 Q10 6 8 6 M17 12 Q22 6 24 6" fill="none" stroke="#513e35" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="11" cy="12" r="1.5" fill="#fff3c2"/><circle cx="22" cy="12" r="1.5" fill="#fff3c2"/>
+  </g>
+  <g transform="translate(32 0)">
+    <path d="M16 14 C11 8 4 7 4 13 C4 18 10 19 15 18 C10 22 11 27 15 26 C17 24 17 20 16 18 C15 20 15 24 18 26 C22 27 22 22 17 18 C22 19 28 18 28 13 C28 7 21 8 16 14Z" fill="#f3a64f" stroke="#9b5b32" stroke-width="1.2"/>
+    <path d="M16 12 L16 24" stroke="#513e35" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M15 12 Q10 7 8 8 M17 12 Q22 7 24 8" fill="none" stroke="#513e35" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="11" cy="14" r="1.5" fill="#fff3c2"/><circle cx="21" cy="14" r="1.5" fill="#fff3c2"/>
+  </g>
+  <g transform="translate(64 0)">
+    <path d="M16 15 C11 13 5 13 5 17 C5 22 11 21 15 19 C12 23 13 27 16 26 C18 25 17 21 16 19 C15 21 14 25 17 26 C21 27 21 23 17 19 C21 21 27 22 27 17 C27 13 21 13 16 15Z" fill="#f3a64f" stroke="#9b5b32" stroke-width="1.2"/>
+    <path d="M16 12 L16 24" stroke="#513e35" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M15 12 Q11 8 9 10 M17 12 Q21 8 23 10" fill="none" stroke="#513e35" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="11" cy="17" r="1.4" fill="#fff3c2"/><circle cx="21" cy="17" r="1.4" fill="#fff3c2"/>
+  </g>
+  <g transform="translate(96 0)">
+    <path d="M16 14 C11 7 4 6 4 12 C4 18 10 20 15 18 C10 22 10 28 15 27 C17 25 17 20 16 18 C15 20 15 25 18 27 C23 28 22 22 17 18 C22 20 28 18 28 12 C28 6 21 7 16 14Z" fill="#f3a64f" stroke="#9b5b32" stroke-width="1.2"/>
+    <path d="M16 12 L16 24" stroke="#513e35" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M15 12 Q10 6 8 7 M17 12 Q22 6 24 7" fill="none" stroke="#513e35" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="11" cy="13" r="1.5" fill="#fff3c2"/><circle cx="22" cy="13" r="1.5" fill="#fff3c2"/>
+  </g>
+</svg>
