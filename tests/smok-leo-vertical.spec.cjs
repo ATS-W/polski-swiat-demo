@@ -60,7 +60,7 @@ const path = require("node:path");
     await page.locator("#owl-dialog").waitFor({ state: "visible" });
     assert.equal(
       await page.locator("#owl-line").textContent(),
-      "Witaj, Leo! Jestem Sowa Ola i pomogę ci poznać polski alfabet. Na każdej wyspie czeka litera. Podejdź do niej, posłuchaj jej brzmienia i wybierz właściwy obrazek. Uważaj na przeszkody, a gdy spotkasz strażnika, użyj tęczowego ognia. Powodzenia!"
+      "Witaj, Leo! Jestem Sowa Ola i pomogę ci poznać polski alfabet. Na każdej wyspie czeka litera. Podejdź do niej, posłuchaj jej brzmienia i wybierz właściwą literę. Uważaj na przeszkody, a gdy spotkasz strażnika, użyj tęczowego ognia. Powodzenia!"
     );
     await page.locator("#owl-listen").click();
     await page.locator("#owl-close").click();
@@ -74,26 +74,20 @@ const path = require("node:path");
     assert.equal(await page.locator("#album-grid .album-entry.known").count(), 0,
       "undiscovered letters must not appear as completed album entries");
     assert.equal(await page.evaluate(() => window.__smokLeoTestCloseAlbum()), true);
-    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("A")), true);
-    assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 0,
-      "the first letter lesson must use listening and letter recognition");
-    await page.evaluate(() => window.__smokLeoTestCloseLetter());
-    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("Ą")), true);
-    assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 1,
-      "the second lesson must use picture recognition");
     assert.equal(await page.locator("#letter-example .letter-pictogram svg").count(), 1,
-      "letter illustrations must use local SVGs instead of device emoji fonts");
-    assert.equal(await page.locator("#letter-answers button .letter-pictogram svg").count(), 3,
-      "all picture choices must have reliable vector illustrations");
-    assert.equal(await page.locator("#letter-answers button").count(), 3);
-    await page.evaluate(() => window.__smokLeoTestCloseLetter());
-    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("B")), true);
-    assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 2,
-      "the third lesson must use prepared syllable choices instead of text input");
-    assert.equal(await page.locator("#letter-answers button").count(), 3);
-    assert.ok((await page.locator("#letter-answers button").allTextContents()).includes("BUT"),
-      "syllable choices must show complete prepared syllables, not arbitrary two-letter truncations");
-    await page.evaluate(() => window.__smokLeoTestCloseLetter());
+      "the letter lesson may show a picture-word example as a learning cue");
+    const polishAlphabet = [..."AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ"];
+    for (const char of polishAlphabet) {
+      assert.equal(await page.evaluate(value => window.__smokLeoTestOpenLetter(value), char), true,
+        "every Polish alphabet letter must open its lesson");
+      assert.equal(await page.evaluate(() => window.__smokLeoDebug().lessonType), 0,
+        "every Level 1 task must use letter recognition only");
+      assert.equal(await page.locator("#letter-answers button").count(), 3);
+      const choices = await page.locator("#letter-answers button").allTextContents();
+      assert.ok(choices.every(choice => /^[AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ]$/.test(choice.trim())),
+        "Level 1 answer choices must always be single Polish letters, never words or syllables");
+      await page.evaluate(() => window.__smokLeoTestCloseLetter());
+    }
 
     await page.keyboard.press("q");
     await page.waitForFunction(() => window.__smokLeoDebug().fireballCount > 0, { timeout: 1500 });
@@ -300,18 +294,21 @@ const path = require("node:path");
       "picture cards must show their vector illustrations");
     assert.equal(await levelTwoPage.locator("#answers .answer").first().isVisible(), true,
       "picture cards must be visible above the game canvas");
-    assert.equal(await levelTwoPage.locator("#learning-letter .learning-letter-char").textContent(), "E",
-      "each learning card must show its target letter in a consistent letter tile");
+    assert.equal(await levelTwoPage.locator("#learning-letter").count(), 0,
+      "Level 2 must not display a letter-choice task marker");
+    assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /wybierz właściwe słowo/i);
+    assert.deepEqual((await levelTwoPage.locator("#answers .answer span:not(.answer-art)").allTextContents()).sort(), ["ekran","radio"].sort(),
+      "Level 2 first-stage choices must be words, not letters");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(6)), true);
-    assert.equal(await levelTwoPage.locator("#learning-letter .learning-letter-char").textContent(), "Y");
-    assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /Y w słowie RYBY/,
-      "Y must be taught inside the word RYBY, not incorrectly as its initial letter");
+    assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /wybierz właściwe słowo/i);
+    assert.deepEqual((await levelTwoPage.locator("#answers .answer span:not(.answer-art)").allTextContents()).sort(), ["ryby","żaby"].sort(),
+      "the Y card must ask the learner to choose a complete word");
     await levelTwoPage.getByRole("button", { name: "ryby", exact: true }).click();
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz-prompt").textContent === "Ułóż słowo: RYBY");
     await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(7)), true);
-    assert.equal(await levelTwoPage.locator("#learning-letter .learning-letter-char").textContent(), "Y");
-    assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /Y w środku słowa MYDŁO/);
+    assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /wybierz właściwe słowo/i);
+    assert.deepEqual((await levelTwoPage.locator("#answers .answer span:not(.answer-art)").allTextContents()).sort(), ["mydło","ryby"].sort());
     await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true);
     await levelTwoPage.getByRole("button", { name: "ekran", exact: true }).click();
