@@ -222,7 +222,7 @@
     start: () => { if (state.mode !== "intro") return false; ui.intro.hidden = true; state.mode = "playing"; return true; },
     openQuiz: index => { if (!Number.isInteger(index) || index < 0 || index >= quizzes.length) return false; state.quizIndex = index; state.mode = "playing"; openQuiz(); return state.mode === "quiz"; },
     testTouchEnemy: index => { const e=state.enemies[index]; if(!e)return false; state.mode="playing";state.enemyCooldown=0;state.enemyGrace=0;state.player.x=e.x-21;state.player.y=e.y-24;return updateEnemies(1); },
-    testJump: direction => { state.mode="playing";state.player.onGround=true;state.player.jumpsRemaining=2;state.held.left=direction==="left";state.held.right=direction==="right";state.jumpQueued=true;update(1);return {vx:state.player.vx,face:state.player.face,jumpsRemaining:state.player.jumpsRemaining}; }
+    testJump: direction => { const previousMode=state.mode;state.mode="playing";state.player.onGround=true;state.player.jumpsRemaining=2;state.held.left=direction==="left";state.held.right=direction==="right";state.jumpQueued=true;update(1);state.mode=previousMode;return {vx:state.player.vx,face:state.player.face,jumpsRemaining:state.player.jumpsRemaining}; }
   };
   function loop(t){const d=state.last?Math.min((t-state.last)/16.667,2.5):1;state.last=t;update(d);render();requestAnimationFrame(loop);}
   let unlocked=false;try{const p=JSON.parse(localStorage.getItem(GLOBAL_KEY)||"{}");unlocked=!!p.level1Completed;}catch(_){}
