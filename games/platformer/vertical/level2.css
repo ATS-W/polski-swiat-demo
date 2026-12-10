@@ -153,3 +153,6 @@
 #cat-dialog{z-index:9}
 
 .jump-actions{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,14px)}.drop-button{width:clamp(42px,7vw,58px);height:clamp(42px,7vw,58px);min-width:0;border:2px solid #d7f3e5aa;border-radius:50%;background:linear-gradient(145deg,#d9f4e4,#6cae91);color:#174b3c;font-size:clamp(22px,5vw,30px);font-weight:1000;display:grid;place-items:center;box-shadow:0 4px 0 #315d4a,0 7px 16px #061d1a55;touch-action:manipulation}.drop-button:active{transform:translateY(3px);box-shadow:0 1px 0 #315d4a}.jump-zone .jump-button{width:clamp(64px,11vw,100px);height:clamp(64px,11vw,100px);min-width:0;border:2px solid #efffe0c9;border-radius:50%;background:linear-gradient(145deg,#fff1b8,#e7a65e 72%);color:#174b3c;font-size:clamp(30px,7vw,48px);font-weight:1000;display:grid;place-items:center;box-shadow:0 5px 0 #80552f,0 8px 20px #061d1a55;touch-action:manipulation}.jump-zone .jump-button:active{transform:translateY(3px);box-shadow:0 2px 0 #80552f,0 5px 12px #061d1a55}.jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
+
+/* Rebuilt level 2: the same movement feel as level 1, with a denser vertical route. */
+.stage-wrap{aspect-ratio:4/5;max-height:82dvh;min-height:360px}
