@@ -241,9 +241,9 @@ const path = require("node:path");
     assert.ok(Math.abs(stageSize - 0.8) < 0.04,
       "level 2 must display as a tall vertical game viewport");
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
-    assert.equal(verticalState.platformCount, 15, "level 2 must have a ground platform, twelve main islands and two secret side islands");
+    assert.equal(verticalState.platformCount, 19, "level 2 must have a ground platform, sixteen main islands and two secret side islands");
     assert.equal(verticalState.secretIslandCount, 2, "two optional secret islands must be available for Kropka's side quest");
-    assert.equal(verticalState.cardCount, 12, "level 2 must contain twelve picture-and-syllable learning cards");
+    assert.equal(verticalState.cardCount, 16, "level 2 must contain sixteen picture-and-syllable learning cards");
     assert.equal(verticalState.enemyCount, 6, "six friendly guardians should patrol level 2");
     assert.equal(await levelTwoPage.locator("#talk-button").count(), 1, "Kropka interaction button must be present");
     assert.equal(await levelTwoPage.locator("#cat-dialog").count(), 1, "Kropka side-quest dialogue must be present");
@@ -281,7 +281,7 @@ const path = require("node:path");
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz").hidden);
     const levelTwoState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.equal(levelTwoState.completed, 1, "the first syllable word must be completed from prepared choices");
-    for (const extraCardIndex of [1, 3, 5, 7, 8, 9, 10, 11]) {
+    for (const extraCardIndex of [1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
       assert.equal(await levelTwoPage.evaluate(index => window.__smokLeoLevel2Test.openQuiz(index), extraCardIndex), true,
         "each additional learning card must open");
       assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
@@ -292,7 +292,7 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "the second level must not produce browser runtime errors");
     await levelTwo.close();
 
-    console.log("PASS: level 1 regression checks, portrait level 2, shared controls, twelve learning cards, six guardians, original Kropka model, side quest and secret islands.");
+    console.log("PASS: level 1 regression checks, portrait level 2, shared controls, sixteen learning cards, six guardians, original Kropka model, side quest and secret islands.");
   } finally {
     await browser.close();
   }
