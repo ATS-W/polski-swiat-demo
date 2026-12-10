@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feature/smok-leo-vertical-climb
   workflow_dispatch:
 
 permissions:
@@ -40,9 +39,9 @@ jobs:
           rm -rf vertical-source
       - name: Validate current island letter-search game
         run: |
-          node --check games/platformer/prototype/game.js
-          node --check games/platformer/prototype/level2.js
-          node --check games/platformer/prototype/levels.js
+          node --check games/platformer/vertical/level2.js
+          node --check games/platformer/vertical/level2.js
+          node --check games/platformer/vertical/game.js
           node --check games/platformer/vertical/game.js
           test -s games/platformer/vertical/index.html
           grep -q 'id="match-dialog"' games/platformer/vertical/index.html
