@@ -1807,7 +1807,7 @@
   let joystickPointer = null;
   let jumpPointer=null,jumpDirectionX=0,jumpStickUp=false,jumpStickDown=false;
   function resetJumpStick(){jumpPointer=null;jumpStickUp=false;jumpStickDown=false;state.held.jump=false;if(jumpThumb)jumpThumb.style.transform="translate(0, 0)";}
-  function moveJumpStick(event){const rect=jumpZone.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=event.clientX-cx,dy=event.clientY-cy,r=Math.min(rect.width,rect.height)*.34,d=Math.hypot(dx,dy)||1,k=Math.min(1,r/d),x=dx*k,y=dy*k;jumpThumb.style.transform="translate("+x+"px, "+y+"px)";const nx=x/r,ny=y/r;state.held.jump=ny<-.28;jumpDirectionX=Math.abs(nx)>.25?nx:((state.held.right?1:0)-(state.held.left?1:0));if(ny<-.48&&!jumpStickUp&&state.mode==="playing")state.jumpQueued=true;if(ny>.58&&!jumpStickDown&&state.mode==="playing"&&state.player.onGround)state.dropQueued=true;jumpStickUp=ny<-.48;jumpStickDown=ny>.58;}
+  function moveJumpStick(event){const rect=jumpThumb.parentElement.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=event.clientX-cx,dy=event.clientY-cy,r=Math.min(rect.width,rect.height)*.34,d=Math.hypot(dx,dy)||1,k=Math.min(1,r/d),x=dx*k,y=dy*k;jumpThumb.style.transform="translate("+x+"px, "+y+"px)";const nx=x/r,ny=y/r;state.held.jump=ny<-.28;jumpDirectionX=Math.abs(nx)>.25?nx:((state.held.right?1:0)-(state.held.left?1:0));if(ny<-.48&&!jumpStickUp&&state.mode==="playing")state.jumpQueued=true;if(ny>.58&&!jumpStickDown&&state.mode==="playing"&&state.player.onGround)state.dropQueued=true;jumpStickUp=ny<-.48;jumpStickDown=ny>.58;}
   function releaseJoystick() {
     joystickPointer = null;
     state.held.left = false;
