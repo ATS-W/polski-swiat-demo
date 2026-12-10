@@ -205,8 +205,15 @@ const path = require("node:path");
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.onGround);
     assert.equal(await mobilePage.locator("#jump-zone").isVisible(), true,
       "touch jump control must be visible on a phone-sized screen");
-    assert.equal(await mobilePage.evaluate(() => window.__smokLeoTestMoveJumpStick(0, -40)), true,
-      "moving the jump joystick upward must queue a jump");
+    await mobilePage.locator("#jump-button").click();
+    await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.jumpsRemaining === 1,
+      "pressing the jump button must trigger a jump");
+    const rightJump = await mobilePage.evaluate(() => window.__smokLeoTestPressJump("right"));
+    assert.ok(rightJump.vx > 0 && rightJump.face === 1,
+      "Leo must jump to the right while moving right");
+    const leftJump = await mobilePage.evaluate(() => window.__smokLeoTestPressJump("left"));
+    assert.ok(leftJump.vx < 0 && leftJump.face === -1,
+      "Leo must jump to the left while moving left");
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.jumpsRemaining === 1);
     await mobilePage.screenshot({ path: path.join(artifactDir, "vertical-mobile.png"), fullPage: true });
     await mobilePage.evaluate(() => window.__smokLeoTestOpenMap());
@@ -262,15 +269,21 @@ const path = require("node:path");
     assert.match(await levelTwoPage.locator("#cat-text").textContent(), /wszystkie trzy nutki/);
     await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.closeCatDialog());
     assert.equal((await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug())).catReward, true, "Kropka must grant the side-quest reward after all notes are returned");
-    assert.deepEqual(verticalState.controls, { joystick: true, jump: true, jumpJoystick: true, fire: true },
+    assert.deepEqual(verticalState.controls, { joystick: true, jump: true, jumpButton: true, fire: true },
       "level 2 must use the same joystick, jump and rainbow controls as level 1");
     assert.deepEqual([verticalState.player.w, verticalState.player.h], [42, 48], "Leo must keep the same gameplay proportions as level 1");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
       "the first picture-and-syllable challenge must open");
     assert.equal(await levelTwoPage.locator("#rainbow-button").count(), 1,
       "the first-level rainbow action button must be present in level 2");
-    assert.equal(await levelTwoPage.locator("#jump-zone").count(), 1,
-      "the first-level jump and slow-fall touch zone must be present in level 2");
+    assert.equal(await levelTwoPage.locator("#jump-button").count(), 1,
+      "the separate jump button must be present in level 2");
+    const levelTwoRightJump = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testJump("right"));
+    assert.ok(levelTwoRightJump.vx > 0 && levelTwoRightJump.face === 1,
+      "level 2 Leo must jump to the right while moving right");
+    const levelTwoLeftJump = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testJump("left"));
+    assert.ok(levelTwoLeftJump.vx < 0 && levelTwoLeftJump.face === -1,
+      "level 2 Leo must jump to the left while moving left");
     assert.equal(await levelTwoPage.locator("#answers .answer").count(), 2,
       "both picture-choice cards must be rendered");
     assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
