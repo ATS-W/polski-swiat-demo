@@ -345,7 +345,7 @@ const path = require("node:path");
     await levelTwoPage.waitForFunction(() => document.querySelector("#quiz").hidden);
     const levelTwoState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.equal(levelTwoState.completed, 1, "the first syllable word must be completed from prepared choices");
-    for (const extraCardIndex of [1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
+    for (const extraCardIndex of [1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]) {
       assert.equal(await levelTwoPage.evaluate(index => window.__smokLeoLevel2Test.openQuiz(index), extraCardIndex), true,
         "each additional learning card must open");
       const expectedChoices = extraCardIndex < 8 ? 2 : extraCardIndex < 16 ? 3 : 4;
