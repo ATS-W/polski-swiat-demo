@@ -6,7 +6,7 @@
   const W = canvas.width;
   const H = canvas.height;
   const butterflySprite = new Image();
-  butterflySprite.src = "https://pixor.art/library/files/butterfly/butterfly-selout-32.png";
+  butterflySprite.src = "./butterfly.svg";
   const WORLD = 960;
   const GROUND = 456;
   const OWL_X = 250;
