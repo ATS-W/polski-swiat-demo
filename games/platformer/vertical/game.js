@@ -987,7 +987,7 @@
 
     if (state.jumpQueued && player.jumpsRemaining > 0) {
       player.vy = -10.4;
-      const jumpX=Math.abs(jumpDirectionX)>.2?jumpDirectionX:((state.held.right?1:0)-(state.held.left?1:0));
+      const jumpX=(state.held.right?1:0)-(state.held.left?1:0);
       if(jumpX){player.vx=jumpX*5;player.face=jumpX>0?1:-1;}
       player.onGround = false;
       player.jumpsRemaining -= 1;
@@ -1812,20 +1812,24 @@
     state.held.jump = false;
   });
 
-  // Analog virtual joystick on the left; tap or swipe upward on the right to jump.
+  // Left analog joystick controls movement; the separate right button triggers jumps.
   const joystickZone = document.getElementById("joystick-zone");
   const joystickThumb = document.getElementById("joystick-thumb");
   const jumpZone = document.getElementById("jump-zone");
-  const jumpThumb = document.getElementById("jump-thumb");
+  const jumpButton = document.getElementById("jump-button");
   const rainbowButton = document.getElementById("rainbow-button");
   if (rainbowButton) rainbowButton.addEventListener("pointerdown", event => {
     event.preventDefault();
     state.fireQueued = true;
   });
   let joystickPointer = null;
-  let jumpPointer=null,jumpDirectionX=0,jumpStickUp=false,jumpStickDown=false;
-  function resetJumpStick(){jumpPointer=null;jumpStickUp=false;jumpStickDown=false;state.held.jump=false;if(jumpThumb)jumpThumb.style.transform="translate(0, 0)";}
-  function moveJumpStick(event){const rect=jumpThumb.parentElement.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=event.clientX-cx,dy=event.clientY-cy,r=Math.min(rect.width,rect.height)*.34,d=Math.hypot(dx,dy)||1,k=Math.min(1,r/d),x=dx*k,y=dy*k;jumpThumb.style.transform="translate("+x+"px, "+y+"px)";const nx=x/r,ny=y/r;state.held.jump=ny<-.28;jumpDirectionX=Math.abs(nx)>.25?nx:((state.held.right?1:0)-(state.held.left?1:0));if(ny<-.48&&!jumpStickUp&&state.mode==="playing")state.jumpQueued=true;if(ny>.58&&!jumpStickDown&&state.mode==="playing"&&state.player.onGround)state.dropQueued=true;jumpStickUp=ny<-.48;jumpStickDown=ny>.58;}
+  if(jumpButton){
+    jumpButton.addEventListener("pointerdown",()=>{if(state.mode==="playing")state.held.jump=true;});
+    jumpButton.addEventListener("pointerup",()=>{state.held.jump=false;});
+    jumpButton.addEventListener("pointercancel",()=>{state.held.jump=false;});
+    jumpButton.addEventListener("pointerleave",()=>{state.held.jump=false;});
+    jumpButton.addEventListener("click",()=>{if(state.mode==="playing")state.jumpQueued=true;});
+  }
   function releaseJoystick() {
     joystickPointer = null;
     state.held.left = false;
@@ -1864,7 +1868,7 @@
       state.held.right = x > radius * 0.18;
     }
   }
-  if(jumpZone&&jumpThumb){jumpZone.addEventListener("pointerdown",event=>{if(state.mode!=="playing"||jumpPointer!==null)return;event.preventDefault();jumpPointer=event.pointerId;jumpZone.setPointerCapture(event.pointerId);moveJumpStick(event);});jumpZone.addEventListener("pointermove",event=>{if(event.pointerId===jumpPointer)moveJumpStick(event);});const endJump=event=>{if(event.pointerId===jumpPointer)resetJumpStick();};jumpZone.addEventListener("pointerup",endJump);jumpZone.addEventListener("pointercancel",endJump);}
+
   window.addEventListener("blur", releaseJoystick);
 
   const fullscreenButton = document.getElementById("fullscreen-toggle");
@@ -2071,7 +2075,7 @@
         switches: [...state.activatedSwitches]
       })
     });
-    window.__smokLeoTestMoveJumpStick = (dx,dy) => { const rect=jumpThumb.parentElement.getBoundingClientRect(); moveJumpStick({clientX:rect.left+rect.width/2+dx,clientY:rect.top+rect.height/2+dy}); return state.jumpQueued; };
+    window.__smokLeoTestPressJump = direction => { state.mode="playing";state.player.onGround=true;state.player.jumpsRemaining=2;state.held.left=direction==="left";state.held.right=direction==="right";state.jumpQueued=true;update(1);return {vx:state.player.vx,face:state.player.face,jumpsRemaining:state.player.jumpsRemaining}; };
     window.__smokLeoTestQueueJump = () => { state.mode = "playing"; state.enemyHitCooldown = 600; state.hazardGrace = 600; state.player.x = 20; if (state.player.jumpsRemaining <= 0) return false; state.player.vy = -10.4; state.player.onGround = false; state.player.jumpsRemaining -= 1; state.jumpQueued = false; return true; };
     window.__smokLeoTestOpenMap = () => { openWorldMap(); return !ui.mapDialog.hidden; };
     window.__smokLeoTestOpenAlbum = () => { openDiscoveryAlbum(); return !ui.albumDialog.hidden; };
