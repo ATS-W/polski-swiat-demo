@@ -12,6 +12,10 @@ Jedna aktywna gra: pionowa przygoda platformowa z dwoma połączonymi poziomami.
 Otwórz [grę](https://ats-w.github.io/polski-swiat-demo/) albo [poziom 1](https://ats-w.github.io/polski-swiat-demo/games/platformer/vertical/).
 Na Androidzie gra działa w Chrome jako web-app, nie jako natywny APK.
 
+## Wersja pionowa
+
+Oba poziomy otwierają się przez ten sam ekran wyboru trybu. Animacja motyli jest zapisana lokalnie w projekcie.
+
 ## Nauka i prywatność
 - Zadania początkuющего уровня не требуют письма: ребёнок слушает, выбирает изображения и соединяет готовые элементы.
 - Голос зависит от польского синтезатора устройства.
