@@ -384,7 +384,27 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "the second level must not produce browser runtime errors");
     await levelTwo.close();
 
-    console.log("PASS: level 1 regression checks, portrait level 2, shared controls, twenty-four learning cards, twelve guardians, original Kropka model, side quest and secret islands.");
+    const resumeContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const resumePage = await resumeContext.newPage();
+    await resumePage.addInitScript(() => {
+      localStorage.clear();
+      localStorage.setItem("smokLeoLevelProgressV1", JSON.stringify({ level1Completed: true, unlockedLevel: 2 }));
+      localStorage.setItem("smokLeoLevel2ProgressV6", JSON.stringify({ completed: 6, checkpointTier: 6, checkpointX: 650, checkpointY: 127, letters: ["e-ekran","e-elf","i-igla","i-iskra","u-ul","u-ucho"], milestones: [] }));
+    });
+    await resumePage.goto("http://127.0.0.1:4173/games/platformer/vertical/level2.html");
+    await resumePage.waitForFunction(() => typeof window.__smokLeoLevel2Test === "object");
+    await resumePage.locator("#mode-select [data-mode=\"adventure\"]").tap();
+    await resumePage.waitForFunction(() => window.__smokLeoLevel2Test.debug().mode === "milestone");
+    for (const word of ["elf","iskra","ucho"]) {
+      await resumePage.getByRole("button", { name: word, exact: true }).click();
+      if (word !== "ucho") await resumePage.waitForTimeout(400);
+    }
+    await resumePage.getByRole("button", { name: /Kontynuuj wyprawę/ }).click();
+    const savedMilestones = await resumePage.evaluate(() => JSON.parse(localStorage.getItem("smokLeoLevel2ProgressV6")).milestones);
+    assert.deepEqual(savedMilestones, [6], "passing a milestone must be saved so it is not repeated after reload");
+    await resumeContext.close();
+
+    console.log("PASS: level 1 regression checks, four level-2 regions, four obstacle types, milestone trials, saved milestone progress, shared controls, word cards, guardians and Kropka side quest.");
   } finally {
     await browser.close();
   }
