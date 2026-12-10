@@ -151,3 +151,5 @@
 .talk-button{position:absolute;z-index:7;left:50%;bottom:18%;transform:translateX(-50%);border:2px solid #fff2a8;border-radius:999px;background:#fff3bd;color:#59451d;padding:11px 16px;font-weight:950;font-size:clamp(11px,2.4vw,14px);box-shadow:0 5px 16px #183d3477;white-space:nowrap}
 .talk-button[hidden]{display:none}
 #cat-dialog{z-index:9}
+
+.jump-base{width:clamp(74px,12vw,108px);height:clamp(74px,12vw,108px);border:2px solid #efffe0a8;border-radius:50%;background:#c9f5d84d;display:grid;place-items:center;box-shadow:0 5px 20px #061d1a55;touch-action:none}.jump-base .joystick-thumb{width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d9,#e7a65e 72%);border:2px solid #fff;box-shadow:0 3px 8px #183d3477;pointer-events:none}.jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
