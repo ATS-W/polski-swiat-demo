@@ -1129,39 +1129,19 @@
     ui.letterFeedback.textContent = "";
     ui.letterAnswers.replaceChildren();
     const index = alphabet.indexOf(letter.char);
-    state.lessonType = index % 3;
+    // Level 1 is alphabet recognition only: every answer is a letter.
+    state.lessonType = 0;
     const distractors = [alphabet[(index + 7) % alphabet.length], alphabet[(index + 1) % alphabet.length]];
-    const choices = state.lessonType === 0
-      ? [letter.char, ...distractors].map(value => ({ value, label: value }))
-      : state.lessonType === 1
-        ? [letter.char, ...distractors].map(value => ({
-            value, label: letterLessons[value][1] + " " + letterLessons[value][0]
-          }))
-        : [letter.char, ...distractors].map(value => ({
-            value, label: firstSyllables[value]
-          }));
+    const choices = [letter.char, ...distractors].map(value => ({ value, label: value }));
     for (let i = 0; i < index % 3; i++) choices.push(choices.shift());
-    ui.letterPrompt.textContent = state.lessonType === 0
-      ? "Posłuchaj, powiedz razem z Leo i znajdź taką samą literę."
-      : state.lessonType === 1
-        ? "Wybierz obrazek, którego nazwa zaczyna się na tę literę."
-        : "Wybierz początek słowa, który słyszysz.";
+    ui.letterPrompt.textContent = "Posłuchaj, powiedz razem z Leo i wybierz właściwą literę.";
     for (const choice of choices) {
       const button = document.createElement("button");
       button.className = "answer letter-answer";
       button.type = "button";
       button.dataset.answer = choice.value;
-      if (state.lessonType === 1) {
-        const [choiceWord, choiceIcon] = letterLessons[choice.value];
-        button.append(createLetterIcon(choiceIcon, choiceWord));
-        const label = document.createElement("span");
-        label.textContent = choiceWord;
-        button.append(label);
-      } else {
-        button.textContent = choice.label;
-      }
-      button.setAttribute("aria-label", state.lessonType === 1
-        ? choice.label : "Wybierz " + choice.label);
+      button.textContent = choice.value;
+      button.setAttribute("aria-label", "Wybierz literę " + choice.value);
       button.addEventListener("click", () => answerLetter(choice.value, button));
       ui.letterAnswers.appendChild(button);
     }
@@ -1568,7 +1548,7 @@
     ui.talk.hidden = true;
     ui.owlLine.textContent = state.owlMet
       ? "Miło cię znów widzieć, Leo! Wspinaj się wyżej, zbieraj brakujące litery i rozwiązuj zagadki na leśnych stacjach."
-      : "Witaj, Leo! Jestem Sowa Ola i pomogę ci poznać polski alfabet. Na każdej wyspie czeka litera. Podejdź do niej, posłuchaj jej brzmienia i wybierz właściwy obrazek. Uważaj na przeszkody, a gdy spotkasz strażnika, użyj tęczowego ognia. Powodzenia!";
+      : "Witaj, Leo! Jestem Sowa Ola i pomogę ci poznać polski alfabet. Na każdej wyspie czeka litera. Podejdź do niej, posłuchaj jej brzmienia i wybierz właściwą literę. Uważaj na przeszkody, a gdy spotkasz strażnika, użyj tęczowego ognia. Powodzenia!";
     ui.owlDialog.hidden = false;
     speakOwl();
     ui.owlClose.focus();
