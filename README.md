@@ -19,3 +19,7 @@ Na Androidzie gra działa w Chrome jako web-app, nie jako natywny APK.
 
 ## Архив
 Старая отдельная версия сохранена в ветке `archive/original-prototype-2026-12-10`. Она не используется активной игрой.
+
+
+## Aktualizacja kart — 10.12.2026
+Ujednolicono wygląd kart liter i sylab w obu poziomach oraz poprawiono przykłady litery Y.
