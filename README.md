@@ -35,3 +35,12 @@ Ujednolicono wygląd kart liter i sylab w obu poziomach oraz poprawiono przykła
 - Poziom 2: wybór słów na podstawie ilustracji i układanie ich z gotowych sylab.
 
 Publikacja po poprawie trybów odpowiedzi — 10.12.2026.
+
+
+## Poziom 2 — aktualizacja rozgrywki — 10.12.2026
+- Liczbę kart słownych zwiększono z 16 do 24; dodano: dom, kot, pies, las, sok, nos, kura i mapa.
+- Poziom 2 korzysta teraz z tego samego zestawu 12 strażników co Poziom 1: Glutek, smoki, nietoperze i pszczoły.
+- Przeniesiono wspólny wygląd, animacje i zachowanie przeciwników; dwa trafienia tęczowym pociskiem kończą się kolorową eksplozją.
+- Ujednolicono paletę świata. Sterowanie poziomu 2 zachowuje joystick, skok, zejście i tęczową umiejętność.
+- Poziom 1 pozostaje bez zmian.
+- Test przeglądarkowy Chromium: sukces.
