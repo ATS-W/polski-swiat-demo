@@ -256,18 +256,21 @@ const path = require("node:path");
       "the four end-of-level word cards and their counter must be removed");
     const levelTwoCanvas = await levelTwoPage.locator("#game").evaluate(el => [el.width, el.height]);
     assert.deepEqual(levelTwoCanvas, [720, 900], "level 2 must use a portrait canvas");
-    const stageSize = await levelTwoPage.locator(".stage-wrap").evaluate(el => {
-      const r = el.getBoundingClientRect();
-      return r.width / r.height;
-    });
-    assert.ok(Math.abs(stageSize - 0.8) < 0.04,
-      "level 2 must display as a tall vertical game viewport");
     assert.equal(await levelTwoPage.locator("#game").evaluate(el => getComputedStyle(el).objectFit), "contain",
       "level 2 must preserve its portrait canvas without stretching");
+    assert.equal(await levelTwoPage.locator(".touch-caption").count(), 0,
+      "level 2 must not show text labels on the touch controls");
+    assert.equal(await levelTwoPage.locator("#rainbow-button").evaluate(el => el.parentElement.id), "touch-layer",
+      "level 2 must use the same touch-control layer structure as level 1");
+    const sharedPhoneFrame = await levelTwoPage.locator(".stage-wrap").evaluate(el => {
+      const r=el.getBoundingClientRect(); return {width:r.width,height:r.height};
+    });
+    assert.ok(sharedPhoneFrame.width > 250 && sharedPhoneFrame.height > 400,
+      "the level 2 mobile game area must use the available phone viewport");
     await levelTwoPage.setViewportSize({ width: 844, height: 390 });
     const levelTwoLandscape = await levelTwoPage.locator(".stage-wrap").evaluate(el => { const r=el.getBoundingClientRect(); return {ratio:r.width/r.height,height:r.height,width:r.width}; });
-    assert.ok(Math.abs(levelTwoLandscape.ratio - 0.8) < 0.04,
-      "level 2 must retain its portrait game ratio in landscape orientation");
+    assert.ok(levelTwoLandscape.height > 200 && levelTwoLandscape.width >= 300,
+      "level 2 must use the same full-width mobile game frame in landscape orientation");
     assert.ok(levelTwoLandscape.height <= 330 && levelTwoLandscape.width >= 200,
       "level 2 must scale to the available landscape viewport instead of overflowing or collapsing");
     await levelTwoPage.setViewportSize({ width: 390, height: 844 });
