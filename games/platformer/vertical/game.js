@@ -5,6 +5,8 @@
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
+  const butterflySprite = new Image();
+  butterflySprite.src = "https://pixor.art/library/files/butterfly/butterfly-selout-32.png";
   const WORLD = 960;
   const GROUND = 456;
   const OWL_X = 250;
@@ -866,8 +868,33 @@
     ctx.fill();
   }
 
+  function drawAmbientButterflies() {
+    if (!butterflySprite.complete || !butterflySprite.naturalWidth) return;
+    const butterflies = [
+      { offset: 45, speed: 0.42, y: 112, sway: 12, size: 28, phase: 0 },
+      { offset: 360, speed: -0.31, y: 214, sway: 10, size: 22, phase: 8 },
+      { offset: 720, speed: 0.24, y: 306, sway: 16, size: 19, phase: 15 }
+    ];
+    for (const butterfly of butterflies) {
+      const x = ((butterfly.offset + state.frame * butterfly.speed) % (W + 64) + W + 64) % (W + 64) - 32;
+      const frame = Math.floor((state.frame + butterfly.phase) / 7) % 4;
+      const y = butterfly.y + Math.sin((state.frame + butterfly.phase) * 0.035) * butterfly.sway;
+      ctx.save();
+      ctx.globalAlpha = 0.82;
+      if (butterfly.speed < 0) {
+        ctx.translate(x + butterfly.size, y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(butterflySprite, frame * 32, 0, 32, 32, 0, 0, butterfly.size, butterfly.size);
+      } else {
+        ctx.drawImage(butterflySprite, frame * 32, 0, 32, 32, x, y, butterfly.size, butterfly.size);
+      }
+      ctx.restore();
+    }
+  }
+
   function render() {
     drawBackground();
+    drawAmbientButterflies();
     ctx.save();
     ctx.translate(0, -state.cameraY);
     drawDecor();
