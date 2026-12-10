@@ -74,6 +74,7 @@ const path = require("node:path");
     assert.equal(await page.locator("#album-grid .album-entry.known").count(), 0,
       "undiscovered letters must not appear as completed album entries");
     assert.equal(await page.evaluate(() => window.__smokLeoTestCloseAlbum()), true);
+    assert.equal(await page.evaluate(() => window.__smokLeoTestOpenLetter("A")), true);
     assert.equal(await page.locator("#letter-example .letter-pictogram svg").count(), 1,
       "the letter lesson may show a picture-word example as a learning cue");
     const polishAlphabet = [..."AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ"];
