@@ -170,6 +170,7 @@
     cameraY: 0,
     held: { left: false, right: false, jump: false },
     jumpQueued: false,
+    dropQueued: false,
     collected: new Set(),
     collectedWords: new Set(),
     quizIndex: 0,
@@ -954,6 +955,7 @@
 
     const forwardLimit = state.owlMet ? WORLD - player.w : OWL_X - 100;
     player.x = Math.max(0, Math.min(forwardLimit, player.x + player.vx * delta));
+    if(state.dropQueued&&player.onGround){player.y+=16;player.vy=2.2;player.onGround=false;player.jumpsRemaining=2;state.dropQueued=false;}
     const previousBottom = player.y + player.h;
     const fallingSlowly = player.vy > 0 && state.held.jump;
     player.vy = Math.min(player.vy + (fallingSlowly ? 0.18 : 0.48) * delta,
@@ -985,6 +987,8 @@
 
     if (state.jumpQueued && player.jumpsRemaining > 0) {
       player.vy = -10.4;
+      const jumpX=Math.abs(jumpDirectionX)>.2?jumpDirectionX:((state.held.right?1:0)-(state.held.left?1:0));
+      if(jumpX){player.vx=jumpX*5;player.face=jumpX>0?1:-1;}
       player.onGround = false;
       player.jumpsRemaining -= 1;
     }
@@ -1793,13 +1797,16 @@
   const joystickZone = document.getElementById("joystick-zone");
   const joystickThumb = document.getElementById("joystick-thumb");
   const jumpZone = document.getElementById("jump-zone");
+  const jumpThumb = document.getElementById("jump-thumb");
   const rainbowButton = document.getElementById("rainbow-button");
   if (rainbowButton) rainbowButton.addEventListener("pointerdown", event => {
     event.preventDefault();
     state.fireQueued = true;
   });
   let joystickPointer = null;
-  let jumpPointers = new Map();
+  let jumpPointer=null,jumpDirectionX=0;
+  function resetJumpStick(){jumpPointer=null;state.held.jump=false;if(jumpThumb)jumpThumb.style.transform="translate(0, 0)";}
+  function moveJumpStick(event){const rect=jumpZone.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=event.clientX-cx,dy=event.clientY-cy,r=Math.min(rect.width,rect.height)*.34,d=Math.hypot(dx,dy)||1,k=Math.min(1,r/d),x=dx*k,y=dy*k;jumpThumb.style.transform="translate("+x+"px, "+y+"px)";const nx=x/r,ny=y/r;state.held.jump=ny<-.28;jumpDirectionX=Math.abs(nx)>.25?nx:((state.held.right?1:0)-(state.held.left?1:0));if(ny<-.48&&state.mode==="playing")state.jumpQueued=true;if(ny>.58&&state.mode==="playing"&&state.player.onGround)state.dropQueued=true;}
   function releaseJoystick() {
     joystickPointer = null;
     state.held.left = false;
@@ -1838,27 +1845,7 @@
       state.held.right = x > radius * 0.18;
     }
   }
-  if (jumpZone) {
-    jumpZone.addEventListener("pointerdown", event => {
-      if (state.mode !== "playing") return;
-      event.preventDefault();
-      jumpPointers.set(event.pointerId, { y: event.clientY, time: performance.now() });
-      state.jumpQueued = true;
-      state.held.jump = true;
-      jumpZone.setPointerCapture(event.pointerId);
-    });
-    const endJump = event => {
-      const start = jumpPointers.get(event.pointerId);
-      if (!start) return;
-      jumpPointers.delete(event.pointerId);
-      state.held.jump = jumpPointers.size > 0;
-    };
-    jumpZone.addEventListener("pointerup", endJump);
-    jumpZone.addEventListener("pointercancel", event => {
-      jumpPointers.delete(event.pointerId);
-      state.held.jump = jumpPointers.size > 0;
-    });
-  }
+  if(jumpZone&&jumpThumb){jumpZone.addEventListener("pointerdown",event=>{if(state.mode!=="playing"||jumpPointer!==null)return;event.preventDefault();jumpPointer=event.pointerId;jumpZone.setPointerCapture(event.pointerId);moveJumpStick(event);});jumpZone.addEventListener("pointermove",event=>{if(event.pointerId===jumpPointer)moveJumpStick(event);});const endJump=event=>{if(event.pointerId===jumpPointer)resetJumpStick();};jumpZone.addEventListener("pointerup",endJump);jumpZone.addEventListener("pointercancel",endJump);}
   window.addEventListener("blur", releaseJoystick);
 
   const fullscreenButton = document.getElementById("fullscreen-toggle");
