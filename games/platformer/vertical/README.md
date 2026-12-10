@@ -1,25 +1,16 @@
-# Smok Leo — wersja pionowa
+# Smok Leo — pionowa gra
 
-Oddzielny wariant gry; stabilny prototyp pozostaje bez zmian.
+Jedna aktywna gra z последовательными уровнями.
 
-## Świat i nauka
-- 32 wyspy tworzą jedną pionową trasę przez cztery krainy; odstępy między wyspami są celowo zróżnicowane.
-- Na każdej wyspie znajduje się jedna z 32 polskich liter.
-- Kropka czeka na 24. wyspie, około 22% wysokości poziomu poniżej szczytu.
-- Trzy leśne stacje oferują zadanie **„Znajdź literę”**: dziecko wybiera wskazany znak spośród sześciu kart.
-- Po trzech poprawnych odpowiedziach stacja zostaje zaliczona. Postęp jest zapisywany lokalnie.
-- Sowa Ola wprowadza dziecko w przygodę; zbieranie liter i słów, podwójny skok, kontrolowane opadanie i tęczowy ogień pozostają dostępne.
+## Poziom 1 — Wielki Las Alfabetu
+- 32 wyspy i wszystkie 32 litery polskiego alfabetu.
+- Sowa Ola, Kropka, zadania „Znajdź literę”, strażnicy i tęczowy ogień.
+- Sterowanie: joystick ruchu, osobny przycisk skoku (направление прыжка определяется движением), отдельная кнопка спуска.
 
-## Strażnicy
-- Leśny Glutek i smoki podchodzą do Leo, gdy znajdzie się w pobliżu.
-- Nietoperze latają góra–dół, a pszczoły poruszają się zygzakiem.
-- Strażników można pokonać dwoma trafieniami tęczowego ognia. Smoki i nowe typy strażników znikają w kolorowym wybuchu; Glutek rozpływa się w zielonych iskierkach i daje Liść odwagi.
+## Poziom 2 — Wieża Samogłosek
+- Pionowa wspinaczka po 16 wyspам.
+- 16 kart słownych: najpierw wybór obrazka ze słuchu, potem układanie słowa z gotowych sylab.
+- Sekretna misja Kropki z trzema nutkami.
+- Poziom odblokowuje się po ukończeniu poziomu 1.
 
-## Sterowanie
-- Ruch: ← → / A-D lub ekranowy joystick.
-- Skok: spacja / ↑ / W lub ekranowy przycisk.
-- Drugi skok: naciśnij ponownie w powietrzu.
-- Wolniejsze opadanie: przytrzymaj skok podczas spadania.
-- Tęczowy ogień: Q / X lub przycisk ognia.
-
-Testy przeglądarkowe uruchamiają Chromium dla desktopu i telefonu.
+Оба уровня находятся в одной папке и используют единый набор управления. Старый прототип został zachowany w gałęzi archiwalnej.
