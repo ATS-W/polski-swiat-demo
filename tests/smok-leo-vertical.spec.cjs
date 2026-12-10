@@ -239,6 +239,10 @@ const path = require("node:path");
     });
     await levelTwoPage.goto("http://127.0.0.1:4173/games/platformer/vertical/level2.html");
     await levelTwoPage.waitForFunction(() => typeof window.__smokLeoLevel2Test === "object");
+    await levelTwoPage.locator("#mode-select").waitFor({ state: "visible" });
+    assert.equal(await levelTwoPage.locator("#intro").isVisible(), false,
+      "level 2 must first show the same mode-selection screen as level 1");
+    await levelTwoPage.locator("#mode-select [data-mode=\"adventure\"]").tap();
     await levelTwoPage.locator("#intro").waitFor({ state: "visible" });
     assert.equal(await levelTwoPage.locator("#word-count").count(), 0,
       "the four end-of-level word cards and their counter must be removed");
@@ -349,7 +353,7 @@ const path = require("node:path");
     assert.deepEqual(errors, [], "the second level must not produce browser runtime errors");
     await levelTwo.close();
 
-    console.log("PASS: level 1 regression checks, portrait level 2, shared controls, sixteen learning cards, six guardians, original Kropka model, side quest and secret islands.");
+    console.log("PASS: level 1 regression checks, portrait level 2, shared controls, twenty-four learning cards, twelve guardians, original Kropka model, side quest and secret islands.");
   } finally {
     await browser.close();
   }
