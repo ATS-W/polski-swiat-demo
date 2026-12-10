@@ -4,9 +4,10 @@ Jedna aktywna gra: pionowa przygoda platformowa z dwoma połączonymi poziomami.
 
 ## Gra
 - **Poziom 1 — Wielki Las Alfabetu:** 32 litery polskiego alfabetu, Sowa Ola, Kropka, zadania obrazkowe i strażnicy.
-- **Poziom 2 — Wieża Samogłosek:** 24 wyspy (odświeżona mechanika platformowa), wybór obrazków ze słuchu i układanie słów z gotowych sylab.
+- **Poziom 2 — Wieża Słów:** 24 wyspy w czterech krainach, obrazkowe zadania ze słuchu, układanie słów z sylab i próby pamięci po każdej sześciu słów.
 - Poziom 2 odblokowuje się po ukończeniu poziomu 1.
-- Oba poziomy znajdują się w [games/platformer/vertical](games/platformer/vertical/).
+- [Poziom 1 — Wielki Las Alfabetu](https://ats-w.github.io/polski-swiat-demo/games/platformer/vertical/)
+- [Poziom 2 — Wieża Słów](https://ats-w.github.io/polski-swiat-demo/games/platformer/vertical/level2.html)
 
 ## Uruchomienie
 Otwórz [grę](https://ats-w.github.io/polski-swiat-demo/) albo [poziom 1](https://ats-w.github.io/polski-swiat-demo/games/platformer/vertical/).
@@ -63,3 +64,13 @@ Publikacja po poprawie trybów odpowiedzi — 10.12.2026.
 - Poziom 2 nadal jest pionową wspinaczką: kamera przewija wieżę w górę, ale okno gry ma taki sam format jak w Poziomie 1.
 - Sterowanie dotykowe jest identyczne: joystick po lewej, tęczowa umiejętność i skok z zejściem po prawej.
 - W Poziomie 2 usunięto tekstowe podpisy przycisków; pełny ekran zachowuje proporcje obrazu.
+
+
+## Poziom 2 — Wieża Słów (10.12.2026)
+- Wieża podzielona na cztery wizualnie różne krainy: Leśna Polana, Jezioro Słów, Chmurne Szczyty i Zamek Opowieści.
+- Każda kraina ma własną kolorystykę i typ przeszkody: kolce, gejzer, wir wiatru lub kryształy.
+- Po każdych sześciu słowach pojawia się próba pamięci z trzema zadaniami obrazkowymi.
+- Wynik prób jest zapisywany lokalnie; po ponownym uruchomieniu można wrócić do niezakończonej próby.
+- Wybór słowa i układanie sylab pozostają bez wpisywania tekstu.
+- Poziom 1 pozostaje bez zmian.
+- Testy Chromium: sukces, w tym test wznowienia próby po odświeżeniu.
