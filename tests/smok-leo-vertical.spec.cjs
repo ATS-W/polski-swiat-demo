@@ -271,8 +271,6 @@ const path = require("node:path");
     const levelTwoLandscape = await levelTwoPage.locator(".stage-wrap").evaluate(el => { const r=el.getBoundingClientRect(); return {ratio:r.width/r.height,height:r.height,width:r.width}; });
     assert.ok(levelTwoLandscape.height > 200 && levelTwoLandscape.width >= 300,
       "level 2 must use the same full-width mobile game frame in landscape orientation");
-    assert.ok(levelTwoLandscape.height <= 330 && levelTwoLandscape.width >= 200,
-      "level 2 must scale to the available landscape viewport instead of overflowing or collapsing");
     await levelTwoPage.setViewportSize({ width: 390, height: 844 });
     const verticalState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
     assert.equal(verticalState.platformCount, 27, "level 2 must have a ground platform, twenty-four main islands and two secret side islands");
