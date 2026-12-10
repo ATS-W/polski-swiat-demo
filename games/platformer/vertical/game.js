@@ -1817,12 +1817,14 @@
   const joystickThumb = document.getElementById("joystick-thumb");
   const jumpZone = document.getElementById("jump-zone");
   const jumpButton = document.getElementById("jump-button");
+  const dropButton = document.getElementById("drop-button");
   const rainbowButton = document.getElementById("rainbow-button");
   if (rainbowButton) rainbowButton.addEventListener("pointerdown", event => {
     event.preventDefault();
     state.fireQueued = true;
   });
   let joystickPointer = null;
+  if(dropButton)dropButton.addEventListener("click",()=>{if(state.mode==="playing"&&state.player.onGround)state.dropQueued=true;});
   if(jumpButton){
     jumpButton.addEventListener("pointerdown",()=>{if(state.mode==="playing")state.held.jump=true;});
     jumpButton.addEventListener("pointerup",()=>{state.held.jump=false;});
