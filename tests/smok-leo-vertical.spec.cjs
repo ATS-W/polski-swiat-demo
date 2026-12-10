@@ -130,6 +130,12 @@ const path = require("node:path");
     state = await page.evaluate(() => window.__smokLeoDebug());
     assert.equal(state.player.y, state.platforms.find(p => p.island && p.y === state.tiers[5] + 43).y - state.player.h,
       "a thorn hit on tier eight must send Leo down three islands to tier five");
+    assert.equal(await page.evaluate(() => window.__smokLeoTestHazard(4)), true);
+    state = await page.evaluate(() => window.__smokLeoDebug());
+    assert.equal(await page.evaluate(() => window.__smokLeoTestSpawnIsClear()), true,
+      "after a thorn hit on tier four, Leo must spawn outside the thorn patch on target tier one");
+    assert.ok(state.hazardGrace >= 170,
+      "the respawn grace period must be long enough to leave the landing area safely");
 
     assert.equal(await page.evaluate(() => window.__smokLeoTestQueueJump()), true);
     await page.waitForFunction(() => {
@@ -289,6 +295,11 @@ const path = require("node:path");
         "each additional picture task must display both vector illustrations");
       await levelTwoPage.locator("#quiz").evaluate(el => { el.hidden = true; });
     }
+    assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testTouchEnemy(0)), true,
+      "an enemy collision in level 2 must trigger the existing checkpoint setback");
+    const postHitState = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug());
+    assert.ok(postHitState.enemyGrace >= 140,
+      "level 2 must protect Leo after a checkpoint respawn so the same enemy cannot hit him again immediately");
     await levelTwoPage.screenshot({ path: path.join(artifactDir, "level-two-mobile.png"), fullPage: true });
     assert.deepEqual(errors, [], "the second level must not produce browser runtime errors");
     await levelTwo.close();
