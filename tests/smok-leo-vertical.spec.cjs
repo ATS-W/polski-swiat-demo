@@ -255,7 +255,7 @@ const path = require("node:path");
     assert.match(await levelTwoPage.locator("#cat-text").textContent(), /wszystkie trzy nutki/);
     await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.closeCatDialog());
     assert.equal((await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug())).catReward, true, "Kropka must grant the side-quest reward after all notes are returned");
-    assert.deepEqual(verticalState.controls, { joystick: true, jump: true, fire: true },
+    assert.deepEqual(verticalState.controls, { joystick: true, jump: true, jumpJoystick: true, fire: true },
       "level 2 must use the same joystick, jump and rainbow controls as level 1");
     assert.deepEqual([verticalState.player.w, verticalState.player.h], [42, 48], "Leo must keep the same gameplay proportions as level 1");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
