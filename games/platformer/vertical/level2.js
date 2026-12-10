@@ -353,6 +353,7 @@
     closeCatDialog: () => { if(state.mode!=="cat") return false; closeCatDialog(); return true; },
     start: () => { if (state.mode !== "intro") return false; ui.intro.hidden = true; state.mode = "playing"; return true; },
     openQuiz: index => { if (!Number.isInteger(index) || index < 0 || index >= quizzes.length) return false; state.quizIndex = index; state.mode = "playing"; openQuiz(); return state.mode === "quiz"; },
+    startMilestone: () => { state.quizIndex=6; startMilestone(); return state.mode==="milestone"; },
     testTouchEnemy: index => { const e=state.enemies[index]; if(!e)return false; const platform=mainIslands.find(pl=>pl.tier===e.tier);state.mode="playing";state.checkpointTier=e.tier;state.checkpointX=platform.x+platform.w/2-21;state.checkpointY=platform.y-48;state.enemyCooldown=0;state.enemyGrace=0;state.player.x=e.x-21;state.player.y=e.y-24;updateEnemies(1);return {tier:state.checkpointTier,player:{...state.player},grace:state.enemyGrace}; },
     testJump: direction => { const previousMode=state.mode;state.mode="playing";state.player.onGround=true;state.player.jumpsRemaining=2;state.held.left=direction==="left";state.held.right=direction==="right";state.jumpQueued=true;update(1);state.mode=previousMode;return {vx:state.player.vx,face:state.player.face,jumpsRemaining:state.player.jumpsRemaining}; }
   };
