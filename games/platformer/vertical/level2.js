@@ -2,7 +2,7 @@
   "use strict";
   const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
   const butterflySprite=new Image();butterflySprite.src="./butterfly.svg";
-  const WORLD=720,GROUND=820,KEY="smokLeoLevel2ProgressV6",GLOBAL_KEY="smokLeoLevelProgressV1";
+  const WORLD=960,GROUND=820,KEY="smokLeoLevel2ProgressV6",GLOBAL_KEY="smokLeoLevelProgressV1";
   const letterData=[
     {id:"e-ekran",char:"E",tier:1},{id:"e-elf",char:"E",tier:2},{id:"i-igla",char:"I",tier:3},{id:"i-iskra",char:"I",tier:4},
     {id:"u-ul",char:"U",tier:5},{id:"u-ucho",char:"U",tier:6},{id:"y-ryba",char:"Y",tier:7},{id:"y-mydlo",char:"Y",tier:8},
@@ -39,12 +39,12 @@
   ];
   const platforms=[{x:0,y:GROUND,w:WORLD,h:100,tier:0}];
   for(let tier=1;tier<=24;tier++){
-    const x=tier%2===1?70:250;
+    const x=tier%2===1?70:490;
     const y=700-(tier-1)*105;
     platforms.push({x,y,w:400,h:22,tier,island:true});
   }
   const mainIslands=platforms.filter(p=>p.tier>0&&!p.secret);
-  const secretOne={x:570,y:mainIslands[5].y-55,w:125,h:18,tier:25,secret:true};
+  const secretOne={x:815,y:mainIslands[5].y-55,w:125,h:18,tier:25,secret:true};
   const secretTwo={x:5,y:mainIslands[13].y-55,w:125,h:18,tier:26,secret:true};
   platforms.push(secretOne,secretTwo);
   const TOP_PLATFORM=mainIslands[mainIslands.length-1];
@@ -60,7 +60,7 @@
   const ui={modeSelect:document.getElementById("mode-select"),mission:document.getElementById("mission"),collected:document.getElementById("collected"),talk:document.getElementById("talk-button"),catDialog:document.getElementById("cat-dialog"),catText:document.getElementById("cat-text"),catClose:document.getElementById("cat-close"),intro:document.getElementById("intro"),introStart:document.getElementById("intro-start"),quiz:document.getElementById("quiz"),prompt:document.getElementById("quiz-prompt"),answers:document.getElementById("answers"),feedback:document.getElementById("feedback"),speak:document.getElementById("speak"),finish:document.getElementById("finish"),score:document.getElementById("score"),locked:document.getElementById("locked")};
   const state={mode:"menu",gameMode:"adventure",player:{x:70,y:GROUND-48,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2},camera:0,cameraY:0,held:{left:false,right:false,jump:false},jumpQueued:false,dropQueued:false,fireQueued:false,fireCooldown:0,fireballs:[],sparkles:[],enemyCooldown:0,enemyGrace:0,enemies:enemies.map(e=>({...e})),letters:new Set(),secretNotes:new Set(),catReward:false,catDialogOpen:false,quizIndex:0,completed:0,active:null,locked:false,frame:0,last:0,checkpointX:70,checkpointY:GROUND-48,checkpointTier:0,muted:false};
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||"{}");(p.letters||[]).forEach(v=>letters.some(l=>l.id===v)&&state.letters.add(v));state.completed=clamp(Number(p.completed)||0,0,24);state.quizIndex=state.completed;state.checkpointX=clamp(Number(p.checkpointX)||70,0,WORLD-60);state.checkpointY=Number.isFinite(Number(p.checkpointY))?Number(p.checkpointY):GROUND-48;state.checkpointTier=clamp(Number(p.checkpointTier)||0,0,24);if(state.completed){state.player.x=state.checkpointX;state.player.y=state.checkpointY;state.cameraY=clamp(H*.42-(state.player.y+24),0,2600);} }catch(_){}updateCounters();}
+  function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||"{}");(p.letters||[]).forEach(v=>letters.some(l=>l.id===v)&&state.letters.add(v));state.completed=clamp(Number(p.completed)||0,0,24);state.quizIndex=state.completed;state.checkpointTier=clamp(Number(p.checkpointTier)||0,0,24);const savedPlatform=state.checkpointTier?mainIslands[state.checkpointTier-1]:null;state.checkpointX=savedPlatform?clamp(savedPlatform.x+savedPlatform.w/2-21,savedPlatform.x+16,savedPlatform.x+savedPlatform.w-58):70;state.checkpointY=Number.isFinite(Number(p.checkpointY))?Number(p.checkpointY):GROUND-48;if(state.completed){state.player.x=state.checkpointX;state.player.y=state.checkpointY;state.cameraY=clamp(H*.42-(state.player.y+24),0,2600);} }catch(_){}updateCounters();}
   function save(done=false){try{localStorage.setItem(KEY,JSON.stringify({letters:[...state.letters],completed:state.completed,checkpointX:state.checkpointX,checkpointY:state.checkpointY,checkpointTier:state.checkpointTier,finished:done}));}catch(_){}}
   function updateCounters(){ui.collected.textContent=state.letters.size;}
   function speak(text){if(state.muted||!("speechSynthesis"in window)||!text)return;const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="pl-PL";u.rate=.8;u.pitch=1.02;const v=s.getVoices().find(x=>/^pl-PL$/i.test(x.lang))||s.getVoices().find(x=>/^pl(-|$)/i.test(x.lang));if(v)u.voice=v;s.speak(u);}
