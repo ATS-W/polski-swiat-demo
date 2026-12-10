@@ -310,9 +310,9 @@ const path = require("node:path");
     assert.ok(levelTwoLeftJump.vx < 0 && levelTwoLeftJump.face === -1,
       "level 2 Leo must jump to the left while moving left");
     assert.equal(await levelTwoPage.locator("#answers .answer").count(), 2,
-      "both picture-choice cards must be rendered");
+      "the first learning stage must offer two picture-choice cards");
     assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
-      "picture cards must show their vector illustrations");
+      "the first two picture cards must show their vector illustrations");
     assert.equal(await levelTwoPage.locator("#answers .answer").first().isVisible(), true,
       "picture cards must be visible above the game canvas");
     assert.equal(await levelTwoPage.locator("#learning-letter").count(), 0,
@@ -348,8 +348,11 @@ const path = require("node:path");
     for (const extraCardIndex of [1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
       assert.equal(await levelTwoPage.evaluate(index => window.__smokLeoLevel2Test.openQuiz(index), extraCardIndex), true,
         "each additional learning card must open");
-      assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), 2,
-        "each additional word task must display both vector illustrations");
+      const expectedChoices = extraCardIndex < 8 ? 2 : extraCardIndex < 16 ? 3 : 4;
+      assert.equal(await levelTwoPage.locator("#answers .answer").count(), expectedChoices,
+        "word-choice difficulty must grow from two to three and then four options");
+      assert.equal(await levelTwoPage.locator("#answers .answer-art svg").count(), expectedChoices,
+        "every word option must display its matching vector illustration");
       assert.match(await levelTwoPage.locator("#quiz-prompt").textContent(), /wybierz właściwe słowo/i,
         "every Level 2 card must consistently ask for a word");
       assert.equal(await levelTwoPage.locator("#learning-letter").count(), 0,
