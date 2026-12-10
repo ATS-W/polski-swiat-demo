@@ -243,12 +243,11 @@ const path = require("node:path");
     assert.equal(await levelTwoPage.locator("#intro").isVisible(), false,
       "level 2 must first show the same mode-selection screen as level 1");
     await levelTwoPage.locator("#mode-select [data-mode=\"adventure\"]").tap();
-    await levelTwoPage.locator("#intro").waitFor({ state: "visible" });
+    await levelTwoPage.waitForFunction(() => window.__smokLeoLevel2Test.debug().mode === "playing");
+    assert.equal(await levelTwoPage.locator("#intro").isVisible(), false,
+      "level 2 must start directly after the same mode choice as level 1");
     assert.equal(await levelTwoPage.locator("#word-count").count(), 0,
       "the four end-of-level word cards and their counter must be removed");
-    await levelTwoPage.locator("#intro-start").tap();
-    assert.equal(await levelTwoPage.locator("#intro").isVisible(), false,
-      "the second-level story introduction must start the adventure");
     const levelTwoCanvas = await levelTwoPage.locator("#game").evaluate(el => [el.width, el.height]);
     assert.deepEqual(levelTwoCanvas, [720, 900], "level 2 must use a portrait canvas");
     const stageSize = await levelTwoPage.locator(".stage-wrap").evaluate(el => {
