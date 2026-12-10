@@ -45,7 +45,7 @@
   }
   const mainIslands=platforms.filter(p=>p.tier>0&&!p.secret);
   const secretOne={x:815,y:mainIslands[5].y-55,w:125,h:18,tier:25,secret:true};
-  const secretTwo={x:5,y:mainIslands[13].y-55,w:125,h:18,tier:26,secret:true};
+  const secretTwo={x:345,y:mainIslands[13].y-55,w:125,h:18,tier:26,secret:true};
   platforms.push(secretOne,secretTwo);
   const TOP_PLATFORM=mainIslands[mainIslands.length-1];
   const CARD_ISLAND_TIERS=Array.from({length:24},(_,i)=>i+1);
