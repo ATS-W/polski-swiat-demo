@@ -1765,13 +1765,14 @@
 
   document.addEventListener("keydown", event => {
     const key = event.key.toLowerCase();
-    if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
+    if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)) {
       event.preventDefault();
     }
     // A modal puzzle must never queue movement or jumps behind its overlay.
     if (state.mode !== "playing") return;
     if (key === "arrowleft" || key === "a") state.held.left = true;
     if (key === "arrowright" || key === "d") state.held.right = true;
+    if (key === "arrowdown" || key === "s") state.dropQueued = true;
     if (key === " " || key === "arrowup" || key === "w") {
       if (!event.repeat) state.jumpQueued = true;
       state.held.jump = true;
