@@ -240,7 +240,7 @@ const path = require("node:path");
       localStorage.clear();
       localStorage.setItem("smokLeoLevelProgressV1", JSON.stringify({ level1Completed: true, unlockedLevel: 2 }));
     });
-    await levelTwoPage.goto("http://127.0.0.1:4173/games/platformer/prototype/level2.html");
+    await levelTwoPage.goto("http://127.0.0.1:4173/games/platformer/vertical/level2.html");
     await levelTwoPage.waitForFunction(() => typeof window.__smokLeoLevel2Test === "object");
     await levelTwoPage.locator("#intro").waitFor({ state: "visible" });
     assert.equal(await levelTwoPage.locator("#word-count").count(), 0,
