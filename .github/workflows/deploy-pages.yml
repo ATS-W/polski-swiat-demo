@@ -46,6 +46,11 @@ jobs:
           test -s games/platformer/vertical/index.html
           test -s games/platformer/vertical/level2.html
           test -s games/platformer/vertical/level2.css
+          test -s games/platformer/vertical/butterfly.svg
+          grep -q 'butterflySprite.src = "./butterfly.svg"' games/platformer/vertical/game.js
+          grep -q 'butterflySprite.src="./butterfly.svg"' games/platformer/vertical/level2.js
+          grep -q 'id="mode-select"' games/platformer/vertical/index.html
+          grep -q 'id="mode-select"' games/platformer/vertical/level2.html
           grep -q 'id="jump-button"' games/platformer/vertical/index.html
           grep -q 'id="jump-button"' games/platformer/vertical/level2.html
           grep -q "location.href='./level2.html'" games/platformer/vertical/index.html
