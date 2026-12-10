@@ -23,3 +23,8 @@ Na Androidzie gra działa w Chrome jako web-app, nie jako natywny APK.
 
 ## Aktualizacja kart — 10.12.2026
 Ujednolicono wygląd kart liter i sylab w obu poziomach oraz poprawiono przykłady litery Y.
+
+
+## Tryby zadań w poziomach
+- Poziom 1: odpowiedzi to wyłącznie pojedyncze litery polskiego alfabetu.
+- Poziom 2: odpowiedzi to wyłącznie pełne słowa; po wskazaniu słowa dziecko układa je z gotowych sylab.
