@@ -1046,6 +1046,13 @@
     "Y": ["YETI", "mountain"], "Z": ["ZEBRA", "zebra"], "Ź": ["ŹREBAK", "horse"], "Ż": ["ŻABA", "frog"]
   };
 
+  const firstSyllables = {
+    "A":"AU","Ą":"WĄŻ","B":"BUT","C":"CY","Ć":"ĆMA","D":"DOM","E":"E","Ę":"GĘŚ",
+    "F":"FO","G":"GŁO","H":"HA","I":"I","J":"JA","K":"KOT","L":"LAL","Ł":"ŁÓ",
+    "M":"MA","N":"NOS","Ń":"KOŃ","O":"O","Ó":"Ó","P":"PIŁ","R":"RY","S":"SO",
+    "Ś":"ŚLI","T":"TA","U":"UL","W":"WO","Y":"YE","Z":"ZE","Ź":"ŹRE","Ż":"ŻA"
+  };
+
   const iconShapes = {
     car: '<path d="M10 37h44l-4-13a5 5 0 0 0-5-4H21a5 5 0 0 0-5 4z" fill="#f3a83b"/><path d="M7 36h50v12H7z" fill="#e36b48"/><circle cx="19" cy="49" r="6" fill="#344b55"/><circle cx="46" cy="49" r="6" fill="#344b55"/><path d="M22 23h18l7 11H17z" fill="#bce8ee"/>',
     snake: '<path d="M12 43c0-15 17-22 28-12s-2 17 6 19 10-3 7-8" fill="none" stroke="#55a86a" stroke-width="10" stroke-linecap="round"/><circle cx="13" cy="42" r="7" fill="#79c96f"/><circle cx="15" cy="40" r="1.5" fill="#173c36"/><path d="M8 47l-5 5" stroke="#e56d72" stroke-width="3" stroke-linecap="round"/>',
@@ -1131,14 +1138,14 @@
             value, label: letterLessons[value][1] + " " + letterLessons[value][0]
           }))
         : [letter.char, ...distractors].map(value => ({
-            value, label: letterLessons[value][0].slice(0, 2)
+            value, label: firstSyllables[value]
           }));
     for (let i = 0; i < index % 3; i++) choices.push(choices.shift());
     ui.letterPrompt.textContent = state.lessonType === 0
       ? "Posłuchaj, powiedz razem z Leo i znajdź taką samą literę."
       : state.lessonType === 1
         ? "Wybierz obrazek, którego nazwa zaczyna się na tę literę."
-        : "Wybierz sylabę, od której zaczyna się słowo.";
+        : "Wybierz początek słowa, który słyszysz.";
     for (const choice of choices) {
       const button = document.createElement("button");
       button.className = "answer letter-answer";
