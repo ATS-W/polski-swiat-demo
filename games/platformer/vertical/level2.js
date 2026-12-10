@@ -362,13 +362,12 @@
       ui.modeSelect.hidden=true;
       const fireButton=document.getElementById("rainbow-button");
       if(fireButton)fireButton.hidden=state.gameMode==="practice";
+      state.mode="playing";
+      ui.intro.hidden=true;
       if(state.gameMode==="adventure"){
-        state.mode="intro";
-        ui.intro.hidden=false;
         ui.mission.textContent="Przygoda: pomóż Sowie Oli odzyskać 24 słowa!";
+        speak("Witaj w Wieży Samogłosek! Wspinaj się coraz wyżej i pomóż mi odnaleźć 24 słowa. Posłuchaj słowa, wybierz pasujący obrazek, a potem ułóż całe słowo z sylab.");
       }else{
-        state.mode="playing";
-        ui.intro.hidden=true;
         ui.mission.textContent="Spokojna nauka: poznawaj słowa i układaj sylaby we własnym tempie.";
       }
     }));
