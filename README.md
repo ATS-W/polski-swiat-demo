@@ -28,3 +28,8 @@ Ujednolicono wygląd kart liter i sylab w obu poziomach oraz poprawiono przykła
 ## Tryby zadań w poziomach
 - Poziom 1: odpowiedzi to wyłącznie pojedyncze litery polskiego alfabetu.
 - Poziom 2: odpowiedzi to wyłącznie pełne słowa; po wskazaniu słowa dziecko układa je z gotowych sylab.
+
+
+## Zasady kart edukacyjnych
+- Poziom 1: wybór wyłącznie pojedynczych liter alfabetu.
+- Poziom 2: wybór słów na podstawie ilustracji i układanie ich z gotowych sylab.
