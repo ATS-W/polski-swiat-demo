@@ -55,7 +55,7 @@ jobs:
           grep -q 'id="rainbow-button"' games/platformer/prototype/level2.html
           grep -q 'id="jump-zone"' games/platformer/prototype/level2.html
           grep -q 'window.__smokLeoLevel2Test' games/platformer/prototype/level2.js
-          grep -q 'Dolina Samogłosek' games/platformer/prototype/level2.html
+          grep -q 'Wieża Samogłosek' games/platformer/prototype/level2.html
           ! grep -q 'word-counter' games/platformer/prototype/level2.html
           node --check games/platformer/vertical/game.js
           test -s games/platformer/vertical/index.html
