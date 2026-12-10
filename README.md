@@ -44,3 +44,10 @@ Publikacja po poprawie trybów odpowiedzi — 10.12.2026.
 - Ujednolicono paletę świata. Sterowanie poziomu 2 zachowuje joystick, skok, zejście i tęczową umiejętność.
 - Poziom 1 pozostaje bez zmian.
 - Test przeglądarkowy Chromium: sukces.
+
+
+## Animacja otoczenia — motyle (10.12.2026)
+- Dodano animowane motyle w tle obu poziomów, poruszające się niezależnie od sterowania i postaci.
+- Źródło: [Butterfly pixel-art sprite sheet](https://pixor.art/library/creatures/butterfly/) autorstwa Pixor / Frakassets.
+- Licencja: CC0 — można używać i modyfikować без obowiązku przypisania autorstwa. W grze wykorzystano cztery klatki animacji z pierwszego kierunku sprite sheeta.
+- Animacja jest dekoracyjna; nie wpływa na kolizje, przeciwników, karty ani fizykę.
