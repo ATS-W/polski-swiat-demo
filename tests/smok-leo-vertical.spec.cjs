@@ -205,6 +205,8 @@ const path = require("node:path");
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.onGround);
     assert.equal(await mobilePage.locator("#jump-zone").isVisible(), true,
       "touch jump control must be visible on a phone-sized screen");
+    assert.equal(await mobilePage.locator("#drop-button").count(), 1,
+      "mobile descent must remain available as a separate button");
     await mobilePage.locator("#jump-button").click();
     await mobilePage.waitForFunction(() => window.__smokLeoDebug().player.jumpsRemaining === 1,
       "pressing the jump button must trigger a jump");
@@ -269,7 +271,7 @@ const path = require("node:path");
     assert.match(await levelTwoPage.locator("#cat-text").textContent(), /wszystkie trzy nutki/);
     await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.closeCatDialog());
     assert.equal((await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.debug())).catReward, true, "Kropka must grant the side-quest reward after all notes are returned");
-    assert.deepEqual(verticalState.controls, { joystick: true, jump: true, jumpButton: true, fire: true },
+    assert.deepEqual(verticalState.controls, { joystick: true, jump: true, jumpButton: true, drop: true, fire: true },
       "level 2 must use the same joystick, jump and rainbow controls as level 1");
     assert.deepEqual([verticalState.player.w, verticalState.player.h], [42, 48], "Leo must keep the same gameplay proportions as level 1");
     assert.equal(await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.openQuiz(0)), true,
@@ -278,6 +280,8 @@ const path = require("node:path");
       "the first-level rainbow action button must be present in level 2");
     assert.equal(await levelTwoPage.locator("#jump-button").count(), 1,
       "the separate jump button must be present in level 2");
+    assert.equal(await levelTwoPage.locator("#drop-button").count(), 1,
+      "the separate mobile descent button must be present in level 2");
     const levelTwoRightJump = await levelTwoPage.evaluate(() => window.__smokLeoLevel2Test.testJump("right"));
     assert.ok(levelTwoRightJump.vx > 0 && levelTwoRightJump.face === 1,
       "level 2 Leo must jump to the right while moving right");
