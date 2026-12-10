@@ -48,7 +48,7 @@ jobs:
           test -s games/platformer/vertical/level2.css
           grep -q 'id="jump-button"' games/platformer/vertical/index.html
           grep -q 'id="jump-button"' games/platformer/vertical/level2.html
-          grep -q 'href="./level2.html"' games/platformer/vertical/index.html
+          grep -q "location.href='./level2.html'" games/platformer/vertical/index.html
           grep -q 'Wieża Samogłosek' games/platformer/vertical/level2.html
           grep -q 'function showSyllables' games/platformer/vertical/level2.js
           grep -q 'syllableChoices' games/platformer/vertical/level2.js
