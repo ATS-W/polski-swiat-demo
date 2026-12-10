@@ -201,7 +201,7 @@ const path = require("node:path");
     await mobilePage.addInitScript(() => localStorage.clear());
     await mobilePage.goto("http://127.0.0.1:4173/games/platformer/vertical/index.html?test=1");
     await mobilePage.waitForFunction(() => typeof window.__smokLeoDebug === "function");
-    const mobileFit = await mobilePage.locator(".stage-wrap").evaluate(el => { const r=el.getBoundingClientRect(); return {ratio:r.width/r.height,fit:getComputedStyle(el.querySelector("canvas")).objectFit}; });
+    const mobileFit = await mobilePage.locator(".stage-wrap").evaluate(el => { const r=el.getBoundingClientRect(); return {ratio:r.width/r.height,width:r.width,height:r.height,fit:getComputedStyle(el.querySelector("canvas")).objectFit}; });
     assert.ok(mobileFit.width > 300 && mobileFit.height > 200, "Level 1 must use the available landscape phone viewport");
     assert.equal(mobileFit.fit, "contain", "mobile layout must not stretch Level 1");
     await mobilePage.locator("#mode-select [data-mode=\"practice\"]").click();
