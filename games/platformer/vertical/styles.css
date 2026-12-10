@@ -305,3 +305,50 @@
   margin:auto;
 }
 .game-shell:fullscreen canvas{width:100%;height:100%;object-fit:contain}
+
+
+/* Unified phone shell and touch controls for Level 1. The game canvases keep
+   their own logical proportions; the surrounding mobile UI is identical. */
+@media(max-width:700px){
+  html,body{width:100%;min-height:100%;margin:0}
+  body{display:block;min-height:100dvh;padding:0;overflow-x:hidden}
+  .game-shell{display:flex;flex-direction:column;gap:0;width:100%;min-height:100dvh;padding:7px;border:0;border-radius:0}
+  .topbar{flex:0 0 54px;height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 3px 7px}
+  .brand span{display:none}
+  .level-name{flex:1;min-width:0;text-align:center}
+  .level-name strong{font-size:clamp(11px,3.2vw,14px)}
+  .level-name small{font-size:9px}
+  .lessons-link{padding:7px 8px;font-size:10px}
+  .collect-counter{min-width:42px;font-size:14px;text-align:right}
+  .stage-wrap{position:relative;flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:auto;margin:0;border-radius:13px;overflow:hidden}
+  .stage-wrap canvas{display:block;width:100%;height:100%;object-fit:contain}
+  .controls{display:none!important}
+  .touch-layer{position:absolute;inset:0;display:block;pointer-events:none}
+  .joystick-zone{left:12px;bottom:14px;width:clamp(96px,25vw,120px);height:clamp(96px,25vw,120px)}
+  .jump-zone{right:6px;top:auto;bottom:12px;width:34%;height:clamp(112px,30vw,146px);padding:0;justify-content:flex-end}
+  .jump-actions{gap:8px}
+  .jump-zone .jump-button{width:clamp(62px,17vw,78px);height:clamp(62px,17vw,78px);font-size:clamp(30px,8vw,40px)}
+  .drop-button{width:clamp(42px,11vw,52px);height:clamp(42px,11vw,52px);font-size:24px}
+  .jump-zone .touch-caption,.touch-caption{display:none!important}
+  .rainbow-button{right:clamp(16px,5vw,24px);bottom:clamp(104px,22vh,132px);width:58px;height:58px;border-radius:18px;font-size:25px}
+}
+@media(max-width:700px) and (orientation:landscape){
+  .topbar{flex-basis:42px;height:42px;min-height:42px;padding:1px 5px 4px}
+  .stage-wrap{min-height:0}
+  .joystick-zone{width:clamp(78px,17vh,100px);height:clamp(78px,17vh,100px);left:12px;bottom:8px}
+  .jump-zone{height:100px;bottom:7px}
+  .jump-zone .jump-button{width:58px;height:58px}
+  .drop-button{width:40px;height:40px}
+  .rainbow-button{width:48px;height:48px;right:16px;bottom:76px;font-size:21px}
+}
+.game-shell:fullscreen{display:flex;flex-direction:column;width:100vw;height:100dvh;min-height:0;max-width:none;margin:0;padding:0;border:0;border-radius:0;gap:0;background:#102e2b}
+.game-shell:fullscreen .topbar{flex:0 0 48px;height:48px;min-height:48px;padding:4px 12px 6px}
+.game-shell:fullscreen .stage-wrap{flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:auto;margin:0;border:0;border-radius:0}
+.game-shell:fullscreen .stage-wrap canvas{width:100%;height:100%;object-fit:contain}
+.game-shell:fullscreen .controls,.game-shell:fullscreen .access-note{display:none!important}
+.game-shell:fullscreen .touch-layer{display:block}
+.game-shell:fullscreen .hud{inset:8px 10px auto}
+.game-shell:fullscreen .mission{padding:7px 10px}
+.game-shell:fullscreen .mission strong{font-size:12px}
+.game-shell:fullscreen .touch-caption{display:none!important}
+@media(max-width:700px){.game-shell:fullscreen .topbar{flex-basis:42px;height:42px;min-height:42px}.game-shell:fullscreen .level-name{text-align:center}.game-shell:fullscreen .lessons-link{display:none}}
