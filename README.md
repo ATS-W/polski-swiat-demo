@@ -4,7 +4,7 @@ Jedna aktywna gra: pionowa przygoda platformowa z dwoma połączonymi poziomami.
 
 ## Gra
 - **Poziom 1 — Wielki Las Alfabetu:** 32 litery polskiego alfabetu, Sowa Ola, Kropka, zadania obrazkowe i strażnicy.
-- **Poziom 2 — Wieża Samogłosek:** 16 wysp, wybór obrazków ze słuchu i układanie słów z gotowych sylab.
+- **Poziom 2 — Wieża Samogłosek:** 24 wyspy, wybór obrazków ze słuchu i układanie słów z gotowych sylab.
 - Poziom 2 odblokowuje się po ukończeniu poziomu 1.
 - Oba poziomy znajdują się w [games/platformer/vertical](games/platformer/vertical/).
 
