@@ -1,0 +1,155 @@
+:root{color-scheme:dark;--ink:#f7fff0;--mint:#b8f2d5;--deep:#153d38;--gold:#ffda70;--panel:#12342feF}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#367d66,#102b32 75%);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;display:grid;place-items:center;padding:clamp(8px,2vw,24px)}button{font:inherit;cursor:pointer;touch-action:manipulation}.game-shell{width:min(1120px,100%);background:#102e2be8;border:1px solid #a8e8c344;border-radius:24px;padding:clamp(10px,2vw,20px);box-shadow:0 24px 80px #061b1b99}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 12px}.brand{color:var(--mint);font-weight:900;text-decoration:none;display:flex;gap:8px;align-items:center}.brand span{font-size:14px}.level-name{text-align:center;display:grid;gap:2px}.lessons-link{color:#153d38;background:#b8f2d5;border-radius:999px;padding:8px 11px;text-decoration:none;font-size:12px;font-weight:900;white-space:nowrap}.level-name strong{font-size:16px}.level-name small,.access-note{color:#c1dfd0;font-size:12px}.collect-counter{font-size:18px;font-weight:900;color:var(--gold);min-width:55px;text-align:right}.stage-wrap{position:relative;overflow:hidden;border-radius:18px;border:2px solid #b9efc866;background:#9bd8a9;aspect-ratio:16/9}canvas{display:block;width:100%;height:100%;object-fit:contain}.hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.mission{display:grid;gap:3px;padding:9px 13px;border-radius:12px;background:#102e2bd9;box-shadow:0 4px 12px #163c3433}.mission span,.eyebrow{font-size:10px;letter-spacing:1.5px;color:#b8f2d5;font-weight:900}.mission strong{font-size:13px}.icon-button{pointer-events:auto;border:1px solid #ffffff55;background:#123d35dd;color:white;border-radius:12px;padding:9px}.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px 4px}.controls p{margin:0;text-align:center;color:#d6f1e2;font-size:13px}.touch-controls{display:flex;gap:8px}.control-button,.jump-button{border:1px solid #b8f2d577;background:linear-gradient(#2c725c,#17483e);color:white;border-radius:15px;min-width:54px;height:48px;font-size:20px;box-shadow:0 4px 0 #0b2a25}.control-button:active,.jump-button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b2a25}.jump-button{padding:0 18px;font-size:12px;font-weight:900;letter-spacing:1px}.jump-button span{font-size:20px;margin-left:8px}.access-note{text-align:center;margin:8px 0 0}.quiz-panel,.finish-panel{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:#09251fd9;backdrop-filter:blur(5px)}.quiz-panel[hidden],.finish-panel[hidden]{display:none}.quiz-card,.finish-card{width:min(440px,100%);background:#f5fff4;color:#163d34;border-radius:22px;padding:22px;text-align:center;box-shadow:0 18px 50px #061d1a88}.quiz-spark,.finish-dragon{font-size:34px}.quiz-card .eyebrow,.finish-card .eyebrow{color:#38836b}.quiz-card h2,.finish-card h2{margin:5px 0 8px;font-size:25px}.prompt{font-size:17px;font-weight:800;margin:8px}.listen-button{border:0;border-radius:999px;background:#d9f4e4;color:#174b3b;padding:10px 16px;font-weight:800}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.answer{border:2px solid #b7ddc6;background:white;color:#174b3b;border-radius:13px;padding:12px;font-size:19px;font-weight:900}.answer:focus-visible,button:focus-visible{outline:3px solid #f5b942;outline-offset:3px}.answer.correct{background:#d5f6df;border-color:#45a66e}.answer.wrong{background:#ffe5d9;border-color:#e48a68}.feedback{min-height:22px;font-weight:800;color:#26714e}.primary-button{border:0;border-radius:999px;background:#217b59;color:white;padding:13px 22px;font-weight:900}.finish-card p{color:#42645a}.finish-card .score{font-weight:900;color:#1c6249}@media(max-width:600px){
+  body{padding:5px}
+  .game-shell{padding:8px;border-radius:16px}
+  .topbar{
+    height:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    align-items:center;gap:8px;padding:2px 2px 12px
+  }
+  .brand{grid-column:1/3;min-width:0}
+  .brand span{display:inline;font-size:12px}
+  .level-name{grid-column:3/5;text-align:right;min-width:0}
+  .level-name strong{font-size:13px}
+  .level-name small{font-size:10px}
+  .lessons-link{grid-column:span 2;text-align:center;padding:8px 6px;font-size:11px}
+  .collect-counter{grid-column:span 2;text-align:center;min-width:0;font-size:16px;padding:3px 0}
+  .stage-wrap{aspect-ratio:4/3}
+  .controls{flex-wrap:wrap;justify-content:center}
+  .controls p{order:3;flex-basis:100%}
+  .control-button{min-width:58px}
+  .access-note{font-size:10px}
+}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.talk-button{position:absolute;z-index:3;left:50%;bottom:18%;transform:translateX(-50%);border:2px solid #fff2a8;border-radius:999px;background:#fff3bd;color:#59451d;padding:11px 16px;font-weight:950;font-size:12px;box-shadow:0 5px 16px #183d3477;white-space:nowrap}
+.talk-button[hidden]{display:none}
+.talk-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#owl-dialog .quiz-card{display:grid;justify-items:center;gap:10px}
+#owl-dialog .primary-button{margin-top:5px}
+
+.word-counter{color:#ffe28a}.reward-sticker{display:inline-block;margin:2px auto 12px;padding:9px 14px;border:2px solid #e8c45d;border-radius:999px;background:#fff2c7;color:#76551d!important;font-weight:900;box-shadow:0 3px 0 #d9b45c}
+
+.secondary-dialog-button{display:block;width:100%;margin-top:10px;border:0;background:#edf5ed;color:#285d46;border-radius:14px;padding:12px 16px;font:inherit;font-weight:750;min-height:46px}
+
+#next-level[hidden]{display:none}#next-level{display:block;width:100%;margin:8px 0 10px}
+
+/* Thumb-stick touch input and immersive fullscreen mode */
+.hud-actions{display:flex;gap:7px;pointer-events:auto}
+.touch-layer{position:absolute;inset:0;z-index:4;display:none;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.joystick-zone{position:absolute;left:clamp(12px,3vw,34px);bottom:clamp(12px,3vh,28px);width:clamp(112px,17vw,160px);height:clamp(112px,17vw,160px);pointer-events:auto;touch-action:none;display:grid;place-items:center}
+.joystick-base{width:100%;height:100%;border-radius:50%;border:2px solid #e6ffe0a6;background:radial-gradient(circle,#d4ffe02b 0 45%,#d4ffe015 46% 100%);box-shadow:inset 0 0 22px #082a2844,0 5px 22px #061d1a33;display:grid;place-items:center}
+.joystick-thumb{width:43%;height:43%;border-radius:50%;background:linear-gradient(145deg,#c8f5d9e8,#3c9c77e8);border:2px solid #f1fff0;box-shadow:0 4px 14px #061d1a66;transform:translate(0,0);will-change:transform}
+.touch-caption{position:absolute;bottom:-17px;color:#f5fff0d9;font-size:9px;font-weight:950;letter-spacing:1.2px;text-shadow:0 2px 4px #08251e}
+.jump-zone{position:absolute;right:0;top:48%;bottom:0;width:38%;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px clamp(28px,6vh,60px)}
+.jump-orbit{width:clamp(64px,11vw,100px);height:clamp(64px,11vw,100px);border:2px solid #efffe0a8;border-radius:50%;background:#c9f5d82b;color:#fff;font-size:48px;display:grid;place-items:center;text-shadow:0 3px 12px #174b3c;box-shadow:0 5px 20px #061d1a33}
+.jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
+@media (pointer:coarse){.touch-layer{display:block}.controls{display:none!important}}
+.game-shell:fullscreen{width:100vw;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;border:0;border-radius:0;display:flex;flex-direction:column;gap:0;background:#102e2b}
+.game-shell:fullscreen .topbar{flex:0 0 auto;height:48px;padding:4px 12px 6px}
+.game-shell:fullscreen .stage-wrap{flex:1 1 auto;min-height:0;width:100%;aspect-ratio:auto;border:0;border-radius:0}
+.game-shell:fullscreen canvas{width:100%;height:100%;object-fit:fill}
+.game-shell:fullscreen .controls,.game-shell:fullscreen .access-note{display:none!important}
+.game-shell:fullscreen .touch-layer{display:block}
+.game-shell:fullscreen .hud{inset:8px 10px auto}
+.game-shell:fullscreen .mission{padding:7px 10px}
+.game-shell:fullscreen .mission strong{font-size:12px}
+@media(max-width:600px){.game-shell:fullscreen .topbar{display:flex;justify-content:space-between;gap:5px}.game-shell:fullscreen .brand span{display:none}.game-shell:fullscreen .level-name{text-align:center}.game-shell:fullscreen .lessons-link{display:none}.game-shell:fullscreen .collect-counter{font-size:14px;min-width:auto}.game-shell:fullscreen .joystick-zone{width:clamp(108px,19vw,145px);height:clamp(108px,19vw,145px)}}
+
+/* Keep HUD and dialogs above gesture hit areas. */
+.hud{z-index:5}.talk-button{z-index:7}.quiz-panel,.finish-panel{z-index:8}
+
+/* Letter-by-letter learning mission */
+.letter-card{max-width:480px}
+.letter-symbol{font-size:clamp(64px,12vw,104px);line-height:1;font-weight:1000;color:#176b4c;text-shadow:0 4px 0 #b9e8c9;margin:4px auto}
+.letter-example{font-size:24px;font-weight:950;color:#6b5422;margin:5px}
+.letter-answer{font-size:clamp(26px,5vw,36px);min-height:62px}
+.letter-answer:disabled{opacity:1}
+@media(max-width:600px){.letter-card{padding:14px}.letter-example{font-size:20px}.letter-answer{min-height:54px}}
+
+
+/* Responsive learning dialogs: size to the actual fullscreen viewport. */
+.quiz-panel,.finish-panel{
+  padding:clamp(6px,2vmin,18px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.quiz-card,.finish-card{
+  width:min(440px,94%);
+  max-height:calc(100dvh - 2 * clamp(6px,2vmin,18px));
+  overflow-y:auto;
+  padding:clamp(10px,2.4vmin,22px);
+  border-radius:clamp(14px,2.8vmin,22px);
+}
+.quiz-spark,.finish-dragon{font-size:clamp(22px,5vmin,34px)}
+.quiz-card h2,.finish-card h2{font-size:clamp(17px,4.2vmin,25px);margin:3px 0 6px}
+.quiz-card .eyebrow,.finish-card .eyebrow{font-size:clamp(8px,1.8vmin,10px)}
+.prompt{font-size:clamp(12px,2.8vmin,17px);margin:5px}
+.listen-button,.primary-button,.secondary-dialog-button{min-height:clamp(36px,7vmin,46px);padding:clamp(7px,1.7vmin,12px) clamp(12px,2.5vmin,18px)}
+.answers{gap:clamp(5px,1.5vmin,9px);margin-top:clamp(7px,1.8vmin,14px)}
+.answer{font-size:clamp(16px,3.8vmin,22px);padding:clamp(7px,1.8vmin,12px);min-height:clamp(40px,8vmin,54px)}
+.letter-card{width:min(440px,94%)}
+.letter-symbol{font-size:clamp(42px,10vmin,76px);margin:2px auto}
+.letter-example{font-size:clamp(16px,3.6vmin,22px);margin:3px}
+.letter-answer{font-size:clamp(20px,5vmin,30px);min-height:clamp(42px,8vmin,56px)}
+.feedback{font-size:clamp(11px,2.5vmin,14px);min-height:1.2em;margin:5px 0 0}
+@media (orientation:landscape) and (max-height:520px){
+  .quiz-panel,.finish-panel{padding:5px}
+  .quiz-card,.finish-card{width:min(560px,92vw);max-height:calc(100dvh - 10px);padding:7px 14px;border-radius:12px}
+  .quiz-spark,.finish-dragon{font-size:21px}
+  .quiz-card h2,.finish-card h2{font-size:17px;margin:1px 0 3px}
+  .letter-symbol{font-size:clamp(34px,8vh,52px);margin:0 auto}
+  .letter-example{font-size:15px;margin:1px}
+  .prompt{font-size:12px;margin:3px}
+  .listen-button{min-height:32px;padding:5px 12px}
+  .answers{margin-top:5px;gap:5px}
+  .letter-answer,.answer{min-height:36px;padding:4px 8px;font-size:18px}
+  .feedback{min-height:14px;font-size:11px;margin:2px 0 0}
+}
+
+
+/* Compact alphabet prompt card: keep the letter lesson unobtrusive. */
+.letter-card{
+  width:min(340px,88vw);
+  max-width:88vw;
+  padding:clamp(8px,1.8vmin,14px);
+  gap:clamp(5px,1.2vmin,9px);
+}
+.letter-symbol{font-size:clamp(42px,7vmin,62px);margin:0 auto}
+.letter-example{font-size:clamp(15px,2.8vmin,19px);margin:2px}
+.letter-card .prompt{font-size:clamp(11px,2.2vmin,14px);margin:3px}
+.letter-card .listen-button{min-height:36px;padding:6px 12px}
+.letter-card .letter-answer{font-size:clamp(18px,3.8vmin,25px);min-height:42px;padding:6px 10px}
+@media (orientation:landscape) and (max-height:520px){
+  .letter-card{width:min(390px,82vw);max-height:calc(100dvh - 10px);padding:6px 12px;gap:4px}
+  .letter-symbol{font-size:clamp(32px,6vh,44px)}
+  .letter-example{font-size:14px}
+  .letter-card .prompt{font-size:11px}
+  .letter-card .letter-answer{min-height:32px;font-size:17px;padding:3px 8px}
+}
+
+/* Rainbow Islands-inspired signature ability: Leo creates temporary rainbow steps. */
+.rainbow-button{pointer-events:auto;position:absolute;z-index:6;right:clamp(18px,5vw,58px);bottom:clamp(105px,19vh,170px);width:clamp(64px,10vw,88px);height:clamp(64px,10vw,88px);border:2px solid #fff4bd;border-radius:22px;background:linear-gradient(145deg,#fff3bd,#f8c5e0);color:#4b3b64;font-size:30px;font-weight:1000;box-shadow:0 5px 0 #9c7190,0 8px 18px #102e2b66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;touch-action:manipulation}.rainbow-button span{font-size:9px;letter-spacing:1px}.rainbow-button:active{transform:translateY(3px);box-shadow:0 2px 0 #9c7190}.rainbow-button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(pointer:fine){.rainbow-button{display:none}}@media(max-height:520px){.rainbow-button{bottom:92px;width:58px;height:58px;font-size:24px}}
+
+/* Level 2: syllable tasks and picture choices, responsive for phone portrait and tablet. */
+.answer{display:flex;align-items:center;justify-content:center;gap:10px;min-height:74px;font-size:clamp(15px,2.4vw,20px)}.answer-art{display:inline-flex;width:52px;height:52px;flex:0 0 52px;align-items:center;justify-content:center}.answer-art svg{width:100%;height:100%;display:block}.quiz-card{max-height:calc(100% - 12px);overflow-y:auto}.quiz-card .answers{grid-template-columns:repeat(2,minmax(0,1fr))}.finish-card{max-height:calc(100% - 12px);overflow-y:auto}.finish-card .primary-button{width:100%;margin-top:8px}@media(orientation:portrait) and (max-width:700px){.stage-wrap{aspect-ratio:4/5;max-height:72dvh}.quiz-panel,.finish-panel{padding:7px}.quiz-card,.finish-card{width:min(440px,100%);padding:clamp(12px,3vw,20px);border-radius:16px}.quiz-card h2,.finish-card h2{font-size:clamp(18px,5vw,24px)}.prompt{font-size:clamp(13px,3.4vw,16px)}.answer{min-height:64px;padding:8px}.answer-art{width:42px;height:42px;flex-basis:42px}}
+
+/* Level 2 is a portrait-first vertical climb. Keep the game world and touch UI in a tall viewport. */
+.stage-wrap{aspect-ratio:4/5;max-height:82dvh;min-height:360px;background:#a9dce8}
+.stage-wrap canvas{width:100%;height:100%;object-fit:fill}
+.quiz-panel,.finish-panel{display:grid!important;place-items:center;overflow-y:auto;z-index:20}
+.quiz-panel[hidden],.finish-panel[hidden]{display:none!important}
+.quiz-card,.finish-card{position:relative;z-index:21;width:min(460px,94%);max-height:calc(100% - 14px);overflow-y:auto}
+#answers.answers{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;visibility:visible;opacity:1}
+#answers .answer{display:flex!important;visibility:visible!important;opacity:1;min-width:0;min-height:72px;align-items:center;justify-content:center;gap:8px;padding:10px;border:2px solid #b7ddc6;border-radius:14px;background:#fff;color:#174b3b;font-size:clamp(16px,2.6vw,21px);font-weight:900;box-shadow:0 3px 0 #d5e8d9}
+#answers .answer-art{display:inline-flex!important;flex:0 0 46px;width:46px;height:46px}
+#answers .answer-art svg{display:block;width:100%;height:100%}
+#answers .answer.correct{background:#d5f6df;border-color:#45a66e}
+#answers .answer.wrong{background:#ffe5d9;border-color:#e48a68}
+@media(max-width:600px){body{padding:4px}.game-shell{padding:7px}.stage-wrap{aspect-ratio:4/5;max-height:76dvh;min-height:0}.topbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.quiz-card,.finish-card{width:96%;padding:12px}.quiz-card .answers{grid-template-columns:repeat(2,minmax(0,1fr))}#answers .answer{min-height:62px;padding:7px;font-size:15px}#answers .answer-art{width:38px;height:38px;flex-basis:38px}}
+@media(orientation:landscape) and (max-height:600px){.stage-wrap{aspect-ratio:4/5;width:min(62vw,62vh);margin:0 auto;max-height:68dvh}.game-shell{max-width:100%}}
+.game-shell:fullscreen .stage-wrap{aspect-ratio:auto;max-height:none;min-height:0;flex:1 1 auto}
+.game-shell:fullscreen canvas{width:100%;height:100%;object-fit:fill}
+
+/* Kropka side quest interaction */
+.talk-button{position:absolute;z-index:7;left:50%;bottom:18%;transform:translateX(-50%);border:2px solid #fff2a8;border-radius:999px;background:#fff3bd;color:#59451d;padding:11px 16px;font-weight:950;font-size:clamp(11px,2.4vw,14px);box-shadow:0 5px 16px #183d3477;white-space:nowrap}
+.talk-button[hidden]{display:none}
+#cat-dialog{z-index:9}
+
+.jump-actions{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,14px)}.drop-button{width:clamp(42px,7vw,58px);height:clamp(42px,7vw,58px);min-width:0;border:2px solid #d7f3e5aa;border-radius:50%;background:linear-gradient(145deg,#d9f4e4,#6cae91);color:#174b3c;font-size:clamp(22px,5vw,30px);font-weight:1000;display:grid;place-items:center;box-shadow:0 4px 0 #315d4a,0 7px 16px #061d1a55;touch-action:manipulation}.drop-button:active{transform:translateY(3px);box-shadow:0 1px 0 #315d4a}.jump-zone .jump-button{width:clamp(64px,11vw,100px);height:clamp(64px,11vw,100px);min-width:0;border:2px solid #efffe0c9;border-radius:50%;background:linear-gradient(145deg,#fff1b8,#e7a65e 72%);color:#174b3c;font-size:clamp(30px,7vw,48px);font-weight:1000;display:grid;place-items:center;box-shadow:0 5px 0 #80552f,0 8px 20px #061d1a55;touch-action:manipulation}.jump-zone .jump-button:active{transform:translateY(3px);box-shadow:0 2px 0 #80552f,0 5px 12px #061d1a55}.jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
