@@ -272,3 +272,9 @@
 .album-entry span:not(.letter-pictogram){font-size:clamp(8px,1.2vmin,10px)}
 
 .jump-actions{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,14px)}.drop-button{width:clamp(42px,7vw,58px);height:clamp(42px,7vw,58px);min-width:0;border:2px solid #d7f3e5aa;border-radius:50%;background:linear-gradient(145deg,#d9f4e4,#6cae91);color:#174b3c;font-size:clamp(22px,5vw,30px);font-weight:1000;display:grid;place-items:center;box-shadow:0 4px 0 #315d4a,0 7px 16px #061d1a55;touch-action:manipulation}.drop-button:active{transform:translateY(3px);box-shadow:0 1px 0 #315d4a}.jump-zone .jump-button{width:clamp(64px,11vw,100px);height:clamp(64px,11vw,100px);min-width:0;border:2px solid #efffe0c9;border-radius:50%;background:linear-gradient(145deg,#fff1b8,#e7a65e 72%);color:#174b3c;font-size:clamp(30px,7vw,48px);font-weight:1000;display:grid;place-items:center;box-shadow:0 5px 0 #80552f,0 8px 20px #061d1a55;touch-action:manipulation}.jump-zone .jump-button:active{transform:translateY(3px);box-shadow:0 2px 0 #80552f,0 5px 12px #061d1a55}.jump-zone .touch-caption{position:static;margin-top:8px;text-align:center}
+
+/* Shared alphabet-card visual system */
+.letter-symbol{display:grid;place-items:center;width:clamp(54px,8vmin,68px);height:clamp(54px,8vmin,68px);border:2px solid #e4bd5b;border-radius:18px;background:linear-gradient(145deg,#fff8d9,#ffe7a0);box-shadow:0 4px 0 #e3c36f;color:#176b4c;text-shadow:none;font-size:clamp(34px,5.5vmin,48px);margin:2px auto 6px}
+.letter-example{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:#5d4a2b}
+.letter-answer{min-height:58px;border:2px solid #b7ddc6;border-radius:14px;background:#fff;box-shadow:0 3px 0 #d5e8d9;color:#174b3b}
+.letter-answer .letter-pictogram{width:clamp(32px,5.5vmin,44px);height:clamp(32px,5.5vmin,44px)}
