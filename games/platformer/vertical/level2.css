@@ -170,3 +170,23 @@
 #quiz .learning-letter{margin:4px auto 6px}
 @media(max-width:600px){#quiz .quiz-card{width:min(350px,94%);padding:10px}#quiz #answers .answer{min-height:54px;padding:6px;font-size:14px}#quiz #answers .answer-art{width:34px;height:34px;flex-basis:34px}.learning-letter-char{width:46px;height:46px;font-size:34px}}
 @media(orientation:landscape) and (max-height:600px){#quiz .quiz-card{width:min(390px,86%);padding:7px 12px;gap:4px}.learning-letter{margin:2px auto;padding:4px 10px 4px 5px}.learning-letter-char{width:34px;height:34px;font-size:25px}#quiz .quiz-card .prompt{font-size:11px;margin:2px}#quiz #answers .answer{min-height:38px}}
+
+/* Shared level-selection screen, matching Level 1. */
+.mode-select{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:clamp(10px,3vw,28px);background:linear-gradient(135deg,#0d3029eF,#173f35eF);backdrop-filter:blur(8px)}
+.mode-select[hidden]{display:none}
+.mode-card{width:min(440px,94%);max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(16px,3vmin,26px);border:2px solid #d6f4d0;border-radius:24px;background:linear-gradient(160deg,#fffef0,#e5f7e9);color:#194b3b;text-align:center;box-shadow:0 18px 55px #061d1a88}
+.mode-dragon{font-size:clamp(34px,7vmin,54px)}
+.mode-card h2{margin:4px 0 6px;font-size:clamp(20px,4.5vmin,29px)}
+.mode-card>p:not(.eyebrow){margin:0 0 14px;color:#527361;font-weight:700}
+.mode-choice{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 10px;width:100%;margin:9px 0;padding:12px;border:2px solid #b9ddc4;border-radius:16px;background:#fff;color:#194b3b;text-align:left;box-shadow:0 4px 0 #c6dfcb}
+.mode-choice>span{grid-row:1/3;display:grid;place-items:center;font-size:30px}
+.mode-choice strong{font-size:16px}
+.mode-choice small{font-size:12px;color:#5a7767}
+.mode-choice:active{transform:translateY(2px);box-shadow:0 2px 0 #c6dfcb}
+.adventure-choice{border-color:#e4c36e}
+.practice-choice{border-color:#8ec9a3}
+@media(max-width:600px){.mode-card{width:min(390px,96%);padding:14px}.mode-choice{padding:10px}.mode-choice>span{font-size:26px}}
+.game-shell:fullscreen .mode-select{padding:clamp(8px,2vmin,20px)}
+.game-shell:fullscreen .mode-card{width:min(420px,92vw);max-height:90dvh}
+@media(orientation:landscape) and (max-height:520px){.mode-card{width:min(560px,92vw);padding:8px 14px}.mode-dragon{font-size:24px}.mode-card h2{font-size:18px}.mode-card>p:not(.eyebrow){margin-bottom:5px}.mode-choice{display:inline-grid;width:48%;vertical-align:top;padding:8px;margin:4px 1%}.mode-choice>span{font-size:22px}.mode-choice strong{font-size:13px}.mode-choice small{font-size:10px}}
+
