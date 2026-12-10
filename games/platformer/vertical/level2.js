@@ -26,8 +26,7 @@
     {id:"b-balon",letter:"B",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"B jak balon",choices:[["balloon","balon"],["car","auto"]],answer:"balon",syllables:["BA","LON"],syllableChoices:["BA","LON","MA","TO"]},
     {id:"b-buty",letter:"B",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"B jak buty",choices:[["boots","buty"],["soap","mydło"]],answer:"buty",syllables:["BU","TY"],syllableChoices:["BU","TY","KO","LA"]},
     {id:"m-mama",letter:"M",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"M jak mama",choices:[["mother","mama"],["owl","sowa"]],answer:"mama",syllables:["MA","MA"],syllableChoices:["MA","MA","TA","LA"]},
-    {id:"l-lampa",letter:"L",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"L jak lampa",choices:[["lamp","lampa"],["screen","ekran"]],answer:"lampa",syllables:["LAM","PA"],syllableChoices:["LAM","PA","BA","KO"]}
-
+    {id:"l-lampa",letter:"L",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"L jak lampa",choices:[["lamp","lampa"],["screen","ekran"]],answer:"lampa",syllables:["LAM","PA"],syllableChoices:["LAM","PA","BA","KO"]},
     {id:"d-dom",letter:"D",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"D jak dom",choices:[["house","dom"],["map","mapa"]],answer:"dom",syllables:["DOM"],syllableChoices:["DOM","MA","PA","KO"]},
     {id:"k-kot",letter:"K",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"K jak kot",choices:[["cat","kot"],["dog","pies"]],answer:"kot",syllables:["KOT"],syllableChoices:["KOT","PIES","LA","MA"]},
     {id:"p-pies",letter:"P",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"P jak pies",choices:[["dog","pies"],["cat","kot"]],answer:"pies",syllables:["PIES"],syllableChoices:["PIES","KOT","DOM","LAS"]},
@@ -37,7 +36,7 @@
     {id:"k-kura",letter:"K",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"K jak kura",choices:[["hen","kura"],["cat","kot"]],answer:"kura",syllables:["KU","RA"],syllableChoices:["KU","RA","KO","TA"]},
     {id:"m-mapa",letter:"M",prompt:"Posłuchaj i wybierz właściwe słowo.",say:"M jak mapa",choices:[["map","mapa"],["house","dom"]],answer:"mapa",syllables:["MA","PA"],syllableChoices:["MA","PA","KU","RA"]}
   ];
-  const platforms[{x:0,y:GROUND,w:WORLD,h:100,tier:0}];
+  const platforms=[{x:0,y:GROUND,w:WORLD,h:100,tier:0}];
   for(let tier=1;tier<=24;tier++){
     const x=tier%2===1?70:250;
     const y=700-(tier-1)*105;
@@ -58,7 +57,7 @@
   const enemyPlacements=[[2,"glutek"],[6,"smok"],[10,"smok"],[14,"smok"],[18,"smok"],[20,"smok"],[22,"smok"],[24,"smok"],[4,"nietoperz"],[12,"nietoperz"],[8,"pszczola"],[16,"pszczola"]];
   const enemies=enemyPlacements.map(([tier,type],index)=>{const platform=mainIslands[tier-1],x=platform.x+platform.w/2;return {id:index,type,tier,x,y:platform.y-25,minX:platform.x+55,maxX:platform.x+platform.w-55,homeX:x,homeY:platform.y-25,direction:index%2?-1:1,hits:0,stunned:0,lunge:0,defeated:false};});
   const ui={mission:document.getElementById("mission"),collected:document.getElementById("collected"),talk:document.getElementById("talk-button"),catDialog:document.getElementById("cat-dialog"),catText:document.getElementById("cat-text"),catClose:document.getElementById("cat-close"),intro:document.getElementById("intro"),introStart:document.getElementById("intro-start"),quiz:document.getElementById("quiz"),prompt:document.getElementById("quiz-prompt"),answers:document.getElementById("answers"),feedback:document.getElementById("feedback"),speak:document.getElementById("speak"),finish:document.getElementById("finish"),score:document.getElementById("score"),locked:document.getElementById("locked")};
-  const state={mode:"playing",player:{x:70,y:GROUND-48,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2},camera:0,cameraY:0,held:{left:false,right:false,jump:false},jumpQueued:false,dropQueued:false,fireQueued:false,fireCooldown:0,fireballs:[],enemyCooldown:0,enemyGrace:0,enemies:enemies.map(e=>({...e})),letters:new Set(),secretNotes:new Set(),catReward:false,catDialogOpen:false,quizIndex:0,completed:0,active:null,locked:false,frame:0,last:0,checkpointX:70,checkpointY:GROUND-48,checkpointTier:0,muted:false};
+  const state={mode:"playing",player:{x:70,y:GROUND-48,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2},camera:0,cameraY:0,held:{left:false,right:false,jump:false},jumpQueued:false,dropQueued:false,fireQueued:false,fireCooldown:0,fireballs:[],sparkles:[],enemyCooldown:0,enemyGrace:0,enemies:enemies.map(e=>({...e})),letters:new Set(),secretNotes:new Set(),catReward:false,catDialogOpen:false,quizIndex:0,completed:0,active:null,locked:false,frame:0,last:0,checkpointX:70,checkpointY:GROUND-48,checkpointTier:0,muted:false};
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||"{}");(p.letters||[]).forEach(v=>letters.some(l=>l.id===v)&&state.letters.add(v));state.completed=clamp(Number(p.completed)||0,0,24);state.quizIndex=state.completed;state.checkpointX=clamp(Number(p.checkpointX)||70,0,WORLD-60);state.checkpointY=Number.isFinite(Number(p.checkpointY))?Number(p.checkpointY):GROUND-48;state.checkpointTier=clamp(Number(p.checkpointTier)||0,0,24);if(state.completed){state.player.x=state.checkpointX;state.player.y=state.checkpointY;state.cameraY=clamp(H*.42-(state.player.y+24),0,2600);} }catch(_){}updateCounters();}
   function save(done=false){try{localStorage.setItem(KEY,JSON.stringify({letters:[...state.letters],completed:state.completed,checkpointX:state.checkpointX,checkpointY:state.checkpointY,checkpointTier:state.checkpointTier,finished:done}));}catch(_){}}
@@ -278,12 +277,12 @@
         enemy.x += enemy.direction * (speed + enemy.lunge * 2.1) * delta * 0.6;
       } else {
         enemy.lunge = Math.max(0, enemy.lunge - 0.08 * delta);
-        enemy.x += enemy.direction * (enemy.type === "glutek" ? 0.85 : 0.65) * delta * ENEMY_SPEED_MULTIPLIER;
+        enemy.x += enemy.direction * (enemy.type === "glutek" ? 0.85 : 0.65) * delta * 0.6;
         if (enemy.x < enemy.minX || enemy.x > enemy.maxX) enemy.direction *= -1;
       }
       if (enemy.type === "nietoperz") {
         enemy.y = enemy.homeY + Math.sin(state.frame * 0.045 + enemy.id) * 18;
-        if (Math.abs(dx) < 190 && Math.abs(dy) < 145) enemy.y += Math.sign(dy) * 0.55 * delta * ENEMY_SPEED_MULTIPLIER;
+        if (Math.abs(dx) < 190 && Math.abs(dy) < 145) enemy.y += Math.sign(dy) * 0.55 * delta * 0.6;
       } else if (enemy.type === "pszczola") {
         enemy.y = enemy.homeY + Math.sin(state.frame * 0.084 + enemy.id) * 13;
       } else {
@@ -299,8 +298,6 @@
     }
     return false;
   }
-
-  function drawThornPatches
   function update(delta){if(state.mode!=="playing")return;state.frame++;const p=state.player;for(const particle of state.sparkles){particle.x+=particle.vx*delta;particle.y+=particle.vy*delta;particle.vy+=.12*delta;particle.life-=delta;}state.sparkles=state.sparkles.filter(particle=>particle.life>0);state.fireCooldown=Math.max(0,state.fireCooldown-delta);if(state.fireQueued)fireRainbowShot();state.fireQueued=false;for(const shot of state.fireballs){const oldX=shot.x;shot.x+=shot.vx*delta;shot.life-=delta;for(const e of state.enemies){if(e.defeated)continue;const left=Math.min(oldX,shot.x),right=Math.max(oldX,shot.x);if(right>=e.x-39&&left<=e.x+39&&Math.abs(shot.y-e.y)<43){shot.life=0;e.hits++;if(e.hits>=2){e.defeated=true;createGuardianExplosion(e);tone(980);ui.mission.textContent="Świetnie! Strażnik rozpłynął się w kolorowych iskierkach.";}else{e.stunned=110;tone(650);ui.mission.textContent="Trafienie 1 z 2! Strażnik odpoczywa. Traf go jeszcze raz.";}break;}}}state.fireballs=state.fireballs.filter(s=>s.life>0&&s.x>-30&&s.x<WORLD+30);if(updateEnemies(delta))return;const target=(state.held.right?1:0)-(state.held.left?1:0);p.vx=target*3.1;if(target)p.face=target;p.x=clamp(p.x+p.vx*delta,0,WORLD-p.w);if(state.dropQueued&&p.onGround){p.y+=16;p.vy=2.2;p.onGround=false;p.jumpsRemaining=2;state.dropQueued=false;}const previousBottom=p.y+p.h;const fallingSlowly=p.vy>0&&state.held.jump;p.vy=Math.min(p.vy+(fallingSlowly?.18:.48)*delta,fallingSlowly?4.2:10);p.y+=p.vy*delta;p.onGround=false;let landing=null;for(const pl of platforms){if(p.x+p.w-5>pl.x&&p.x+5<pl.x+pl.w&&previousBottom<=pl.y+5&&p.y+p.h>=pl.y&&p.vy>=0&&(!landing||pl.y<landing.y))landing=pl;}if(landing){p.y=landing.y-p.h;p.vy=0;p.onGround=true;p.jumpsRemaining=2;}if(state.jumpQueued&&p.jumpsRemaining>0){p.vy=-10.4;const jumpX=(state.held.right?1:0)-(state.held.left?1:0);if(jumpX){p.vx=jumpX*5;p.face=jumpX>0?1:-1;}p.onGround=false;p.jumpsRemaining--;}state.jumpQueued=false;if(p.y>GROUND+220){p.x=state.checkpointX;p.y=state.checkpointY;p.vx=0;p.vy=0;p.onGround=true;p.jumpsRemaining=2;}const cameraTarget=clamp(H*.42-(p.y+p.h/2),0,2600);state.cameraY+=(cameraTarget-state.cameraY)*Math.min(1,.14*delta);collect();if(state.quizIndex<24&&state.letters.has(quizzes[state.quizIndex].id))openQuiz();if(state.completed>=24&&p.onGround&&Math.abs((p.y+p.h)-TOP_PLATFORM.y)<4&&p.x+p.w>TOP_PLATFORM.x+TOP_PLATFORM.w-100)finish();updateCatPrompt();}
   function reset(){state.mode="playing";state.player={x:70,y:GROUND-48,vx:0,vy:0,w:42,h:48,onGround:true,face:1,jumpsRemaining:2};state.camera=0;state.cameraY=0;state.held.left=state.held.right=state.held.jump=false;state.jumpQueued=false;state.fireQueued=false;state.fireballs=[];state.sparkles=[];state.enemyCooldown=0;state.enemyGrace=0;state.enemies=enemies.map(e=>({...e}));state.letters.clear();state.secretNotes.clear();state.catReward=false;state.catDialogOpen=false;ui.catDialog.hidden=true;ui.talk.hidden=true;state.quizIndex=0;state.completed=0;state.checkpointX=70;state.checkpointY=GROUND-48;state.checkpointTier=0;state.locked=false;ui.finish.hidden=true;ui.quiz.hidden=true;updateCounters();ui.mission.textContent="Pomóż Sowie Oli odnaleźć 24 słowa z Doliny Samogłosek!";try{localStorage.removeItem(KEY)}catch(_){}}
   document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();if(state.mode!=="playing")return;if(k==="arrowleft"||k==="a")state.held.left=true;if(k==="arrowright"||k==="d")state.held.right=true;if(k==="arrowdown"||k==="s")state.dropQueued=true;if(k===" "||k==="arrowup"||k==="w"){if(!e.repeat)state.jumpQueued=true;state.held.jump=true;}if(k==="q"||k==="x")state.fireQueued=true;});
