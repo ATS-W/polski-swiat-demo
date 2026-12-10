@@ -33,3 +33,5 @@ Ujednolicono wygląd kart liter i sylab w obu poziomach oraz poprawiono przykła
 ## Zasady kart edukacyjnych
 - Poziom 1: wybór wyłącznie pojedynczych liter alfabetu.
 - Poziom 2: wybór słów na podstawie ilustracji i układanie ich z gotowych sylab.
+
+Publikacja po poprawie trybów odpowiedzi — 10.12.2026.
