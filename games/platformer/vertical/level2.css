@@ -293,6 +293,7 @@
 }
 
 
+@media(pointer:fine){
 /* Same 16:9 game viewport as Level 1; the tower itself still scrolls vertically. */
 .stage-wrap{
   width:min(100%,calc((100dvh - 200px) * 1.7777778));
@@ -310,3 +311,5 @@
   flex:0 1 auto;align-self:center;margin:auto;
 }
 .game-shell:fullscreen .stage-wrap canvas{width:100%;height:100%;object-fit:contain}
+
+}
