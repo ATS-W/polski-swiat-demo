@@ -278,3 +278,30 @@
 .letter-example{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:#5d4a2b}
 .letter-answer{min-height:58px;border:2px solid #b7ddc6;border-radius:14px;background:#fff;box-shadow:0 3px 0 #d5e8d9;color:#174b3b}
 .letter-answer .letter-pictogram{width:clamp(32px,5.5vmin,44px);height:clamp(32px,5.5vmin,44px)}
+
+
+/* Consistent responsive sizing: preserve the logical canvas aspect ratio. */
+.stage-wrap{
+  width:min(100%, calc((100dvh - 200px) * 1.7777778));
+  max-height:calc(100dvh - 200px);
+  aspect-ratio:16 / 9;
+  margin-inline:auto;
+}
+.stage-wrap canvas{width:100%;height:100%;object-fit:contain}
+@media (orientation:landscape) and (max-height:600px){
+  .stage-wrap{
+    width:min(100%, calc((100dvh - 72px) * 1.7777778));
+    max-height:calc(100dvh - 72px);
+    aspect-ratio:16 / 9;
+  }
+}
+.game-shell:fullscreen .stage-wrap{
+  width:min(100vw, calc((100dvh - 48px) * 1.7777778));
+  height:auto;
+  max-height:calc(100dvh - 48px);
+  aspect-ratio:16 / 9;
+  flex:0 1 auto;
+  align-self:center;
+  margin:auto;
+}
+.game-shell:fullscreen canvas{width:100%;height:100%;object-fit:contain}
